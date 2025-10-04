@@ -1,9 +1,6 @@
 package ar.uba.fi.ingsoft1.product_example.user;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import lombok.NoArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -28,6 +25,19 @@ public class User implements UserDetails, UserCredentials {
 
     @Column(nullable = false)
     private String role;
+
+    @Column(nullable = false)
+    private String firstName;
+
+    @Column(nullable = false)
+    private String lastName;
+
+    @Column(nullable = false)
+    private Integer age;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private Genre genre;
 
     public User(String username, String password, String role) {
         this.username = username;
@@ -63,4 +73,8 @@ public class User implements UserDetails, UserCredentials {
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority(role));
     }
+}
+
+enum Genre {
+    MALE, FEMALE, OTHER
 }
