@@ -1,14 +1,14 @@
 package ar.uba.fi.ingsoft1.product_example.user;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -17,7 +17,7 @@ import java.util.List;
 public class User implements UserDetails, UserCredentials {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(unique = true, nullable = false)
@@ -27,12 +27,43 @@ public class User implements UserDetails, UserCredentials {
     private String password;
 
     @Column(nullable = false)
-    private String role;
+    private String nombre;
 
-    public User(String username, String password, String role) {
+    @Column(nullable = false)
+    private String apellido;
+
+    @Getter
+    @Column(unique = true,nullable = false)
+    private String email;
+
+    @Column(nullable = false)
+    private Integer edad;
+
+    @Column(nullable = false)
+    private String genero;
+
+    @Column(nullable = false)
+    private String domicilio;
+
+    @Setter
+    private boolean emailVerified;
+
+    @Getter
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role;
+
+    public User(String username, String password, String nombre, String apellido, String email, Integer edad, String genero, String domicilio, Role role) {
         this.username = username;
         this.password = password;
+        this.nombre = nombre;
+        this.apellido = apellido;
+        this.email = email;
+        this.edad = edad;
+        this.genero = genero;
+        this.domicilio = domicilio;
         this.role = role;
+        this.emailVerified = false;
     }
 
     @Override
@@ -55,12 +86,8 @@ public class User implements UserDetails, UserCredentials {
         return this.password;
     }
 
-    public String getRole() {
-        return role;
-    }
-
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority(role));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + this.role.name()));
     }
 }

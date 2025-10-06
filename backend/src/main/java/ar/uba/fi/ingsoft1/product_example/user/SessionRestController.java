@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/sessions")
+@RequestMapping("/auth")
 @Tag(name = "2 - Sessions")
 class SessionRestController {
 
@@ -29,7 +29,7 @@ class SessionRestController {
         this.userService = userService;
     }
 
-    @PostMapping(produces = "application/json")
+    @PostMapping(value = "/login", produces = "application/json")
     @Operation(summary = "Log in, creating a new session")
     @ResponseStatus(HttpStatus.CREATED)
     @ApiResponse(responseCode = "401", description = "Invalid username or password supplied", content = @Content)
@@ -41,7 +41,7 @@ class SessionRestController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
-    @PutMapping(produces = "application/json")
+    @PutMapping(value = "/refresh", produces = "application/json")
     @Operation(summary = "Refresh a session")
     @ResponseStatus(HttpStatus.OK)
     @ApiResponse(responseCode = "401", description = "Invalid refresh token supplied", content = @Content)
