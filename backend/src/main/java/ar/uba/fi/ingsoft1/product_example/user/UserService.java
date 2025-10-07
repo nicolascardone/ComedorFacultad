@@ -63,19 +63,7 @@ class UserService implements UserDetailsService {
         if(!isValidPassword(data.password())){
             throw new InvalidPasswordException();
         }
-
-        User newUser = new User(
-                data.username(),
-                passwordEncoder.encode(data.password()),
-                data.nombre(),
-                data.apellido(),
-                data.email(),
-                data.edad(),
-                data.genero(),
-                data.domicilio(),
-                Role.USER
-        );
-
+        User newUser = data.asUser(passwordEncoder::encode);
         userRepository.save(newUser);
 
         String token = UUID.randomUUID().toString();

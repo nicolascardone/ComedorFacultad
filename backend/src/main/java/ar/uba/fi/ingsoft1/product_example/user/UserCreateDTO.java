@@ -17,6 +17,6 @@ public record UserCreateDTO(
         @NotNull Role role
 ) implements UserCredentials {
     public User asUser(Function<String, String> encryptPassword) {
-        return new User(username, encryptPassword.apply(password), nombre, apellido, email, edad, genero, domicilio, Role.USER);
+        return new User(username, encryptPassword.apply(password), nombre, apellido, email, edad, genero, domicilio, role);
     }
 }
