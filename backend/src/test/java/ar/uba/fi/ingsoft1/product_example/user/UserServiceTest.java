@@ -7,6 +7,7 @@ import ar.uba.fi.ingsoft1.product_example.user.refresh_token.EmailVerificationTo
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.EmailVerificationTokenRepository;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -60,49 +61,57 @@ class UserServiceTest {
     }
     //login
     @Test
+    @DisplayName("Login succedes with valid credentials")
     void loginUser() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
         assertNotNull(response.orElseThrow());
     }
 
     @Test
+    @DisplayName("Login fails with wrong password")
     void loginWithWrongPassword() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD + "_wrong"));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
+    @DisplayName("Login fails with nonexistent username")
     void loginNonexistentUser() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME + "_wrong", PASSWORD));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
+    @DisplayName("Login fails with empty username")
     void loginWithEmptyUser() {
         var response = userService.loginUser(new UserLoginDTO("", PASSWORD));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
+    @DisplayName("Login fails with null username")
     void loginWithNullUser() {
         var response = userService.loginUser(new UserLoginDTO(null, PASSWORD));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
+    @DisplayName("Login fails with empty password")
     void loginWithEmptyPassword() {
         var response = userService.loginUser(new UserLoginDTO(USERNAME, ""));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
+    @DisplayName("Login throws IllegalArgumentException with null password")
     void loginWithNullPassword() {
         assertThrows(IllegalArgumentException.class,  () -> userService.loginUser(new UserLoginDTO(USERNAME, null)) );
     }
 
-    //register
+    // REGISTRATION TESTS
     @Test
-    void createUser_WithValidData_ShouldSucceed() {
+    @DisplayName("Register succeeds with valid data")
+    void registerValidUser() {
         UserCreateDTO validUser = new UserCreateDTO(
                 "Jorge", "Goodpassword123", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -111,7 +120,8 @@ class UserServiceTest {
     }
 
     @Test
-    void createUser_WithExistingUsername_ShouldThrowUserAlreadyExistsException() {
+    @DisplayName("Register fails when username already exists")
+    void registerExistingUsername() {
         UserCreateDTO existingUser = new UserCreateDTO(
                 USERNAME, PASSWORD, NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -125,7 +135,8 @@ class UserServiceTest {
     }
 
     @Test
-    void createUser_WithWeakPassword_ShouldThrowInvalidPasswordException() {
+    @DisplayName("Register fails with weak password")
+    void registerWeakPassword() {
         UserCreateDTO userWithWeakPassword = new UserCreateDTO(
                 "Vicky", "weak", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -135,7 +146,8 @@ class UserServiceTest {
     }
 
     @Test
-    void createUser_WithShortPassword_ShouldThrowInvalidPasswordException() {
+    @DisplayName("Register fails with short password")
+    void registerShortPassword() {
         UserCreateDTO userWithShortPassword = new UserCreateDTO(
                 "Gabriela", "Pass1", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -145,7 +157,8 @@ class UserServiceTest {
     }
 
     @Test
-    void createUser_WithPasswordNoUppercase_ShouldThrowInvalidPasswordException() {
+    @DisplayName("Register fails with password missing uppercase letter")
+    void registerNoUppercase() {
         UserCreateDTO userWithoutUppercase = new UserCreateDTO(
                 "Estefano", "password123", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -156,7 +169,8 @@ class UserServiceTest {
     }
 
     @Test
-    void createUser_WithPasswordNoNumbers_ShouldThrowInvalidPasswordException() {
+    @DisplayName("Register fails with password missing numbers")
+    void registerNoNumbers() {
         UserCreateDTO userWithoutNumbers = new UserCreateDTO(
                 "Ramiro", "PasswordOnly", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -164,9 +178,10 @@ class UserServiceTest {
         assertThrows(InvalidPasswordException.class,
                 () -> userService.createUser(userWithoutNumbers));
     }
-    // validacion de contrasena
+    // PASSWORD VALIDATION
     @Test
-    void passwordValidation_ShouldRequireMinimum8Characters() {
+    @DisplayName("Password must have at least 8 characters")
+    void passwordTooShort() {
         UserCreateDTO userWith7Chars = new UserCreateDTO(
                "Wendy", "Pass12A", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -176,7 +191,8 @@ class UserServiceTest {
     }
 
     @Test
-    void passwordValidation_ShouldRequireAtLeastOneUppercase() {
+    @DisplayName("Password must include at least one uppercase letter")
+    void passwordNoUppercase() {
         UserCreateDTO userWithoutUppercase = new UserCreateDTO(
                 "Agustin", "password123", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -186,7 +202,8 @@ class UserServiceTest {
     }
 
     @Test
-    void passwordValidation_ShouldRequireAtLeastOneNumber() {
+    @DisplayName("Password is valid – should not throw exception")
+    void passwordNoNumber() {
         UserCreateDTO userWithoutNumbers = new UserCreateDTO(
                 "Nicolas", "PasswordABC", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -196,7 +213,8 @@ class UserServiceTest {
     }
 
     @Test
-    void passwordValidation_WithValidPassword_ShouldSucceed() {
+    @DisplayName("Password is valid – should not throw exception")
+    void passwordValid() {
         UserCreateDTO userWithValidPassword = new UserCreateDTO(
                 "Dana", "ValidPass123", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
@@ -204,22 +222,25 @@ class UserServiceTest {
         assertDoesNotThrow(() -> userService.createUser(userWithValidPassword));
     }
 
-    // casos borde
+    //EDGE CASES
 
     @Test
-    void createUser_WithNullData_ShouldHandleGracefully() {
+    @DisplayName("Register fails with null data")
+    void registerNullData() {
         assertThrows(Exception.class, () -> userService.createUser(null));
     }
 
     @Test
-    void verifyEmail_WithNullToken_ShouldReturnFalse() {
+    @DisplayName("Verify email returns false with null token")
+    void verifyEmailNullToken() {
         boolean result = userService.verifyEmail(null);
 
         assertFalse(result);
     }
 
     @Test
-    void verifyEmail_WithEmptyToken_ShouldReturnFalse() {
+    @DisplayName("Verify email returns false with empty token")
+    void verifyEmailEmptyToken() {
         boolean result = userService.verifyEmail("");
 
         assertFalse(result);
