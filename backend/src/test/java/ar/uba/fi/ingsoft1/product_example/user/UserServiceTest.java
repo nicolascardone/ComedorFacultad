@@ -10,6 +10,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.time.LocalDateTime;
@@ -23,7 +25,7 @@ import static org.mockito.Mockito.when;
 class UserServiceTest {
 
     private UserService userService;
-
+    private EmailVerificationTokenRepository emailVerificationTokenRepository = mock();
     private static final String USERNAME = "user";
     private static final String PASSWORD = "password";
     private static final String NOMBRE = "nombre";
@@ -41,7 +43,7 @@ class UserServiceTest {
         JavaMailSender mockMailSender = mock(JavaMailSender.class);
         EmailService emailService = new EmailService(mockMailSender);
 
-        EmailVerificationTokenRepository emailVerificationTokenRepository = mock();
+        emailVerificationTokenRepository = mock(EmailVerificationTokenRepository.class);
 
         UserRepository userRepository = mock();
         when(userRepository.findByUsername(anyString()))
@@ -59,7 +61,9 @@ class UserServiceTest {
                 emailVerificationTokenRepository
         );
     }
-    //login
+
+    // LOGIN
+
     @Test
     @DisplayName("Login succedes with valid credentials")
     void loginUser() {
@@ -178,7 +182,9 @@ class UserServiceTest {
         assertThrows(InvalidPasswordException.class,
                 () -> userService.createUser(userWithoutNumbers));
     }
+
     // PASSWORD VALIDATION
+
     @Test
     @DisplayName("Password must have at least 8 characters")
     void passwordTooShort() {
@@ -222,6 +228,28 @@ class UserServiceTest {
         assertDoesNotThrow(() -> userService.createUser(userWithValidPassword));
     }
 
+    @Test
+    @DisplayName("Password validation fails with null password")
+    void passwordNull() {
+        UserCreateDTO userWithNullPassword = new UserCreateDTO(
+                "TestUser", null, NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
+        );
+
+        assertThrows(InvalidPasswordException.class,
+                () -> userService.createUser(userWithNullPassword));
+    }
+
+    @Test
+    @DisplayName("Password validation fails with whitespace-only password")
+    void passwordOnlyWhitespace() {
+        UserCreateDTO userWithWhitespacePassword = new UserCreateDTO(
+                "TestUser", "        ", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
+        );
+
+        assertThrows(InvalidPasswordException.class,
+                () -> userService.createUser(userWithWhitespacePassword));
+    }
+
     //EDGE CASES
 
     @Test
@@ -246,6 +274,111 @@ class UserServiceTest {
         assertFalse(result);
     }
 
-    // TO-DO Verificacion de email
+    @Test
+    @DisplayName("Register fails with null username")
+    void registerNullUsername() {
+        UserCreateDTO userWithNullUsername = new UserCreateDTO(
+                null, "ValidPass123", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
+        );
+
+        assertThrows(Exception.class,
+                () -> userService.createUser(userWithNullUsername));
+    }
+
+    @Test
+    @DisplayName("Register fails with empty username")
+    void registerEmptyUsername() {
+        UserCreateDTO userWithEmptyUsername = new UserCreateDTO(
+                "", "ValidPass123", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
+        );
+
+        assertThrows(Exception.class,
+                () -> userService.createUser(userWithEmptyUsername));
+    }
+
+    // EMAIL VERIFICATION
+
+    @Test
+    @DisplayName("Email with valid token should return true")
+    void validToken() {
+        String validToken = "valid-token";
+        User user = new User(USERNAME, PASSWORD, NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER);
+        EmailVerificationToken verificationToken = new EmailVerificationToken(
+                validToken, user, LocalDateTime.now().plusHours(1)
+        );
+
+        when(emailVerificationTokenRepository.findByToken(validToken))
+                .thenReturn(Optional.of(verificationToken));
+
+        boolean result = userService.verifyEmail(validToken);
+
+        assertTrue(result);
+    }
+
+    @Test
+    @DisplayName("Email with invalid token should return false")
+    void invalidToken() {
+        String invalidToken = "invalid-token";
+        when(emailVerificationTokenRepository.findByToken(invalidToken))
+                .thenReturn(Optional.empty());
+
+        boolean result = userService.verifyEmail(invalidToken);
+
+        assertFalse(result);
+    }
+
+    @Test
+    @DisplayName("Email with expired token should return false")
+    void expiredToken() {
+        String expiredToken = "expired-token";
+        User user = new User(USERNAME, PASSWORD, NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER);
+        EmailVerificationToken expiredVerificationToken = new EmailVerificationToken(
+                expiredToken, user, LocalDateTime.now().minusHours(1)
+        );
+
+        when(emailVerificationTokenRepository.findByToken(expiredToken))
+                .thenReturn(Optional.of(expiredVerificationToken));
+
+        boolean result = userService.verifyEmail(expiredToken);
+
+        assertFalse(result);
+    }
+
+    @Test
+    @DisplayName("Email with already verified token should return true")
+    void alreadyVerifiedToken() {
+        String alreadyVerifiedToken = "verified-token";
+        User user = new User(USERNAME, PASSWORD, NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER);
+        EmailVerificationToken verificationToken = new EmailVerificationToken(
+                alreadyVerifiedToken, user, LocalDateTime.now().plusHours(1)
+        );
+        verificationToken.setVerified(true);
+
+        when(emailVerificationTokenRepository.findByToken(alreadyVerifiedToken))
+                .thenReturn(Optional.of(verificationToken));
+
+        boolean result = userService.verifyEmail(alreadyVerifiedToken);
+
+        assertTrue(result);
+    }
+
+    // LOAD USER BY USERNAME TESTS
+    @Test
+    @DisplayName("Load user by username succeeds with existing user")
+    void loadUserByUsernameSuccess() {
+        UserDetails userDetails = userService.loadUserByUsername(USERNAME);
+
+        assertNotNull(userDetails);
+        assertEquals(USERNAME, userDetails.getUsername());
+        assertTrue(userDetails.getAuthorities().stream()
+                .anyMatch(auth -> auth.getAuthority().equals("ROLE_USER")));
+    }
+
+    @Test
+    @DisplayName("Load user by username fails with nonexistent user")
+    void loadUserByUsernameNotFound() {
+        assertThrows(UsernameNotFoundException.class,
+                () -> userService.loadUserByUsername("nonexistent"));
+    }
 
 }
