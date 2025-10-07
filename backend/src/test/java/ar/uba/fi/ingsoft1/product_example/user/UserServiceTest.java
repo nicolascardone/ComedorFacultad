@@ -74,4 +74,29 @@ class UserServiceTest {
         var response = userService.loginUser(new UserLoginDTO(USERNAME + "_wrong", PASSWORD));
         assertEquals(Optional.empty(), response);
     }
+
+    @Test
+    void loginWithEmptyUser() {
+        var response = userService.loginUser(new UserLoginDTO("", PASSWORD));
+        assertEquals(Optional.empty(), response);
+    }
+
+    @Test
+    void loginWithNullUser() {
+        var response = userService.loginUser(new UserLoginDTO(null, PASSWORD));
+        assertEquals(Optional.empty(), response);
+    }
+
+    @Test
+    void loginWithEmptyPassword() {
+        var response = userService.loginUser(new UserLoginDTO(USERNAME, ""));
+        assertEquals(Optional.empty(), response);
+    }
+
+    @Test
+    void loginWithNullPassword() {
+        var response = userService.loginUser(new UserLoginDTO(USERNAME, null));
+        assertEquals(Optional.empty(), response);
+    }
+
 }
