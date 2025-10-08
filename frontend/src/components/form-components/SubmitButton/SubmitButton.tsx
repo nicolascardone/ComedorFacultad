@@ -2,7 +2,7 @@ import { useFormContext } from "@/config/form-context";
 
 import styles from "./SubmitButton.module.css";
 
-export const SubmitButton = () => {
+export const SubmitButton = ({ text = "Submit" }: { text?: string }) => {
   const form = useFormContext();
 
   return (
@@ -10,7 +10,7 @@ export const SubmitButton = () => {
       selector={(state) => [state.canSubmit, state.isSubmitting]}
       children={([canSubmit, isSubmitting]) => (
         <button type="submit" className={styles.button} disabled={!canSubmit}>
-          {isSubmitting ? "..." : "Submit"}
+          {isSubmitting ? "..." : text}
         </button>
       )}
     />

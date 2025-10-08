@@ -6,7 +6,7 @@ import { useFormContext } from "@/config/form-context";
 
 import styles from "./FormContainer.module.css";
 
-export const FormContainer = ({ extraError, children }: React.PropsWithChildren<{ extraError: Error | null }>) => {
+export const FormContainer = ({ extraError, children, submitText }: React.PropsWithChildren<{ extraError: Error | null, submitText?: string }>) => {
   const form = useFormContext();
 
   return (
@@ -20,7 +20,7 @@ export const FormContainer = ({ extraError, children }: React.PropsWithChildren<
     >
       {children}
       {extraError && <ErrorContainer errors={[extraError]} />}
-      <SubmitButton />
+      <SubmitButton text={submitText} />
     </form>
   );
 };

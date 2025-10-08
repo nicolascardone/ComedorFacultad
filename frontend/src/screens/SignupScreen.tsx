@@ -6,7 +6,7 @@ import { useSignup } from "@/services/UserServices";
 
 export const SignupScreen = () => {
   const [registrationSuccess, setRegistrationSuccess] = useState(false);
-  const { mutate, error, isPending } = useSignup();
+  const { mutate, error } = useSignup();
 
   const formData = useAppForm({
     defaultValues: {
@@ -71,7 +71,7 @@ export const SignupScreen = () => {
     <CommonLayout>
       <h1>Sign Up</h1>
       <formData.AppForm>
-        <formData.FormContainer extraError={error}>
+        <formData.FormContainer extraError={error} submitText="Registrarse">
           <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
           <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
           <formData.AppField name="name" children={(field) => <field.TextField label="Nombre" />} />
@@ -80,23 +80,6 @@ export const SignupScreen = () => {
           <formData.AppField name="age" children={(field) => <field.NumberField label="Edad" />} />
           <formData.AppField name="gender" children={(field) => <field.SelectField label="Género" options={[{ label: "Masculino", value: "male" }, { label: "Femenino", value: "female" }, { label: "Otro", value: "other" }]} />} />
           <formData.AppField name="address" children={(field) => <field.TextField label="Domicilio" />} />
-          <formData.AppField
-            name="role"
-            children={(field) => (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={field.state.value === "ADMIN"}
-                  onChange={() => field.handleChange(field.state.value === "ADMIN" ? "USER" : "ADMIN")}
-                />
-                Admin
-              </label>
-            )}
-          />
-          
-          <button type="submit" disabled={isPending}>
-            {isPending ? "Registrando..." : "Registrarse"}
-          </button>
         </formData.FormContainer>
       </formData.AppForm>
     </CommonLayout>
