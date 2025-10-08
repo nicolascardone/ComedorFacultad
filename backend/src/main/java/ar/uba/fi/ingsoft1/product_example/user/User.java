@@ -17,6 +17,7 @@ import java.util.List;
 public class User implements UserDetails, UserCredentials {
 
     @Id
+    @Getter
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
@@ -26,9 +27,11 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String password;
 
+    @Getter
     @Column(nullable = false)
     private String nombre;
 
+    @Getter
     @Column(nullable = false)
     private String apellido;
 
@@ -45,6 +48,7 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private String domicilio;
 
+    @Getter
     @Setter
     private boolean emailVerified;
 
