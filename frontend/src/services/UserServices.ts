@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { BASE_API_URL } from "@/config/app-query-client";
-import { AuthResponseSchema, LoginRequest, SignupRequest } from "@/models/Login";
+import { AuthResponseSchema, LoginRequest } from "@/models/Login";
 import { useToken } from "@/services/TokenContext";
 
 export function useLogin() {
@@ -37,13 +37,36 @@ export function useRefresh() {
   });
 }
 
+type SignupBackendRequest = {
+  username: string;
+  password: string;
+  nombre: string;
+  apellido: string;
+  email: string;
+  edad: number;
+  genero: string;
+  domicilio: string;
+  role: string;
+};
+
 export function useSignup() {
-  const [, setToken] = useToken();
 
   return useMutation({
-    mutationFn: async (req: SignupRequest) => {
-      const tokens = await auth("POST", "/users", req);
-      setToken({ state: "LOGGED_IN", tokens });
+    mutationFn: async (req: SignupBackendRequest) => {
+      const response = await fetch(BASE_API_URL + "/users/signup", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(req),
+      });
+
+      if (response.ok) {
+        return await response.text();
+      } else {
+        throw new Error(`Ocurrió un error: ${await response.text()}`);
+      }
     },
   });
 }
@@ -63,4 +86,24 @@ async function auth(method: "PUT" | "POST", endpoint: string, data: object) {
   } else {
     throw new Error(`Failed with status ${response.status}: ${await response.text()}`);
   }
+}
+
+export function useEmailVerification() {
+  return useMutation({
+    mutationFn: async (token: string) => {
+      const response = await fetch(BASE_API_URL + `/users/verify?token=${token}`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      if (response.ok) {
+        return await response.text();
+      } else {
+        const errorText = await response.text();
+        throw new Error(`Verification failed: ${errorText}`);
+      }
+    },
+  });
 }
