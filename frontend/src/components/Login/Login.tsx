@@ -11,6 +11,7 @@ export function Login({ onSubmit, submitError }: Props) {
     defaultValues: {
       username: "",
       password: "",
+      role: "",
     },
     validators: {
       onChange: LoginRequestSchema,

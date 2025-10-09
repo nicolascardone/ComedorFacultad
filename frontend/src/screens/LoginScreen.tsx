@@ -1,12 +1,21 @@
+
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
-import { Login } from "@/components/Login/Login";
-import { useLogin } from "@/services/UserServices";
+import { LoginCocinero } from "@/components/Login/LoginCocinero";
+import { LoginEstudiante } from "@/components/Login/LoginEstudiante";
+import { useState } from "react";
 
 export const LoginScreen = () => {
-  const { mutate, error } = useLogin();
+  const [role, setRole] = useState<"estudiante" | "cocinero">("estudiante");
   return (
     <CommonLayout>
-      <Login onSubmit={mutate} submitError={error} />
+      {role === "estudiante" ? (
+        <LoginEstudiante switchToCook={() => setRole("cocinero")} />
+      ) : (
+        <LoginCocinero switchToStudent={() => setRole("estudiante")} />
+      )}
+      
+
     </CommonLayout>
   );
 };
+

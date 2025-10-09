@@ -23,4 +23,12 @@
   flex-direction: column;
   align-items: start;
   padding: 0 2rem;
+}.body {
+  flex: 1 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; 
+  align-items: center;     
+  padding: 0 2rem;
 }
+

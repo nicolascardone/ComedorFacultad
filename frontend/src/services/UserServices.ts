@@ -9,7 +9,7 @@ export function useLogin() {
 
   return useMutation({
     mutationFn: async (req: LoginRequest) => {
-      const tokens = await auth("POST", "/sessions", req);
+      const tokens = await auth("POST", "/auth/login", req);
       setToken({ state: "LOGGED_IN", tokens });
     },
   });
