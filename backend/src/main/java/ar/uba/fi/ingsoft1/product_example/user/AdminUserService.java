@@ -38,7 +38,6 @@ public class AdminUserService {
             throw new InvalidPasswordException();
         }
 
-        // Forzar el rol a PERSONAL_COCINA
         UserCreateDTO kitchenStaffData = new UserCreateDTO(
                 data.username(),
                 data.password(),
@@ -52,7 +51,6 @@ public class AdminUserService {
         );
 
         User newUser = kitchenStaffData.asUser(passwordEncoder::encode);
-        // Los usuarios creados por admin están pre-verificados
         newUser.setEmailVerified(true);
         userRepository.save(newUser);
     }
