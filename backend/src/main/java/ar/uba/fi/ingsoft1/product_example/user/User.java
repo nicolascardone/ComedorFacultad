@@ -28,23 +28,32 @@ public class User implements UserDetails, UserCredentials {
     private String password;
 
     @Getter
+    @Setter
     @Column(nullable = false)
     private String nombre;
 
     @Getter
+    @Setter
     @Column(nullable = false)
     private String apellido;
 
     @Getter
+    @Setter
     @Column(unique = true,nullable = false)
     private String email;
 
+    @Getter
+    @Setter
     @Column(nullable = false)
     private Integer edad;
 
+    @Getter
+    @Setter 
     @Column(nullable = false)
     private String genero;
 
+    @Setter
+    @Getter
     @Column(nullable = false)
     private String domicilio;
 
@@ -57,6 +66,7 @@ public class User implements UserDetails, UserCredentials {
     @Column(nullable = false)
     private Role role;
 
+    
     public User(String username, String password, String nombre, String apellido, String email, Integer edad, String genero, String domicilio, Role role) {
         this.username = username;
         this.password = password;
@@ -94,4 +104,5 @@ public class User implements UserDetails, UserCredentials {
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + this.role.name()));
     }
+    
 }
