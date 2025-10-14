@@ -67,49 +67,56 @@ class UserServiceTest {
     @Test
     @DisplayName("Login succedes with valid credentials")
     void loginUser() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD));
+        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD, Role.USER));
         assertNotNull(response.orElseThrow());
     }
 
     @Test
     @DisplayName("Login fails with wrong password")
     void loginWithWrongPassword() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD + "_wrong"));
+        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD + "_wrong", Role.USER));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
     @DisplayName("Login fails with nonexistent username")
     void loginNonexistentUser() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME + "_wrong", PASSWORD));
+        var response = userService.loginUser(new UserLoginDTO(USERNAME + "_wrong", PASSWORD, Role.USER));
+        assertEquals(Optional.empty(), response);
+    }
+
+    @Test
+    @DisplayName("Login fails with wrong role")
+    void loginWithWrongRole() {
+        var response = userService.loginUser(new UserLoginDTO(USERNAME, PASSWORD, Role.ADMIN));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
     @DisplayName("Login fails with empty username")
     void loginWithEmptyUser() {
-        var response = userService.loginUser(new UserLoginDTO("", PASSWORD));
+        var response = userService.loginUser(new UserLoginDTO("", PASSWORD, Role.USER));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
     @DisplayName("Login fails with null username")
     void loginWithNullUser() {
-        var response = userService.loginUser(new UserLoginDTO(null, PASSWORD));
+        var response = userService.loginUser(new UserLoginDTO(null, PASSWORD, Role.USER));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
     @DisplayName("Login fails with empty password")
     void loginWithEmptyPassword() {
-        var response = userService.loginUser(new UserLoginDTO(USERNAME, ""));
+        var response = userService.loginUser(new UserLoginDTO(USERNAME, "", Role.USER));
         assertEquals(Optional.empty(), response);
     }
 
     @Test
     @DisplayName("Login throws IllegalArgumentException with null password")
     void loginWithNullPassword() {
-        assertThrows(IllegalArgumentException.class,  () -> userService.loginUser(new UserLoginDTO(USERNAME, null)) );
+        assertThrows(IllegalArgumentException.class,  () -> userService.loginUser(new UserLoginDTO(USERNAME, null, Role.USER)) );
     }
 
     // REGISTRATION TESTS

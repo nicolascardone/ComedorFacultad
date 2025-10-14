@@ -32,7 +32,7 @@ class SessionRestController {
     @PostMapping(value = "/login", produces = "application/json")
     @Operation(summary = "Log in, creating a new session")
     @ResponseStatus(HttpStatus.CREATED)
-    @ApiResponse(responseCode = "401", description = "Invalid username or password supplied", content = @Content)
+    @ApiResponse(responseCode = "401", description = "Invalid username, password or role supplied", content = @Content)
     public TokenDTO login(
             @Valid @NonNull @RequestBody UserLoginDTO data
     ) throws MethodArgumentNotValidException {
