@@ -1,0 +1,125 @@
+package ar.uba.fi.ingsoft1.product_example.combos;
+
+import ar.uba.fi.ingsoft1.product_example.alimentos.Alimento;
+import ar.uba.fi.ingsoft1.product_example.alimentos.Contenedor;
+import ar.uba.fi.ingsoft1.product_example.alimentos.ElementoMenu;
+import ar.uba.fi.ingsoft1.product_example.alimentos.TipoAlimento;
+import ar.uba.fi.ingsoft1.product_example.ingredients.Ingredient;
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Entity
+@DiscriminatorValue("COMBO")
+@Data
+@EqualsAndHashCode(callSuper = true)
+@NoArgsConstructor
+public class Combo extends Alimento implements Contenedor {
+
+    @ManyToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "combo_alimentos",
+        joinColumns = @JoinColumn(name = "combo_id"),
+        inverseJoinColumns = @JoinColumn(name = "alimento_id")
+    )
+    private List<Alimento> productos = new ArrayList<>();
+    private static final Integer OUT_OF_STOCK = 0;
+
+    @Column
+    private BigDecimal descuento = BigDecimal.ZERO; 
+
+    public Combo(String name, String description, BigDecimal price) {
+        super(null, name, description, price, OUT_OF_STOCK);
+    }
+
+    public Combo(String name, String description, BigDecimal price, Integer stock) {
+        super(null, name, description, price, stock);
+    }
+
+    public Combo(String name, String description, BigDecimal price, Integer stock, BigDecimal descuento) {
+        super(null, name, description, price, stock);
+        this.descuento = descuento;
+    }
+
+    @Override
+    public void addElemento(ElementoMenu elemento) {
+        if (elemento instanceof Alimento && elemento != null && !productos.contains(elemento)) {
+            productos.add((Alimento) elemento);
+        }
+    }
+
+    @Override
+    public void removeElemento(ElementoMenu elemento) {
+        productos.remove(elemento);
+    }
+
+    @Override
+    public List<ElementoMenu> getElementos() {
+        return productos.stream()
+                .map(alimento -> (ElementoMenu) alimento)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public boolean isAvailable() {
+        if (!hasStock()) {
+            return false;
+        }
+        if (productos == null || productos.isEmpty()) {
+            return false;
+        }
+        
+        return productos.stream().allMatch(Alimento::isAvailable);
+    }
+
+    @Override
+    public List<Ingredient> getAllIngredients() {
+        Set<Ingredient> allIngredients = new HashSet<>();
+        
+        if (productos != null) {
+            for (Alimento producto : productos) {
+                allIngredients.addAll(producto.getAllIngredients());
+            }
+        }
+        
+        return new ArrayList<>(allIngredients);
+    }
+
+    @Override
+    public BigDecimal calculateTotalPrice() {
+        if (getPrice() != null && getPrice().compareTo(BigDecimal.ZERO) > 0) {
+            return getPrice();
+        }
+        BigDecimal totalPrice = productos.stream()
+            .map(Alimento::calculateTotalPrice)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (descuento != null && descuento.compareTo(BigDecimal.ZERO) > 0) {
+            totalPrice = totalPrice.subtract(descuento);
+        }
+        
+        return totalPrice.max(BigDecimal.ZERO); 
+    }
+
+    public boolean consumeCombo() {
+        if (!isAvailable()) {
+            return false;
+        }
+        decrementStock(1);
+        for (Alimento producto : productos) {
+            producto.decrementStock(1);
+        }
+        
+        return true;
+    }
+    
+    @Override
+    public TipoAlimento getTipo() {
+        return TipoAlimento.COMBO;
+    }
+}
