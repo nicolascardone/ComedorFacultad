@@ -12,7 +12,9 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Entity
@@ -84,7 +86,9 @@ public class Combo extends Alimento implements Contenedor {
         
         if (productos != null) {
             for (Alimento producto : productos) {
-                allIngredients.addAll(producto.getAllIngredients());
+                if (producto instanceof Contenedor) {
+                    allIngredients.addAll(((Contenedor) producto).getAllIngredients());
+                }
             }
         }
         
@@ -97,7 +101,8 @@ public class Combo extends Alimento implements Contenedor {
             return getPrice();
         }
         BigDecimal totalPrice = productos.stream()
-            .map(Alimento::calculateTotalPrice)
+            .filter(producto -> producto instanceof Contenedor)
+            .map(producto -> ((Contenedor) producto).calculateTotalPrice())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         if (descuento != null && descuento.compareTo(BigDecimal.ZERO) > 0) {
             totalPrice = totalPrice.subtract(descuento);

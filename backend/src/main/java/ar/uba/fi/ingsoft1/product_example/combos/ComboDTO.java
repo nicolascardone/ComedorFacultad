@@ -27,9 +27,9 @@ public class ComboDTO {
         this.name = combo.getName();
         this.description = combo.getDescription();
         this.price = combo.getPrice();
-        this.discount = combo.getDiscount();
+        this.discount = combo.getDescuento();
         this.available = combo.isAvailable();
-        this.subAlimentos = combo.getSubAlimentos().stream()
+        this.subAlimentos = combo.getProductos().stream()
                 .map(alimento -> new SubAlimentoDTO(
                         alimento.getId(), 
                         alimento.getName(), 

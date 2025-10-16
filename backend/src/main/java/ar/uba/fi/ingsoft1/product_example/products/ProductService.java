@@ -29,7 +29,7 @@ class ProductService {
     }
 
     public ProductDTO createProduct(ProductCreateDTO data) {
-        var product = data.asProduct(brandRepository::getReferenceById);
+        var product = data.asProduct();
         return new ProductDTO(productRepository.save(product));
     }
 
