@@ -1,6 +1,9 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
-import ar.uba.fi.ingsoft1.product_example.brands.BrandRepository;
+import ar.uba.fi.ingsoft1.product_example.ingredients.Ingredient;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientDTO;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,15 +17,7 @@ import java.util.Optional;
 class ProductService {
 
     private final ProductRepository productRepository;
-    private final BrandRepository brandRepository;
-
-    public List<ProductDTO> getProducts(ProductSearchDTO filter) {
-        return productRepository
-                .findByNameContaining(filter.name().orElse(""))
-                .stream()
-                .map(ProductDTO::new)
-                .toList();
-    }
+    private final IngredientService ingredientService;
 
     public Optional<ProductDTO> getProductById(long id) {
         return productRepository.findById(id).map(ProductDTO::new);
@@ -31,6 +26,17 @@ class ProductService {
     public ProductDTO createProduct(ProductCreateDTO data) {
         var product = data.asProduct();
         return new ProductDTO(productRepository.save(product));
+    }
+
+    public ProductDTO addIngredient(Long productId, Long ingredientId) {
+        var product = productRepository.findById(productId)
+                .orElseThrow(() -> new IllegalArgumentException("Product %d no encontrado".formatted(productId)));
+
+        Ingredient ingredient = ingredientService.getIngredient(ingredientId);
+        product.addElemento(ingredient);
+
+        var saved = productRepository.save(product);
+        return new ProductDTO(saved);
     }
 
     public Optional<ProductDTO> updateProduct(Long id, ProductUpdateDTO update) {

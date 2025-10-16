@@ -1,6 +1,11 @@
 package ar.uba.fi.ingsoft1.product_example.products;
 
+import ar.uba.fi.ingsoft1.product_example.ingredients.AddIngredientDTO;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientDTO;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientService;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,32 +30,33 @@ import java.util.Optional;
 @Tag(name = "Products")
 class ProductRestController {
     private final ProductService productService;
+    private final IngredientService ingredientService;
 
-    @GetMapping
-    public List<ProductDTO> getProducts(ProductSearchDTO filter) {
-        return productService.getProducts(filter);
+    @Operation(summary = "Crear nuevo producto")
+    @PostMapping()
+    public ResponseEntity<ProductDTO> create(@Valid @RequestBody ProductCreateDTO dto) {
+        ProductDTO product = productService.createProduct(dto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(product);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<ProductDTO> getProductById(@PathVariable long id) {
+    @Operation(summary = "Obtener un producto por id")
+    @GetMapping(value = "/{id}")
+    public ResponseEntity<ProductDTO> get(@PathVariable Long id) {
         return productService.getProductById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+                .map(dto -> ResponseEntity.status(HttpStatus.OK).body(dto))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ProductDTO createProduct(
-            @NonNull @RequestBody ProductCreateDTO data
-    ) {
-        return productService.createProduct(data);
+    @Operation(summary = "Agregar ingrediente existente al producto")
+    @PostMapping(value = "/add/{id}")
+    public ResponseEntity<ProductDTO> addIngredient(@PathVariable Long id,
+                                                    @Valid @RequestBody AddIngredientDTO dto) {
+        try {
+            var updated = productService.addIngredient(id, dto.ingredientId());
+            return ResponseEntity.status(HttpStatus.OK).body(updated);
+        } catch (IllegalArgumentException e){
+            return  ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        }
     }
 
-    @PatchMapping("/{id}")
-    public Optional<ProductDTO> updateProduct(
-            @PathVariable Long id,
-            @NonNull @RequestBody ProductUpdateDTO data
-    ) {
-        return productService.updateProduct(id, data);
-    }
 }

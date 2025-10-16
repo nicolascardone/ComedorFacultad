@@ -12,7 +12,6 @@ import java.math.BigDecimal;
 @DiscriminatorColumn(name = "tipo_alimento", discriminatorType = DiscriminatorType.STRING)
 @Data
 @NoArgsConstructor
-@AllArgsConstructor
 public abstract class Alimento implements ElementoMenu, AlimentoSimple {
 
     @Id
@@ -31,6 +30,13 @@ public abstract class Alimento implements ElementoMenu, AlimentoSimple {
     @Column(nullable = false)
     private Integer currentStock = 0;
     private static final Integer OUT_OF_STOCK = 0;
+
+    public Alimento(String name, String description, BigDecimal price, Integer stock) {
+        this.name = name;
+        this.description = description;
+        this.price = price;
+        this.currentStock = stock;
+    }
 
     @Override
     public abstract boolean isAvailable();

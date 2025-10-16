@@ -22,23 +22,21 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 public class Product extends Alimento implements Contenedor {
 
-        @ManyToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-        @JoinTable(
-                name = "product_alimentos",
+        @ManyToMany
+        @JoinTable(name = "product_ingredient",
                 joinColumns = @JoinColumn(name = "product_id"),
-                inverseJoinColumns = @JoinColumn(name = "alimento_id")
-        )
+                inverseJoinColumns = @JoinColumn(name = "ingredient_id"))
         private List<Alimento> ingredientes = new ArrayList<>();
         public Product(String name, String description, BigDecimal price) {
-                super(null, name, description, price, 0);
+                super(name, description, price, 0);
         }
 
         public Product(String name, String description, BigDecimal price, Integer stock) {
-                super(null, name, description, price, stock);
+                super(name, description, price, stock);
         }
 
         public Product(String name, String description, BigDecimal price, Integer stock, List<Alimento> ingredientes) {
-                super(null, name, description, price, stock);
+                super(name, description, price, stock);
                 this.ingredientes = ingredientes;
         }
 

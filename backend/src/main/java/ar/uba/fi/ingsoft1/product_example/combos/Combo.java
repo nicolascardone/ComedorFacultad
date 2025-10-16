@@ -37,15 +37,15 @@ public class Combo extends Alimento implements Contenedor {
     private BigDecimal descuento = BigDecimal.ZERO; 
 
     public Combo(String name, String description, BigDecimal price) {
-        super(null, name, description, price, OUT_OF_STOCK);
+        super(name, description, price, OUT_OF_STOCK);
     }
 
     public Combo(String name, String description, BigDecimal price, Integer stock) {
-        super(null, name, description, price, stock);
+        super(name, description, price, stock);
     }
 
     public Combo(String name, String description, BigDecimal price, Integer stock, BigDecimal descuento) {
-        super(null, name, description, price, stock);
+        super(name, description, price, stock);
         this.descuento = descuento;
     }
 

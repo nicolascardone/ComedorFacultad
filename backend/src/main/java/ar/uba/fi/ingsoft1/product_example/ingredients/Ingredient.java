@@ -20,11 +20,11 @@ public class Ingredient extends Alimento {
     private static final Integer OUT_OF_STOCK = 0;
     
     public Ingredient(String name, String description, BigDecimal price, Integer stock) {
-        super(null, name, description, price, stock);
+        super(name, description, price, stock);
     }
 
     public Ingredient(String name, String description, BigDecimal price) {
-        super(null, name, description, price, OUT_OF_STOCK);
+        super(name, description, price, OUT_OF_STOCK);
     }
 
     @Override
