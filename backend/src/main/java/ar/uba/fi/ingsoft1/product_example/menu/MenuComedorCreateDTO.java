@@ -1,18 +1,13 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+
+import lombok.NonNull;
+import org.springframework.validation.annotation.Validated;
 
 import java.time.LocalDate;
-import java.util.List;
 
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
-public class MenuComedorCreateDTO {
-    private String nombre;
-    private String descripcion;
-    private LocalDate fecha;
-    private List<Long> alimentoIds; 
-}
+public record MenuComedorCreateDTO (
+        @Validated @NonNull String nombre,
+        @Validated @NonNull String descripcion,
+        @Validated @NonNull LocalDate fecha
+    ) {}

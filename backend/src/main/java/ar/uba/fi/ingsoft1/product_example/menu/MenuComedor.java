@@ -30,7 +30,7 @@ public class MenuComedor {
     @Column
     private String descripcion;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private LocalDate fecha;
 
     @Column(nullable = false)
