@@ -1,0 +1,267 @@
+import { useState } from "react";
+import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
+import {
+  useProductList,
+  useCreateProduct,
+  useDeleteProduct,
+  useIngredientList,
+} from "@/services/AdminServices";
+import type {
+  ProductCreateRequest,
+  Ingredient,
+} from "@/services/AdminServices";
+
+export const AdminProductosScreen = () => {
+  const [showForm, setShowForm] = useState(false);
+  const { data: productos, isLoading, error } = useProductList();
+  const { data: ingredientes } = useIngredientList();
+  const createMutation = useCreateProduct();
+  const deleteMutation = useDeleteProduct();
+
+  const handleCreate = (data: ProductCreateRequest) => {
+    createMutation.mutate(data, {
+      onSuccess: () => setShowForm(false),
+    });
+  };
+
+  const handleDelete = (id: number) => {
+    if (confirm("¿Seguro que querés eliminar este producto?")) {
+      deleteMutation.mutate(id);
+    }
+  };
+
+  if (isLoading)
+    return (
+      <CommonLayout>
+        <div>Cargando productos...</div>
+      </CommonLayout>
+    );
+  if (error)
+    return (
+      <CommonLayout>
+        <div style={{ color: "red" }}>Error: {error.message}</div>
+      </CommonLayout>
+    );
+
+  return (
+    <CommonLayout>
+      <div style={{ padding: "20px" }}>
+        <h1>Gestión de Productos</h1>
+
+        <button
+          onClick={() => setShowForm(true)}
+          style={btnBlue}
+        >
+          Nuevo Producto
+        </button>
+
+        {showForm && (
+          <ProductForm
+            onSubmit={handleCreate}
+            onCancel={() => setShowForm(false)}
+            isSubmitting={createMutation.isPending}
+            error={createMutation.error}
+            ingredientes={ingredientes || []}
+          />
+        )}
+
+        <h2>Lista de Productos</h2>
+        {productos && productos.length > 0 ? (
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ backgroundColor: "#f8f9fa" }}>
+                <th style={th}>Nombre</th>
+                <th style={th}>Descripción</th>
+                <th style={th}>Precio</th>
+                <th style={th}>Disponible</th>
+                <th style={th}>Ingredientes</th>
+                <th style={th}>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {productos.map((p) => (
+                <tr key={p.id}>
+                  <td style={td}>{p.name}</td>
+                  <td style={td}>{p.description}</td>
+                  <td style={td}>${p.price}</td>
+                  <td style={td}>
+                    {p.available ? "✅ Sí" : "❌ No"}
+                  </td>
+                  <td style={td}>
+                    {p.ingredientes?.map((ing) => ing.name).join(", ") || "—"}
+                  </td>
+                  <td style={td}>
+                    <button
+                      onClick={() => handleDelete(p.id)}
+                      style={btnRed}
+                    >
+                      Eliminar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p>No hay productos registrados.</p>
+        )}
+      </div>
+    </CommonLayout>
+  );
+};
+
+// ==== estilos reutilizables ====
+const th = { border: "1px solid #ddd", padding: "10px" };
+const td = { border: "1px solid #ddd", padding: "10px", textAlign: "center" };
+const btnBlue = {
+  marginBottom: "20px",
+  padding: "10px 20px",
+  backgroundColor: "#007bff",
+  color: "white",
+  border: "none",
+  borderRadius: "4px",
+};
+const btnRed = {
+  backgroundColor: "#dc3545",
+  color: "white",
+  border: "none",
+  borderRadius: "3px",
+  padding: "5px 10px",
+};
+
+// ==== formulario de creación ====
+const ProductForm = ({
+  onSubmit,
+  onCancel,
+  isSubmitting,
+  error,
+  ingredientes,
+}: {
+  onSubmit: (data: ProductCreateRequest) => void;
+  onCancel: () => void;
+  isSubmitting: boolean;
+  error: Error | null;
+  ingredientes: Ingredient[];
+}) => {
+  const [formData, setFormData] = useState<ProductCreateRequest>({
+    name: "",
+    description: "",
+    price: 0,
+    ingredientesIds: [],
+  });
+
+  const handleCheckboxChange = (id: number) => {
+    setFormData((prev) => {
+      const selected = prev.ingredientesIds.includes(id)
+        ? prev.ingredientesIds.filter((x) => x !== id)
+        : [...prev.ingredientesIds, id];
+      return { ...prev, ingredientesIds: selected };
+    });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      style={{
+        border: "1px solid #ddd",
+        padding: "20px",
+        borderRadius: "4px",
+        backgroundColor: "#f8f9fa",
+        marginBottom: "20px",
+        maxWidth: "500px",
+      }}
+    >
+      <h3>Crear nuevo producto</h3>
+      {error && <p style={{ color: "red" }}>Error: {error.message}</p>}
+
+      <input
+        type="text"
+        placeholder="Nombre"
+        value={formData.name}
+        onChange={(e) =>
+          setFormData({ ...formData, name: e.target.value })
+        }
+        required
+        style={input}
+      />
+      <input
+        type="text"
+        placeholder="Descripción"
+        value={formData.description}
+        onChange={(e) =>
+          setFormData({ ...formData, description: e.target.value })
+        }
+        required
+        style={input}
+      />
+      <input
+        type="number"
+        placeholder="Precio"
+        value={formData.price}
+        onChange={(e) =>
+          setFormData({ ...formData, price: parseFloat(e.target.value) })
+        }
+        required
+        min="0"
+        style={input}
+      />
+
+      <label><strong>Seleccionar ingredientes:</strong></label>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: "5px",
+          maxHeight: "150px",
+          overflowY: "auto",
+          border: "1px solid #ccc",
+          padding: "5px",
+          borderRadius: "4px",
+          backgroundColor: "white",
+          marginBottom: "10px",
+        }}
+      >
+        {ingredientes.map((ing) => (
+          <label key={ing.id}>
+            <input
+              type="checkbox"
+              checked={formData.ingredientesIds.includes(ing.id)}
+              onChange={() => handleCheckboxChange(ing.id)}
+            />
+            {" "}{ing.name}
+          </label>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          style={{
+            ...btnBlue,
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+          }}
+        >
+          {isSubmitting ? "Guardando..." : "Crear"}
+        </button>
+        <button type="button" onClick={onCancel} style={btnRed}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+};
+
+const input = {
+  display: "block",
+  marginBottom: "10px",
+  padding: "8px",
+  width: "100%",
+  border: "1px solid #ccc",
+  borderRadius: "4px",
+};
