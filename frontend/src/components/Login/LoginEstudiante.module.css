@@ -1,5 +1,5 @@
-
-.login-box {
+/* CSS Modules para LoginEstudiante - Estilos aislados */
+.loginBox {
     background-color: #008b8b; 
     padding: 30px;
     border-radius: 12px;
@@ -8,16 +8,16 @@
     max-width: 400px;
     text-align: center;
     color: #f0f8ff; 
-  }
-  
-  .titulo {
+}
+
+.titulo {
     color: #f0f8ff; 
     font-size: 2rem;
     font-weight: bold;
     margin-bottom: 20px;
-  }
-  
-  .boton-cocinero {
+}
+
+.botonCocinero {
     margin-top: 20px;
     background-color: #20b2aa; 
     color: white;
@@ -25,9 +25,14 @@
     border: none;
     border-radius: 8px;
     cursor: pointer;
-  }
-  
-  .titulo-franja {
+    transition: background-color 0.3s ease;
+}
+
+.botonCocinero:hover {
+    background-color: #1a9999;
+}
+
+.tituloFranja {
     background-color: #006d6d; 
     color: #f0f8ff; 
     font-size: 2rem;
@@ -36,5 +41,4 @@
     padding: 20px;
     border-top-left-radius: 12px;
     border-top-right-radius: 12px;
-  }
-  
+}
