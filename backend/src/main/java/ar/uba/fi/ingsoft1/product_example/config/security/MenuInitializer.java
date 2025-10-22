@@ -20,7 +20,7 @@ import java.util.Optional;
 
 @Component
 public class MenuInitializer {
-
+    @Bean
     public CommandLineRunner initMenuDeHoy(
             MenuComedorRepository menuRepo,
             ProductRepository productRepo,
