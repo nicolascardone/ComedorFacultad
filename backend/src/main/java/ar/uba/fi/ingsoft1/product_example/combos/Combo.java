@@ -105,7 +105,8 @@ public class Combo extends Alimento implements Contenedor {
             .map(producto -> ((Contenedor) producto).calculateTotalPrice())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         if (descuento != null && descuento.compareTo(BigDecimal.ZERO) > 0) {
-            totalPrice = totalPrice.subtract(descuento);
+            BigDecimal montoDescuento = totalPrice.multiply(descuento);
+            totalPrice = totalPrice.subtract(montoDescuento);
         }
         
         return totalPrice.max(BigDecimal.ZERO); 
