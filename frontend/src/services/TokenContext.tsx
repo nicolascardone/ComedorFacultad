@@ -63,6 +63,42 @@ export function useAccessTokenGetter() {
   };
 }
 
+// Helper function to extract JWT payload
+export function useJwtPayload() {
+  const [tokenState] = useToken();
+
+  if (tokenState.state !== "LOGGED_IN") {
+    return null;
+  }
+
+  try {
+    const token = tokenState.tokens.accessToken;
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return {
+      sub: payload.sub as string, // username
+      role: payload.role as "ADMIN" | "PERSONAL_COCINA" | "USER",
+      iat: payload.iat as number, // issued at
+      exp: payload.exp as number, // expiration
+    };
+  } catch (error) {
+    console.error("Error decoding JWT:", error);
+    return null;
+  }
+}
+
+export function useUserRole() {
+  const payload = useJwtPayload();
+  return payload?.role || null;
+}
+
+export function useLogout() {
+  const [, setState] = useToken();
+  
+  return function logout() {
+    setState({ state: "LOGGED_OUT" });
+  };
+}
+
 export function useHandleResponse() {
   const { mutate } = useRefresh();
 
