@@ -13,6 +13,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import ar.uba.fi.ingsoft1.product_example.user.password_reset.PasswordResetTokenRepository;
+
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -44,12 +46,15 @@ class UserServiceTest {
         EmailService emailService = new EmailService(mockMailSender);
 
         emailVerificationTokenRepository = mock(EmailVerificationTokenRepository.class);
+        PasswordResetTokenRepository passwordResetTokenRepository = mock(PasswordResetTokenRepository.class);
 
         UserRepository userRepository = mock();
         when(userRepository.findByUsername(anyString()))
                 .thenReturn(Optional.empty());
         when(userRepository.findByUsername(USERNAME))
-                .thenReturn(Optional.of(new User(USERNAME, passwordHash, NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER)));
+                .thenReturn(Optional.of(new User(
+                        USERNAME, passwordHash, NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
+                )));
 
         var key = "0".repeat(64);
         userService = new UserService(
@@ -58,9 +63,11 @@ class UserServiceTest {
                 userRepository,
                 new RefreshTokenService(1L, 20, mock()),
                 emailService,
-                emailVerificationTokenRepository
+                emailVerificationTokenRepository,
+                passwordResetTokenRepository
         );
-    }
+        }
+
 
     // LOGIN
 
