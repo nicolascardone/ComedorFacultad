@@ -7,6 +7,7 @@ import { SignupScreen } from "@/screens/SignupScreen";
 import { CocinaScreen } from "@/screens/cocina/CocinaScreen";
 import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
+import { MenuDelDiaEstudianteScreen } from "@/screens/student/MenuDelDiaEstudianteScreen";
 import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
 import { useToken, useUserRole } from "@/services/TokenContext";
 
@@ -64,6 +65,9 @@ export const Navigation = () => {
           <Switch>
             <Route path="/estudiante">
               <EstudianteScreen />
+            </Route>
+            <Route path="/estudiante/menu-del-dia">
+              <MenuDelDiaEstudianteScreen />
             </Route>
             <Route path="/">
               <Redirect href="/estudiante" />
