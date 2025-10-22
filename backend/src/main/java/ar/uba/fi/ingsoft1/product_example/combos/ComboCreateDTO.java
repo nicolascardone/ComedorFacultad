@@ -24,6 +24,8 @@ public class ComboCreateDTO {
     @DecimalMin(value = "0.0", inclusive = true, message = "El descuento debe ser mayor o igual a 0")
     @DecimalMax(value = "1.0", inclusive = true, message = "El descuento debe ser menor o igual a 1")
     private BigDecimal discount;
-    
+
+    @NotEmpty(message = "El combo debe tener al menos dos productos")
+    @Size(min = 2, message = "El combo debe tener al menos dos productos")
     private List<Long> alimentoIds; 
 }
