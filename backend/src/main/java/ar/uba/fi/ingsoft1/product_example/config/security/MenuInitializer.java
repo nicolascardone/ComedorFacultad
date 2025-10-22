@@ -11,6 +11,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -20,13 +22,38 @@ import java.util.Optional;
 
 @Component
 public class MenuInitializer {
+
+    private final MenuInitializerService menuInitializerService;
+
+    public MenuInitializer(MenuInitializerService menuInitializerService) {
+        this.menuInitializerService = menuInitializerService;
+    }
+
     @Bean
-    public CommandLineRunner initMenuDeHoy(
-            MenuComedorRepository menuRepo,
-            ProductRepository productRepo,
-            IngredientRepository ingredientRepo
-    ) {
+    public CommandLineRunner initMenuDeHoy() {
         return args -> {
+            menuInitializerService.inicializarMenu();
+        };
+    }
+}
+
+@Service
+class MenuInitializerService {
+
+    private final MenuComedorRepository menuRepo;
+    private final ProductRepository productRepo;
+    private final IngredientRepository ingredientRepo;
+
+    public MenuInitializerService(MenuComedorRepository menuRepo, 
+                                  ProductRepository productRepo, 
+                                  IngredientRepository ingredientRepo) {
+        this.menuRepo = menuRepo;
+        this.productRepo = productRepo;
+        this.ingredientRepo = ingredientRepo;
+    }
+
+    @Transactional
+    public void inicializarMenu() {
             ZoneId BUE = ZoneId.of("America/Argentina/Buenos_Aires");
             LocalDate hoy = LocalDate.now(BUE);
 
@@ -163,6 +190,5 @@ public class MenuInitializer {
             menuRepo.save(menuHoy);
 
             System.out.println("✅ Menú de hoy inicializado SIN duplicar ingredientes compartidos.");
-        };
     }
 }
