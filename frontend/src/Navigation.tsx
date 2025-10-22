@@ -2,7 +2,11 @@ import { Redirect, Route, Switch } from "wouter";
 
 import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
-import { AdminScreen } from "@/screens/AdminScreen";
+import { AdminDashboardScreen } from "@/screens/admin/AdminDashboardScreen";
+import { AdminIngredientesScreen } from "@/screens/admin/ingredientes/AdminIngredientesScreen";
+import { AdminProductosScreen } from "@/screens/admin/productos/AdminProductosScreen";
+import { AdminCombosScreen } from "@/screens/admin/combos/AdminCombosScreen";
+import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { CocinaScreen } from "@/screens/cocina/CocinaScreen";
 import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
@@ -23,15 +27,11 @@ export const Navigation = () => {
       if (userRole === "ADMIN") {
         return (
           <Switch>
-            <Route path="/admin">
-              <AdminScreen />
-            </Route>
-            <Route path="/cocina/menu-del-dia">
-              <MenuDelDiaScreen />
-            </Route>
-            <Route path="/cocina/control-stock">
-              <ControlStockScreen />
-            </Route>
+            <Route path="/admin" component={AdminDashboardScreen} />
+            <Route path="/admin/ingredientes" component={AdminIngredientesScreen} />
+            <Route path="/admin/productos" component={AdminProductosScreen} />
+            <Route path="/admin/combos" component={AdminCombosScreen} />
+            <Route path="/admin/personal-cocina" component={AdminUsersScreen} />
             <Route path="/">
               <Redirect href="/admin" />
             </Route>
@@ -41,6 +41,7 @@ export const Navigation = () => {
           </Switch>
         );
       }
+
       if (userRole === "PERSONAL_COCINA") {
         return (
           <Switch>
@@ -62,6 +63,7 @@ export const Navigation = () => {
           </Switch>
         );
       }
+
       if (userRole === "USER") {
         return (
           <Switch>
@@ -81,7 +83,7 @@ export const Navigation = () => {
         );
       }
 
-      // Fallback para usuarios sin rol específico o mientras se refresca
+      // fallback
       return (
         <Switch>
           <Route path="/">
@@ -109,26 +111,20 @@ export const Navigation = () => {
           <Route path="/forgot-password">
             <ForgotPassword />
           </Route>
-          
+
           <Route path="/login">
             <LoginScreen />
           </Route>
           <Route path="/signup">
             <SignupScreen />
           </Route>
-          <Route path="/forgot-password">
-            <ForgotPassword />
-          </Route>
-          <Route path="/password-reset">
-            <PasswordReset />
-          </Route>
           <Route>
             <Redirect href="/login" />
           </Route>
         </Switch>
       );
+
     default:
-      // Make the compiler check this is unreachable
       return tokenState satisfies never;
   }
 };
