@@ -5,6 +5,7 @@ import ar.uba.fi.ingsoft1.product_example.alimentos.Contenedor;
 import ar.uba.fi.ingsoft1.product_example.alimentos.ElementoMenu;
 import ar.uba.fi.ingsoft1.product_example.alimentos.TipoAlimento;
 import ar.uba.fi.ingsoft1.product_example.ingredients.Ingredient;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -52,6 +53,7 @@ public class Product extends Alimento implements Contenedor {
                 ingredientes.remove(elemento);
         }
 
+        @JsonIgnore
         @Override
         public List<ElementoMenu> getElementos() {
                 return ingredientes.stream()
@@ -71,6 +73,7 @@ public class Product extends Alimento implements Contenedor {
                 return true;
         }
 
+        @JsonIgnore
         @Override
         public List<Ingredient> getAllIngredients() {
                 if (ingredientes == null || ingredientes.isEmpty()) {
