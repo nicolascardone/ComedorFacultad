@@ -39,4 +39,10 @@ public class IngredientService {
         ingredient.decrementStock(unit);
         return ingredientRepository.save(ingredient);
     }
+
+    public java.util.List<IngredientDTO> getAllIngredients() {
+        return ingredientRepository.findAll().stream()
+            .map(IngredientDTO::fromIngredient)
+            .collect(java.util.stream.Collectors.toList());
+    }
 }
