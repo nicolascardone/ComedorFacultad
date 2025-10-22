@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import {
   useComboList,
@@ -66,95 +66,36 @@ export const AdminCombosScreen = () => {
         <h2>Lista de Combos</h2>
         {combos && combos.length > 0 ? (
           <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            marginTop: "10px",
-            backgroundColor: "#ffffff",
-            borderRadius: "8px",
-            overflow: "hidden",
-            boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
-          }}
-        >
-          <thead>
-            <tr style={{ backgroundColor: "#2c3e50", color: "white" }}>
-              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "left" }}>Nombre</th>
-              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "left" }}>Descripción</th>
-              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Precio</th>
-              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Descuento</th>
-              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Productos</th>
-              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Acciones</th>
-            </tr>
-          </thead>
-        
-          <tbody>
-            {combos.map((c: Combo, index) => (
-              <tr
-                key={c.id}
-                style={{
-                  backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
-                  color: "#333",
-                }}
-              >
-                <td style={{ padding: "10px", border: "1px solid #ddd" }}>{c.name}</td>
-                <td style={{ padding: "10px", border: "1px solid #ddd" }}>{c.description}</td>
-                <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
-                  ${c.price}
-                </td>
-                <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
-                  <div style={{ display: "flex", justifyContent: "center", gap: "5px" }}>
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      max="1"
-                      placeholder="0.10"
-                      style={{
-                        width: "70px",
-                        textAlign: "center",
-                        border: "1px solid #ccc",
-                        borderRadius: "4px",
-                      }}
-                      onChange={(e) => setDiscount(parseFloat(e.target.value))}
-                    />
-                    <button
-                      onClick={() => handleUpdateDiscount()}
-                      disabled={isUpdating}
-                      style={{
-                        backgroundColor: "#28a745",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "3px",
-                        padding: "5px 10px",
-                        cursor: "pointer",
-                      }}
-                    >
-                      {isUpdating ? "..." : "Actualizar"}
-                    </button>
-                  </div>
-                </td>
-                <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
-                  {c.productos?.map((p) => p.name).join(", ") || "—"}
-                </td>
-                <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
-                  <button
-                    onClick={() => handleDelete(c.id)}
-                    style={{
-                      backgroundColor: "#dc3545",
-                      color: "white",
-                      border: "none",
-                      borderRadius: "3px",
-                      padding: "5px 10px",
-                      cursor: "pointer",
-                    }}
-                  >
-                    Eliminar
-                  </button>
-                </td>
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              marginTop: "10px",
+              backgroundColor: "#ffffff",
+              borderRadius: "8px",
+              overflow: "hidden",
+              boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
+            }}
+          >
+            <thead>
+              <tr style={{ backgroundColor: "#2c3e50", color: "white" }}>
+                <th style={th}>Nombre</th>
+                <th style={th}>Descripción</th>
+                <th style={th}>Precio</th>
+                <th style={th}>Descuento</th>
+                <th style={th}>Productos</th>
+                <th style={th}>Acciones</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {combos.map((combo) => (
+                <ComboRow
+                  key={combo.id}
+                  combo={combo}
+                  onDelete={handleDelete}
+                />
+              ))}
+            </tbody>
+          </table>
         
         ) : (
           <p>No hay combos registrados.</p>
@@ -194,6 +135,9 @@ const ComboRow = ({
       );
       if (!res.ok) throw new Error("Error al actualizar descuento");
       alert("Descuento actualizado correctamente");
+      // Limpiar el input después de actualizar
+      setDiscount(null);
+      window.location.reload(); // Recargar para ver los cambios
     } catch (e: any) {
       alert(e.message);
     } finally {
@@ -202,11 +146,14 @@ const ComboRow = ({
   };
 
   return (
-    <tr>
+    <tr style={{ backgroundColor: "#ffffff" }}>
       <td style={td}>{combo.name}</td>
       <td style={td}>{combo.description}</td>
       <td style={td}>${combo.price}</td>
       <td style={td}>
+        <div style={{ marginBottom: "5px", fontSize: "0.9em", color: "#666" }}>
+          Actual: {(combo.discount || 0) * 100}%
+        </div>
         <div style={{ display: "flex", justifyContent: "center", gap: "5px" }}>
           <input
             type="number"
@@ -214,8 +161,15 @@ const ComboRow = ({
             min="0"
             max="1"
             placeholder="0.10"
-            style={{ width: "70px", textAlign: "center" }}
-            onChange={(e) => setDiscount(parseFloat(e.target.value))}
+            value={discount || ""}
+            style={{ 
+              width: "70px", 
+              textAlign: "center",
+              border: "1px solid #ccc",
+              borderRadius: "4px",
+              padding: "4px"
+            }}
+            onChange={(e) => setDiscount(e.target.value ? parseFloat(e.target.value) : null)}
           />
           <button
             onClick={handleUpdateDiscount}
@@ -239,7 +193,11 @@ const ComboRow = ({
 };
 
 // ===== estilos =====
-const th: React.CSSProperties = { border: "1px solid #ddd", padding: "10px" };
+const th: React.CSSProperties = { 
+  border: "1px solid #ddd", 
+  padding: "12px", 
+  textAlign: "left" 
+};
 const td: React.CSSProperties = {
   border: "1px solid #ddd",
   padding: "10px",
@@ -257,8 +215,10 @@ const btnRed: React.CSSProperties = {
   backgroundColor: "#dc3545",
   color: "white",
   border: "none",
-  borderRadius: "3px",
-  padding: "5px 10px",
+  borderRadius: "4px",
+  padding: "10px 20px",
+  marginBottom: "20px",
+
 };
 const btnGreen: React.CSSProperties = {
   backgroundColor: "#28a745",
@@ -310,7 +270,7 @@ const ComboForm = ({
         border: "1px solid #ddd",
         padding: "20px",
         borderRadius: "4px",
-        backgroundColor: "#f8f9fa",
+        backgroundColor: '#2E3C50', 
         marginBottom: "20px",
         maxWidth: "500px",
       }}
@@ -361,7 +321,7 @@ const ComboForm = ({
           border: "1px solid #ccc",
           padding: "5px",
           borderRadius: "4px",
-          backgroundColor: "white",
+          backgroundColor: '#2E3C50', 
           marginBottom: "10px",
         }}
       >

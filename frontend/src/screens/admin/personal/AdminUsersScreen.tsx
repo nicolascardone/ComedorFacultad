@@ -192,10 +192,9 @@ const KitchenStaffForm = ({
 
   return (
     <div style={{ 
-      border: '1px solid #ddd', 
       padding: '20px', 
       borderRadius: '4px', 
-      backgroundColor: '#f8f9fa', 
+      backgroundColor: '#2E3C50', 
       marginBottom: '20px' 
     }}>
       <h3>{isEditing ? 'Editar Usuario' : 'Crear Nuevo Usuario de Cocina'}</h3>

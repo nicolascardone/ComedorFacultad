@@ -84,7 +84,7 @@ export const AdminProductosScreen = () => {
               <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "left" }}>Descripción</th>
               <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Precio</th>
               <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Disponible</th>
-              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Ingredientes</th>
+              {/* <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Ingredientes</th> */}
               <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Acciones</th>
             </tr>
           </thead>
@@ -110,9 +110,9 @@ export const AdminProductosScreen = () => {
                     <span style={{ color: "#dc3545", fontWeight: "bold" }}>No</span>
                   )}
                 </td>
-                <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
+                {/* <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
                   {p.ingredientes?.map((ing) => ing.name).join(", ") || "—"}
-                </td>
+                </td> */}
                 <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
                   <button
                     onClick={() => handleDelete(p.id)}
@@ -142,8 +142,7 @@ export const AdminProductosScreen = () => {
 };
 
 // ==== estilos reutilizables ====
-const th = { border: "1px solid #ddd", padding: "10px" };
-const td = { border: "1px solid #ddd", padding: "10px", textAlign: "center" };
+
 const btnBlue = {
   marginBottom: "20px",
   padding: "10px 20px",
@@ -156,8 +155,10 @@ const btnRed = {
   backgroundColor: "#dc3545",
   color: "white",
   border: "none",
-  borderRadius: "3px",
-  padding: "5px 10px",
+  borderRadius: "4px",
+  padding: "10px 20px",
+  marginBottom: "20px",
+
 };
 
 // ==== formulario de creación ====
@@ -202,7 +203,7 @@ const ProductForm = ({
         border: "1px solid #ddd",
         padding: "20px",
         borderRadius: "4px",
-        backgroundColor: "#f8f9fa",
+      backgroundColor: '#2E3C50', 
         marginBottom: "20px",
         maxWidth: "500px",
       }}
@@ -253,7 +254,7 @@ const ProductForm = ({
           border: "1px solid #ccc",
           padding: "5px",
           borderRadius: "4px",
-          backgroundColor: "white",
+          backgroundColor: '#2E3C50', 
           marginBottom: "10px",
         }}
       >
@@ -280,7 +281,11 @@ const ProductForm = ({
         >
           {isSubmitting ? "Guardando..." : "Crear"}
         </button>
-        <button type="button" onClick={onCancel} style={btnRed}>
+        <button type="button" 
+        style={{
+          ...btnRed,
+        }}
+        onClick={onCancel} >
           Cancelar
         </button>
       </div>

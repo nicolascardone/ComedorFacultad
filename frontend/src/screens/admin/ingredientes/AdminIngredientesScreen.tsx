@@ -192,7 +192,7 @@ const IngredientForm = ({
         border: "1px solid #ddd",
         padding: "20px",
         borderRadius: "4px",
-        backgroundColor: "#f8f9fa",
+        backgroundColor: "#2E3C50",
         marginBottom: "20px",
         maxWidth: "400px",
       }}
