@@ -1,6 +1,6 @@
-import React, { useEffect, useState, FormEvent } from "react";
+import { useEffect, useState, FormEvent } from "react";
 import { useLocation } from "wouter";
-import "./PasswordReset.module.css";
+import styles from "./PasswordReset.module.css";
 
 export default function PasswordReset() {
   const [, setLocation] = useLocation();
@@ -36,10 +36,7 @@ export default function PasswordReset() {
 
     setLoading(true);
     try {
-      // debug: qué valor trae la variable de entorno
       const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8081";
-      console.debug("API base:", apiBase);
-      // llamada al backend (asegura /users/password/reset)
       const res = await fetch(`${apiBase.replace(/\/$/, "")}/users/password/reset`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -61,16 +58,16 @@ export default function PasswordReset() {
   }
 
   return (
-    <div className="pr-root">
-      <div className="pr-card" role="main">
-        <h2 className="pr-title">Restablecer contraseña</h2>
-        <p className="pr-sub">Introduce tu nueva contraseña — el token se toma de la URL.</p>
+    <div className={styles["pr-root"]}>
+      <div className={styles["pr-card"]} role="main">
+        <h2 className={styles["pr-title"]}>Restablecer contraseña</h2>
+        <p className={styles["pr-sub"]}>Introduce tu nueva contraseña — el token se toma de la URL.</p>
 
-        <form onSubmit={handleSubmit} className="pr-form" noValidate>
-          <label className="pr-label">
+        <form onSubmit={handleSubmit} className={styles["pr-form"]} noValidate>
+          <label className={styles["pr-label"]}>
             Nueva contraseña
             <input
-              className="pr-input"
+              className={styles["pr-input"]}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -81,10 +78,10 @@ export default function PasswordReset() {
             />
           </label>
 
-          <label className="pr-label">
+          <label className={styles["pr-label"]}>
             Confirmar contraseña
             <input
-              className="pr-input"
+              className={styles["pr-input"]}
               type="password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
@@ -94,14 +91,14 @@ export default function PasswordReset() {
             />
           </label>
 
-          <button className="pr-button" type="submit" disabled={loading}>
+          <button className={styles["pr-button"]} type="submit" disabled={loading}>
             {loading ? "Enviando..." : "Restablecer contraseña"}
           </button>
         </form>
 
-        {error && <div className="pr-error" role="alert">{error}</div>}
-        {success && <div className="pr-success" role="status">{success}</div>}
-        {!token && <div className="pr-note">No se encontró token en la URL. Solicita un nuevo enlace.</div>}
+        {error && <div className={styles["pr-error"]} role="alert">{error}</div>}
+        {success && <div className={styles["pr-success"]} role="status">{success}</div>}
+        {!token && <div className={styles["pr-note"]}>No se encontró token en la URL. Solicita un nuevo enlace.</div>}
       </div>
     </div>
   );
