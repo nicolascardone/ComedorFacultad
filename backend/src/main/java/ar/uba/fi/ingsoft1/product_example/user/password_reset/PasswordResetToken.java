@@ -18,6 +18,7 @@ public class PasswordResetToken {
     private Long id;
 
     @Getter
+    @Setter
     @Column(nullable = false, unique = true)
     private String token;
 
@@ -26,6 +27,7 @@ public class PasswordResetToken {
     @Getter
     private User user;
 
+    @Setter
     @Column(nullable = false)
     private LocalDateTime expiryDate;
 

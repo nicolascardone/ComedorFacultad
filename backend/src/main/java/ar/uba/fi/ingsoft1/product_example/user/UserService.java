@@ -124,14 +124,23 @@ class UserService implements UserDetailsService {
 
     public void requestPasswordReset(String email) {
         userRepository.findByEmail(email).ifPresent(user -> {
-            String token = UUID.randomUUID().toString();
-            PasswordResetToken prt = new PasswordResetToken(
-                    token, user, LocalDateTime.now().plusHours(1)
-            );
-            passwordResetTokenRepository.save(prt);
+            String newToken = UUID.randomUUID().toString();
+            LocalDateTime newExpiry = LocalDateTime.now().plusHours(1);
+
+            passwordResetTokenRepository.findByUserId(user.getId())
+                    .ifPresentOrElse(prt -> {
+                                prt.setToken(newToken);
+                                prt.setUsed(false);
+                                prt.setExpiryDate(newExpiry);
+                                passwordResetTokenRepository.save(prt);
+                            },
+                            () -> {
+                                var prt = new PasswordResetToken(newToken, user, newExpiry);
+                                passwordResetTokenRepository.save(prt);
+                            });
 
             // Usamos el mismo puerto/base que ya usás para verify
-            String link = "http://localhost:8081/users/password/reset?token=" + token;
+            String link = "http://localhost:5173/users/password/reset?token=" + newToken;
             String body = "Hola " + user.getUsername() + "!\n\n" +
                     "Hacé clic para restablecer tu contraseña:\n" + link +
                     "\n\nEste enlace expira en 1 hora.";

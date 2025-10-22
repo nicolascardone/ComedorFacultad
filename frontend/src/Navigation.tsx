@@ -96,6 +96,20 @@ export const Navigation = () => {
     case "LOGGED_OUT":
       return (
         <Switch>
+          <Route path="/users/password/reset">
+            <PasswordReset />
+          </Route>
+          <Route path="/password/reset">
+            <PasswordReset />
+          </Route>
+          <Route path="/password-reset">
+            <PasswordReset />
+          </Route>
+
+          <Route path="/forgot-password">
+            <ForgotPassword />
+          </Route>
+          
           <Route path="/login">
             <LoginScreen />
           </Route>
