@@ -1,0 +1,233 @@
+import { useState } from "react";
+import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
+import {
+  useIngredientList,
+  useCreateIngredient,
+  useIncrementStock,
+  useDecrementStock,
+} from "@/services/AdminServices";
+import type { IngredientCreateRequest } from "@/services/AdminServices";
+
+export const AdminIngredientesScreen = () => {
+  const [showForm, setShowForm] = useState(false);
+
+  const { data: ingredientes, isLoading, error } = useIngredientList();
+  const createMutation = useCreateIngredient();
+  const incMutation = useIncrementStock();
+  const decMutation = useDecrementStock();
+
+  const handleCreate = (data: IngredientCreateRequest) => {
+    createMutation.mutate(data, {
+      onSuccess: () => setShowForm(false),
+    });
+  };
+
+  if (isLoading)
+    return (
+      <CommonLayout>
+        <div>Cargando ingredientes...</div>
+      </CommonLayout>
+    );
+
+  if (error)
+    return (
+      <CommonLayout>
+        <div style={{ color: "red" }}>Error: {error.message}</div>
+      </CommonLayout>
+    );
+
+  return (
+    <CommonLayout>
+      <div style={{ padding: "20px" }}>
+        <h1>Gestión de Ingredientes</h1>
+
+        <button
+          onClick={() => setShowForm(true)}
+          style={{
+            marginBottom: "20px",
+            padding: "10px 20px",
+            backgroundColor: "#007bff",
+            color: "white",
+            border: "none",
+            borderRadius: "4px",
+          }}
+        >
+          Nuevo Ingrediente
+        </button>
+
+        {showForm && (
+          <IngredientForm
+            onSubmit={handleCreate}
+            onCancel={() => setShowForm(false)}
+            isSubmitting={createMutation.isPending}
+            error={createMutation.error}
+          />
+        )}
+
+        <h2>Lista de Ingredientes</h2>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr style={{ backgroundColor: "#f8f9fa" }}>
+              <th style={th}>Nombre</th>
+              <th style={th}>Descripción</th>
+              <th style={th}>Precio</th>
+              <th style={th}>Stock</th>
+              <th style={th}>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ingredientes?.map((ing) => (
+              <tr key={ing.id}>
+                <td style={td}>{ing.name}</td>
+                <td style={td}>{ing.description}</td>
+                <td style={td}>${ing.price}</td>
+                <td style={td}>{ing.stock}</td>
+                <td style={td}>
+                  <button
+                    onClick={() => incMutation.mutate(ing.id)}
+                    style={btnGreen}
+                  >
+                    +1
+                  </button>
+                  <button
+                    onClick={() => decMutation.mutate(ing.id)}
+                    style={btnRed}
+                  >
+                    -1
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </CommonLayout>
+  );
+};
+
+// ==== estilos ====
+const th = { border: "1px solid #ddd", padding: "10px" };
+const td = { border: "1px solid #ddd", padding: "10px", textAlign: "center" };
+const btnGreen = {
+  backgroundColor: "#28a745",
+  color: "white",
+  border: "none",
+  borderRadius: "3px",
+  padding: "5px 10px",
+  marginRight: "5px",
+};
+const btnRed = {
+  backgroundColor: "#dc3545",
+  color: "white",
+  border: "none",
+  borderRadius: "3px",
+  padding: "5px 10px",
+};
+
+// ==== formulario ====
+const IngredientForm = ({
+  onSubmit,
+  onCancel,
+  isSubmitting,
+  error,
+}: {
+  onSubmit: (data: IngredientCreateRequest) => void;
+  onCancel: () => void;
+  isSubmitting: boolean;
+  error: Error | null;
+}) => {
+  const [formData, setFormData] = useState({
+    name: "",
+    description: "",
+    price: 0,
+    stock: 0,
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSubmit(formData);
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      style={{
+        border: "1px solid #ddd",
+        padding: "20px",
+        borderRadius: "4px",
+        backgroundColor: "#f8f9fa",
+        marginBottom: "20px",
+        maxWidth: "400px",
+      }}
+    >
+      <h3>Crear nuevo ingrediente</h3>
+      {error && <p style={{ color: "red" }}>Error: {error.message}</p>}
+
+      <input
+        type="text"
+        placeholder="Nombre"
+        value={formData.name}
+        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+        required
+        style={input}
+      />
+      <input
+        type="text"
+        placeholder="Descripción"
+        value={formData.description}
+        onChange={(e) =>
+          setFormData({ ...formData, description: e.target.value })
+        }
+        required
+        style={input}
+      />
+      <input
+        type="number"
+        placeholder="Precio"
+        value={formData.price}
+        onChange={(e) =>
+          setFormData({ ...formData, price: parseFloat(e.target.value) })
+        }
+        required
+        min="0"
+        style={input}
+      />
+      <input
+        type="number"
+        placeholder="Stock inicial"
+        value={formData.stock}
+        onChange={(e) =>
+          setFormData({ ...formData, stock: parseInt(e.target.value) })
+        }
+        required
+        min="0"
+        style={input}
+      />
+
+      <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          style={{
+            ...btnGreen,
+            cursor: isSubmitting ? "not-allowed" : "pointer",
+          }}
+        >
+          {isSubmitting ? "Guardando..." : "Crear"}
+        </button>
+        <button type="button" onClick={onCancel} style={btnRed}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+};
+
+const input = {
+  display: "block",
+  marginBottom: "10px",
+  padding: "8px",
+  width: "100%",
+  border: "1px solid #ccc",
+  borderRadius: "4px",
+};
