@@ -67,41 +67,72 @@ export const AdminProductosScreen = () => {
 
         <h2>Lista de Productos</h2>
         {productos && productos.length > 0 ? (
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ backgroundColor: "#f8f9fa" }}>
-                <th style={th}>Nombre</th>
-                <th style={th}>Descripción</th>
-                <th style={th}>Precio</th>
-                <th style={th}>Disponible</th>
-                <th style={th}>Ingredientes</th>
-                <th style={th}>Acciones</th>
+          <table
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+            marginTop: "10px",
+            backgroundColor: "#ffffff",
+            borderRadius: "8px",
+            overflow: "hidden",
+            boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
+          }}
+        >
+          <thead>
+            <tr style={{ backgroundColor: "#2c3e50", color: "white" }}>
+              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "left" }}>Nombre</th>
+              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "left" }}>Descripción</th>
+              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Precio</th>
+              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Disponible</th>
+              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Ingredientes</th>
+              <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Acciones</th>
+            </tr>
+          </thead>
+        
+          <tbody>
+            {productos.map((p, index) => (
+              <tr
+                key={p.id}
+                style={{
+                  backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
+                  color: "#333",
+                }}
+              >
+                <td style={{ padding: "10px", border: "1px solid #ddd" }}>{p.name}</td>
+                <td style={{ padding: "10px", border: "1px solid #ddd" }}>{p.description}</td>
+                <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
+                  ${p.price}
+                </td>
+                <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
+                  {p.available ? (
+                    <span style={{ color: "#28a745", fontWeight: "bold" }}>Sí</span>
+                  ) : (
+                    <span style={{ color: "#dc3545", fontWeight: "bold" }}>No</span>
+                  )}
+                </td>
+                <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
+                  {p.ingredientes?.map((ing) => ing.name).join(", ") || "—"}
+                </td>
+                <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
+                  <button
+                    onClick={() => handleDelete(p.id)}
+                    style={{
+                      backgroundColor: "#dc3545",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "3px",
+                      padding: "5px 10px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Eliminar
+                  </button>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {productos.map((p) => (
-                <tr key={p.id}>
-                  <td style={td}>{p.name}</td>
-                  <td style={td}>{p.description}</td>
-                  <td style={td}>${p.price}</td>
-                  <td style={td}>
-                    {p.available ? "✅ Sí" : "❌ No"}
-                  </td>
-                  <td style={td}>
-                    {p.ingredientes?.map((ing) => ing.name).join(", ") || "—"}
-                  </td>
-                  <td style={td}>
-                    <button
-                      onClick={() => handleDelete(p.id)}
-                      style={btnRed}
-                    >
-                      Eliminar
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+            ))}
+          </tbody>
+        </table>
+        
         ) : (
           <p>No hay productos registrados.</p>
         )}

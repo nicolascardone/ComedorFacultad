@@ -65,41 +65,78 @@ export const AdminIngredientesScreen = () => {
         )}
 
         <h2>Lista de Ingredientes</h2>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ backgroundColor: "#f8f9fa" }}>
-              <th style={th}>Nombre</th>
-              <th style={th}>Descripción</th>
-              <th style={th}>Precio</th>
-              <th style={th}>Stock</th>
-              <th style={th}>Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ingredientes?.map((ing) => (
-              <tr key={ing.id}>
-                <td style={td}>{ing.name}</td>
-                <td style={td}>{ing.description}</td>
-                <td style={td}>${ing.price}</td>
-                <td style={td}>{ing.stock}</td>
-                <td style={td}>
-                  <button
-                    onClick={() => incMutation.mutate(ing.id)}
-                    style={btnGreen}
-                  >
-                    +1
-                  </button>
-                  <button
-                    onClick={() => decMutation.mutate(ing.id)}
-                    style={btnRed}
-                  >
-                    -1
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <table
+  style={{
+    width: "100%",
+    borderCollapse: "collapse",
+    marginTop: "10px",
+    backgroundColor: "#ffffff",
+    borderRadius: "8px",
+    overflow: "hidden",
+    boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
+  }}
+>
+  <thead>
+    <tr style={{ backgroundColor: "#2c3e50", color: "white" }}>
+      <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "left" }}>Nombre</th>
+      <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "left" }}>Descripción</th>
+      <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Precio</th>
+      <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Stock</th>
+      <th style={{ padding: "12px", border: "1px solid #ddd", textAlign: "center" }}>Acciones</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {ingredientes?.map((ing, index) => (
+      <tr
+        key={ing.id}
+        style={{
+          backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
+          color: "#333",
+        }}
+      >
+        <td style={{ padding: "10px", border: "1px solid #ddd" }}>{ing.name}</td>
+        <td style={{ padding: "10px", border: "1px solid #ddd" }}>{ing.description}</td>
+        <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
+          ${ing.price}
+        </td>
+        <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
+          {ing.stock}
+        </td>
+        <td style={{ padding: "10px", border: "1px solid #ddd", textAlign: "center" }}>
+          <button
+            onClick={() => incMutation.mutate(ing.id)}
+            style={{
+              backgroundColor: "#28a745",
+              color: "white",
+              border: "none",
+              borderRadius: "3px",
+              padding: "5px 10px",
+              marginRight: "5px",
+              cursor: "pointer",
+            }}
+          >
+            +1
+          </button>
+          <button
+            onClick={() => decMutation.mutate(ing.id)}
+            style={{
+              backgroundColor: "#dc3545",
+              color: "white",
+              border: "none",
+              borderRadius: "3px",
+              padding: "5px 10px",
+              cursor: "pointer",
+            }}
+          >
+            -1
+          </button>
+        </td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+
       </div>
     </CommonLayout>
   );
