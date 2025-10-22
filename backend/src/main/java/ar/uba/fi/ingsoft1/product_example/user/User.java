@@ -23,6 +23,7 @@ public class User implements UserDetails, UserCredentials {
     @Column(unique = true, nullable = false)
     private String username;
 
+    @Setter
     @Column(nullable = false)
     private String password;
 

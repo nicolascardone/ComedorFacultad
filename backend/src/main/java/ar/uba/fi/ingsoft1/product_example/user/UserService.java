@@ -4,10 +4,14 @@ import ar.uba.fi.ingsoft1.product_example.common.exception.InvalidPasswordExcept
 import ar.uba.fi.ingsoft1.product_example.common.exception.UserAlreadyExistsException;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtService;
 import ar.uba.fi.ingsoft1.product_example.config.security.JwtUserDetails;
+import ar.uba.fi.ingsoft1.product_example.user.password_reset.PasswordResetToken;
+import ar.uba.fi.ingsoft1.product_example.user.password_reset.PasswordResetTokenRepository;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.EmailVerificationToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.EmailVerificationTokenRepository;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
+import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -22,6 +26,7 @@ import java.util.UUID;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 class UserService implements UserDetailsService {
 
     private final JwtService jwtService;
@@ -30,21 +35,8 @@ class UserService implements UserDetailsService {
     private final RefreshTokenService refreshTokenService;
     private final EmailService emailService;
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
 
-    @Autowired
-    UserService(
-            JwtService jwtService,
-            PasswordEncoder passwordEncoder,
-            UserRepository userRepository,
-            RefreshTokenService refreshTokenService, EmailService emailService,
-            EmailVerificationTokenRepository emailVerificationTokenRepository) {
-        this.jwtService = jwtService;
-        this.passwordEncoder = passwordEncoder;
-        this.userRepository = userRepository;
-        this.refreshTokenService = refreshTokenService;
-        this.emailService = emailService;
-        this.emailVerificationTokenRepository = emailVerificationTokenRepository;
-    }
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -128,5 +120,43 @@ class UserService implements UserDetailsService {
         ));
         RefreshToken refreshToken = refreshTokenService.createFor(user);
         return new TokenDTO(accessToken, refreshToken.value());
+    }
+
+    public void requestPasswordReset(String email) {
+        userRepository.findByEmail(email).ifPresent(user -> {
+            String token = UUID.randomUUID().toString();
+            PasswordResetToken prt = new PasswordResetToken(
+                    token, user, LocalDateTime.now().plusHours(1)
+            );
+            passwordResetTokenRepository.save(prt);
+
+            // Usamos el mismo puerto/base que ya usás para verify
+            String link = "http://localhost:8081/users/password/reset?token=" + token;
+            String body = "Hola " + user.getUsername() + "!\n\n" +
+                    "Hacé clic para restablecer tu contraseña:\n" + link +
+                    "\n\nEste enlace expira en 1 hora.";
+            emailService.sendEmail(user.getEmail(), "Restablecer contraseña", body);
+        });
+    }
+
+    public void resetPassword(String token, String newPassword) {
+        var opt = passwordResetTokenRepository.findByToken(token);
+        if (opt.isEmpty()) { throw new IllegalArgumentException("Token inválido"); }
+
+        var prt = opt.get();
+        if (prt.isUsed() || prt.isExpired()) {
+            throw new IllegalArgumentException("Token inválido o expirado");
+        }
+
+        if (!isValidPassword(newPassword)) {
+            throw new InvalidPasswordException();
+        }
+
+        var user = prt.getUser();
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        prt.setUsed(true);
+        passwordResetTokenRepository.save(prt);
     }
 }
