@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAppForm } from "@/config/use-app-form";
 import { LoginRequestSchema } from "@/models/Login";
 import { useLogin } from "@/services/UserServices";
+import { useLocation } from "wouter";
 import styles from './LoginCocinero.module.css';
 
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
 export const LoginCocinero = ({ switchToStudent }: Props) => {
   const { mutate, error } = useLogin();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [, setLocation] = useLocation();
 
   const formData = useAppForm({
     defaultValues: {
@@ -55,12 +57,21 @@ export const LoginCocinero = ({ switchToStudent }: Props) => {
         </formData.FormContainer>
       </formData.AppForm>
       
-      <button
-        onClick={switchToStudent}
-        className={styles.botonEstudiante}
-      >
-        Soy estudiante
-      </button>
+      {/* Botones de acción */}
+      <div className={styles.buttonContainer}>
+        <button
+          onClick={switchToStudent}
+          className={styles.botonEstudiante}
+        >
+          Soy estudiante
+        </button>
+        <button 
+          className={styles.botonPassword} 
+          onClick={() => setLocation("/forgot-password")}
+        >
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
     </div>
   );
 };

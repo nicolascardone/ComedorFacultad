@@ -9,6 +9,8 @@ import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
 import { MenuDelDiaEstudianteScreen } from "@/screens/student/MenuDelDiaEstudianteScreen";
 import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
+import PasswordReset from "@/components/PasswordReset/PasswordReset";
+import ForgotPassword from "@/components/ForgotPassword/ForgotPassword";
 import { useToken, useUserRole } from "@/services/TokenContext";
 
 export const Navigation = () => {
@@ -79,6 +81,7 @@ export const Navigation = () => {
         );
       }
 
+      // Fallback para usuarios sin rol específico o mientras se refresca
       return (
         <Switch>
           <Route path="/">
@@ -98,6 +101,12 @@ export const Navigation = () => {
           </Route>
           <Route path="/signup">
             <SignupScreen />
+          </Route>
+          <Route path="/forgot-password">
+            <ForgotPassword />
+          </Route>
+          <Route path="/password-reset">
+            <PasswordReset />
           </Route>
           <Route>
             <Redirect href="/login" />
