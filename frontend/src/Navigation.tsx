@@ -1,39 +1,78 @@
 import { Redirect, Route, Switch } from "wouter";
 
-import { BrandCreateScreen } from "@/screens/BrandCreateScreen";
-import { BrandDetailScreen } from "@/screens/BrandDetailScreen";
-import { BrandListScreen } from "@/screens/BrandListScreen";
 import { LoginScreen } from "@/screens/LoginScreen";
 import { MainScreen } from "@/screens/MainScreen";
-import { AdminScreen } from "@/screens/AdminScreen"; 
+import { AdminScreen } from "@/screens/AdminScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
-import { useToken } from "@/services/TokenContext";
+import { CocinaScreen } from "@/screens/cocina/CocinaScreen";
+import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
+import { useToken, useUserRole } from "@/services/TokenContext";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
+  const userRole = useUserRole();
+
   switch (tokenState.state) {
     case "LOGGED_IN":
     case "REFRESHING":
+      if (userRole === "ADMIN") {
+        return (
+          <Switch>
+            <Route path="/admin">
+              <AdminScreen />
+            </Route>
+            <Route path="/">
+              <Redirect href="/admin" />
+            </Route>
+            <Route>
+              <Redirect href="/admin" />
+            </Route>
+          </Switch>
+        );
+      }
+      if (userRole === "PERSONAL_COCINA") {
+        return (
+          <Switch>
+            <Route path="/cocina">
+              <CocinaScreen />
+            </Route>
+            <Route path="/">
+              <Redirect href="/cocina" />
+            </Route>
+            <Route>
+              <Redirect href="/cocina" />
+            </Route>
+          </Switch>
+        );
+      }
+      if (userRole === "USER") {
+        return (
+          <Switch>
+            <Route path="/estudiante">
+              <EstudianteScreen />
+            </Route>
+            <Route path="/">
+              <Redirect href="/estudiante" />
+            </Route>
+            <Route>
+              <Redirect href="/estudiante" />
+            </Route>
+          </Switch>
+        );
+      }
+
+      // Fallback para usuarios sin rol específico o mientras se refresca
       return (
         <Switch>
-          <Route path="/brands">
-            <BrandListScreen />
-          </Route>
-          <Route path="/brands/new">
-            <BrandCreateScreen />
-          </Route>
-          <Route path="/brands/:id">{({ id }) => <BrandDetailScreen id={id} />}</Route>
           <Route path="/">
             <MainScreen />
-          </Route>
-          <Route path="/admin"> 
-            <AdminScreen />
           </Route>
           <Route>
             <Redirect href="/" />
           </Route>
         </Switch>
       );
+
     case "LOGGED_OUT":
       return (
         <Switch>
@@ -44,7 +83,7 @@ export const Navigation = () => {
             <SignupScreen />
           </Route>
           <Route>
-            <Redirect href="/signup" />
+            <Redirect href="/login" />
           </Route>
         </Switch>
       );
