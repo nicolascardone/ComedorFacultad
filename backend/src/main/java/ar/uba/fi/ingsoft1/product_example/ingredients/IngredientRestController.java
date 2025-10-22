@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 @Validated
 @RequiredArgsConstructor
 @Tag(name = "Ingredients")
+@PreAuthorize("hasRole('ADMIN') or hasRole('PERSONAL_COCINA')")
 public class IngredientRestController {
 
     private final IngredientService ingredientService;
@@ -37,6 +39,13 @@ public class IngredientRestController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
+    }
+
+    @Operation(summary = "Obtener todos los ingredientes")
+    @GetMapping
+    public ResponseEntity<java.util.List<IngredientDTO>> getAllIngredients() {
+        java.util.List<IngredientDTO> ingredients = ingredientService.getAllIngredients();
+        return ResponseEntity.ok(ingredients);
     }
 
     @Operation(summary = "Incrementar stock")

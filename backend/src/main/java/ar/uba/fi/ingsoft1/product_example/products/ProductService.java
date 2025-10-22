@@ -45,4 +45,10 @@ class ProductService {
                 .map(productRepository::save)
                 .map(ProductDTO::new);
     }
+
+    public List<ProductDTO> getAllProducts() {
+        return productRepository.findAll().stream()
+            .map(ProductDTO::new)
+            .toList();
+    }
 }

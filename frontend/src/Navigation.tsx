@@ -6,6 +6,8 @@ import { AdminScreen } from "@/screens/AdminScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
 import { CocinaScreen } from "@/screens/cocina/CocinaScreen";
 import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
+import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
+import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
 import { useToken, useUserRole } from "@/services/TokenContext";
 
 export const Navigation = () => {
@@ -21,6 +23,12 @@ export const Navigation = () => {
             <Route path="/admin">
               <AdminScreen />
             </Route>
+            <Route path="/cocina/menu-del-dia">
+              <MenuDelDiaScreen />
+            </Route>
+            <Route path="/cocina/control-stock">
+              <ControlStockScreen />
+            </Route>
             <Route path="/">
               <Redirect href="/admin" />
             </Route>
@@ -35,6 +43,12 @@ export const Navigation = () => {
           <Switch>
             <Route path="/cocina">
               <CocinaScreen />
+            </Route>
+            <Route path="/cocina/menu-del-dia">
+              <MenuDelDiaScreen />
+            </Route>
+            <Route path="/cocina/control-stock">
+              <ControlStockScreen />
             </Route>
             <Route path="/">
               <Redirect href="/cocina" />
@@ -61,7 +75,6 @@ export const Navigation = () => {
         );
       }
 
-      // Fallback para usuarios sin rol específico o mientras se refresca
       return (
         <Switch>
           <Route path="/">

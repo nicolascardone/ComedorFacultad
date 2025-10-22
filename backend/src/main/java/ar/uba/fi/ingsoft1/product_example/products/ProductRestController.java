@@ -47,6 +47,13 @@ class ProductRestController {
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
+    @Operation(summary = "Obtener todos los productos")
+    @GetMapping
+    public ResponseEntity<List<ProductDTO>> getAllProducts() {
+        List<ProductDTO> products = productService.getAllProducts();
+        return ResponseEntity.ok(products);
+    }
+
     @Operation(summary = "Agregar ingrediente existente al producto")
     @PostMapping(value = "/add/{id}")
     public ResponseEntity<ProductDTO> addIngredient(@PathVariable Long id,
