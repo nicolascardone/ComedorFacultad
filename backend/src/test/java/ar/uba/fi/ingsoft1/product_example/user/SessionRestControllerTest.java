@@ -38,7 +38,7 @@ class SessionRestControllerTest {
         when(userService.loginUser(any(UserLoginDTO.class))).thenReturn(Optional.of(tokens));
 
         var body = """
-                { "username": "user", "password": "Password123" }
+                { "username": "user", "password": "Password123", "expectedRole": "USER" }
                 """;
 
         mockMvc.perform(post("/auth/login")
@@ -57,7 +57,7 @@ class SessionRestControllerTest {
         when(userService.loginUser(any(UserLoginDTO.class))).thenReturn(Optional.empty());
 
         var body = """
-                { "username": "user", "password": "wrong" }
+                { "username": "user", "password": "wrong", "expectedRole": "USER" }
                 """;
 
         mockMvc.perform(post("/auth/login")
@@ -118,7 +118,7 @@ class SessionRestControllerTest {
     @DisplayName("Login with missing username → 400 Bad Request")
     void loginMissingUsername() throws Exception {
         var body = """
-            { "password": "Password123" }
+            { "password": "Password123", "expectedRole": "USER" }
             """;
 
         mockMvc.perform(post("/auth/login")
@@ -132,7 +132,7 @@ class SessionRestControllerTest {
     @DisplayName("Login with missing password → 400 Bad Request")
     void loginMissingPassword() throws Exception {
         var body = """
-            { "username": "user" }
+            { "username": "user", "expectedRole": "USER" }
             """;
 
         mockMvc.perform(post("/auth/login")
@@ -146,7 +146,7 @@ class SessionRestControllerTest {
     @DisplayName("Login with empty username → 400 Bad Request")
     void loginEmptyUsername() throws Exception {
         var body = """
-            { "username": "", "password": "Password123" }
+            { "username": "", "password": "Password123", "expectedRole": "USER" }
             """;
 
         mockMvc.perform(post("/auth/login")
@@ -160,7 +160,7 @@ class SessionRestControllerTest {
     @DisplayName("Login with empty password → 400 Bad Request")
     void loginEmptyPassword() throws Exception {
         var body = """
-            { "username": "user", "password": "" }
+            { "username": "user", "password": "", "expectedRole": "USER" }
             """;
 
         mockMvc.perform(post("/auth/login")

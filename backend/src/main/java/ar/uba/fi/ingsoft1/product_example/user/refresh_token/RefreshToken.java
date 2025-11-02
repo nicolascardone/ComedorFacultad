@@ -16,6 +16,7 @@ import java.time.Instant;
 @AllArgsConstructor
 public class RefreshToken {
     @Id
+    @Column(name = "token_value")
     private String value;
 
     @ManyToOne(optional = false)

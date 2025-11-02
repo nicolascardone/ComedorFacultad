@@ -295,7 +295,7 @@ class UserServiceTest {
                 null, "ValidPass123", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
 
-        assertThrows(Exception.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> userService.createUser(userWithNullUsername));
     }
 
@@ -306,7 +306,7 @@ class UserServiceTest {
                 "", "ValidPass123", NOMBRE, APELLIDO, EMAIL, EDAD, GENERO, DOMICILIO, Role.USER
         );
 
-        assertThrows(Exception.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> userService.createUser(userWithEmptyUsername));
     }
 

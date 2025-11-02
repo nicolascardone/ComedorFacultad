@@ -49,6 +49,12 @@ class UserService implements UserDetailsService {
     }
 
     public void createUser(UserCreateDTO data) {
+        if (data.username() == null) {
+            throw new IllegalArgumentException("El nombre de usuario no puede ser nulo");
+        }
+        if (data.username().trim().isEmpty()) {
+            throw new IllegalArgumentException("El nombre de usuario no puede estar vacío");
+        }
         if (userRepository.findByUsername(data.username()).isPresent()) {
            throw new UserAlreadyExistsException(data.username());
         }
