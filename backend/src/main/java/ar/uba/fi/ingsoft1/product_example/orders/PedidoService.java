@@ -1,0 +1,197 @@
+package ar.uba.fi.ingsoft1.product_example.orders;
+
+import ar.uba.fi.ingsoft1.product_example.orders.dto.*;
+import ar.uba.fi.ingsoft1.product_example.products.Product;
+import ar.uba.fi.ingsoft1.product_example.products.ProductService;
+import ar.uba.fi.ingsoft1.product_example.user.User;
+import ar.uba.fi.ingsoft1.product_example.user.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@Transactional
+public class PedidoService {
+
+    private final PedidoRepository pedidoRepository;
+    private final ProductService productService;
+    private final UserService userService;
+
+    @Autowired
+    public PedidoService(PedidoRepository pedidoRepository, 
+                        ProductService productService, 
+                        UserService userService) {
+        this.pedidoRepository = pedidoRepository;
+        this.productService = productService;
+        this.userService = userService;
+    }
+
+    public PedidoResponse crearPedido(String emailUsuario, CrearPedidoRequest request) {
+        if (emailUsuario == null || emailUsuario.trim().isEmpty()) {
+            throw new IllegalArgumentException("El email del usuario es obligatorio");
+        }
+
+        if (request == null || request.getDetalles() == null || request.getDetalles().isEmpty()) {
+            throw new IllegalArgumentException("El pedido debe tener al menos un producto");
+        }
+
+        User usuario = userService.findByEmail(emailUsuario);
+
+        Pedido pedido = new Pedido(usuario, request.getObservaciones());
+
+        for (DetallePedidoRequest detalleRequest : request.getDetalles()) {
+            Product producto = productService.findById(detalleRequest.getProductId());
+            DetallePedido detalle = new DetallePedido(producto, detalleRequest.getCantidad());
+            pedido.agregarDetalle(detalle);
+        }
+
+        if (!pedido.tieneStockSuficiente()) {
+            pedido.rechazar("sistema");
+        }
+
+        Pedido pedidoGuardado = pedidoRepository.save(pedido);
+
+        return convertirAResponse(pedidoGuardado);
+    }
+
+    public void cancelarPedido(Long pedidoId, String emailUsuario) {
+        if (pedidoId == null) {
+            throw new IllegalArgumentException("El ID del pedido es obligatorio");
+        }
+
+        if (emailUsuario == null || emailUsuario.trim().isEmpty()) {
+            throw new IllegalArgumentException("El email del usuario es obligatorio");
+        }
+
+        Pedido pedido = pedidoRepository.findByIdWithDetalles(pedidoId)
+            .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado"));
+
+        User usuario = userService.findByEmail(emailUsuario);
+
+        if (!pedido.getUsuario().getEmail().equals(emailUsuario)) {
+            throw new IllegalArgumentException("No tienes permisos para cancelar este pedido");
+        }
+
+        if (!pedido.puedeCancelarse()) {
+            throw new IllegalArgumentException("El pedido no se puede cancelar en su estado actual: " + 
+                pedido.getEstado().getDescripcion());
+        }
+
+        pedido.cancelar(emailUsuario);
+        pedidoRepository.save(pedido);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoResponse> obtenerPedidosActivos() {
+        List<Pedido> pedidos = pedidoRepository.findPedidosActivos();
+        return pedidos.stream()
+            .map(this::convertirAResponse)
+            .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoResponse> obtenerHistorialPedidos() {
+        List<Pedido> pedidos = pedidoRepository.findHistorial();
+        return pedidos.stream()
+            .map(this::convertirAResponse)
+            .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoResponse> obtenerPedidosPorUsuario(String emailUsuario) {
+        if (emailUsuario == null || emailUsuario.trim().isEmpty()) {
+            throw new IllegalArgumentException("El email del usuario es obligatorio");
+        }
+
+        User usuario = userService.findByEmail(emailUsuario);
+        List<Pedido> pedidos = pedidoRepository.findByUsuarioOrderByFechaCreacionDesc(usuario);
+        
+        return pedidos.stream()
+            .map(this::convertirAResponse)
+            .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public PedidoResponse obtenerPedidoPorId(Long pedidoId) {
+        if (pedidoId == null) {
+            throw new IllegalArgumentException("El ID del pedido es obligatorio");
+        }
+
+        Pedido pedido = pedidoRepository.findByIdWithDetalles(pedidoId)
+            .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado"));
+
+        return convertirAResponse(pedido);
+    }
+
+    public PedidoResponse cambiarEstadoPedido(Long pedidoId, EstadoPedido nuevoEstado, String emailUsuario) {
+        if (pedidoId == null) {
+            throw new IllegalArgumentException("El ID del pedido es obligatorio");
+        }
+
+        if (nuevoEstado == null) {
+            throw new IllegalArgumentException("El nuevo estado es obligatorio");
+        }
+
+        if (emailUsuario == null || emailUsuario.trim().isEmpty()) {
+            throw new IllegalArgumentException("El email del usuario es obligatorio");
+        }
+
+        Pedido pedido = pedidoRepository.findByIdWithDetalles(pedidoId)
+            .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado"));
+
+        pedido.cambiarEstado(nuevoEstado, emailUsuario);
+
+        if (nuevoEstado == EstadoPedido.EN_PREPARACION) {
+            descontarStock(pedido);
+        }
+
+        Pedido pedidoGuardado = pedidoRepository.save(pedido);
+        return convertirAResponse(pedidoGuardado);
+    }
+
+    private void descontarStock(Pedido pedido) {
+        for (DetallePedido detalle : pedido.getDetalles()) {
+            Product producto = detalle.getProduct();
+            int nuevoStock = producto.getCurrentStock() - detalle.getCantidad();
+            
+            if (nuevoStock < 0) {
+                throw new IllegalArgumentException(
+                    String.format("Stock insuficiente para el producto %s. Disponible: %d, Solicitado: %d",
+                        producto.getName(), producto.getCurrentStock(), detalle.getCantidad())
+                );
+            }
+            
+            producto.setCurrentStock(nuevoStock);
+            productService.save(producto);
+        }
+    }
+
+    private PedidoResponse convertirAResponse(Pedido pedido) {
+        List<DetallePedidoResponse> detallesResponse = pedido.getDetalles().stream()
+            .map(detalle -> new DetallePedidoResponse(
+                detalle.getId(),
+                detalle.getProduct().getId(),
+                detalle.getProduct().getName(),
+                detalle.getCantidad(),
+                detalle.getPrecioUnitario(),
+                detalle.getSubtotal()
+            ))
+            .collect(Collectors.toList());
+
+        return new PedidoResponse(
+            pedido.getId(),
+            pedido.getUsuario().getId(),
+            pedido.getUsuario().getNombre() + " " + pedido.getUsuario().getApellido(),
+            pedido.getEstado(),
+            pedido.getFechaCreacion(),
+            pedido.getFechaActualizacion(),
+            pedido.getTotal(),
+            pedido.getObservaciones(),
+            pedido.getUsuarioModificacion(),
+            detallesResponse
+        );
+    }
+}
