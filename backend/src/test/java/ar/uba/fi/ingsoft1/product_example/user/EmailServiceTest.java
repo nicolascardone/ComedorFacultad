@@ -43,7 +43,7 @@ class EmailServiceTest {
     @Test
     @DisplayName("Send email with null recipient throws exception")
     void sendEmailNullRecipient() {
-        assertThrows(Exception.class, () ->
+        assertThrows(IllegalArgumentException.class, () ->
                 emailService.sendEmail(null, "Subject", "Body"));
 
         verify(javaMailSender, never()).send(any(SimpleMailMessage.class));
@@ -52,7 +52,7 @@ class EmailServiceTest {
     @Test
     @DisplayName("Send email with empty recipient throws exception")
     void sendEmailEmptyRecipient() {
-        assertThrows(Exception.class, () ->
+        assertThrows(IllegalArgumentException.class, () ->
                 emailService.sendEmail("", "Subject", "Body"));
 
         verify(javaMailSender, never()).send(any(SimpleMailMessage.class));
@@ -61,7 +61,7 @@ class EmailServiceTest {
     @Test
     @DisplayName("Send email with null subject throws exception")
     void sendEmailNullSubject() {
-        assertThrows(Exception.class, () ->
+        assertThrows(IllegalArgumentException.class, () ->
                 emailService.sendEmail("test@example.com", null, "Body"));
 
         verify(javaMailSender, never()).send(any(SimpleMailMessage.class));
@@ -70,7 +70,7 @@ class EmailServiceTest {
     @Test
     @DisplayName("Send email with null body throws exception")
     void sendEmailNullBody() {
-        assertThrows(Exception.class, () ->
+        assertThrows(IllegalArgumentException.class, () ->
                 emailService.sendEmail("test@example.com", "Subject", null));
 
         verify(javaMailSender, never()).send(any(SimpleMailMessage.class));
@@ -93,7 +93,7 @@ class EmailServiceTest {
     @Test
     @DisplayName("Send email with invalid email format throws exception")
     void sendEmailInvalidFormat() {
-        assertThrows(Exception.class, () ->
+        assertThrows(IllegalArgumentException.class, () ->
                 emailService.sendEmail("invalid-email", "Subject", "Body"));
 
         verify(javaMailSender, never()).send(any(SimpleMailMessage.class));
