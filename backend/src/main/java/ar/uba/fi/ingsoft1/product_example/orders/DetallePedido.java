@@ -36,10 +36,8 @@ public class DetallePedido {
     @NotNull(message = "El subtotal es obligatorio")
     private BigDecimal subtotal;
 
-    // Constructor por defecto
     public DetallePedido() {}
 
-    // Constructor para crear detalle
     public DetallePedido(Product product, Integer cantidad) {
         this.product = product;
         this.cantidad = cantidad;
@@ -47,7 +45,6 @@ public class DetallePedido {
         this.subtotal = this.precioUnitario.multiply(BigDecimal.valueOf(cantidad));
     }
 
-    // Getters y Setters
     public Long getId() {
         return id;
     }
