@@ -143,6 +143,8 @@ export const AdminIngredientesScreen = () => {
 };
 
 // ==== estilos ====
+export const th = { border: "1px solid #ddd", padding: "10px" };
+export const td = { border: "1px solid #ddd", padding: "10px", textAlign: "center" };
 const btnGreen = {
   backgroundColor: "#28a745",
   color: "white",
