@@ -27,7 +27,7 @@ import java.util.UUID;
 @Service
 @Transactional
 @RequiredArgsConstructor
-class UserService implements UserDetailsService {
+public class UserService implements UserDetailsService {
 
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
@@ -173,5 +173,12 @@ class UserService implements UserDetailsService {
 
         prt.setUsed(true);
         passwordResetTokenRepository.save(prt);
+    }
+    public User findByEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("El email es obligatorio");
+        }
+        return userRepository.findByEmail(email)
+            .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado con email: " + email));
     }
 }

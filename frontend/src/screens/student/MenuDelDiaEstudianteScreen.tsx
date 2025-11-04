@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
+import { MenuItemList } from "@/components/MenuItemList";
 import { useAccessTokenGetter } from "@/services/TokenContext";
 import { BiSolidDish } from 'react-icons/bi';
 import styles from "./MenuDelDiaEstudianteScreen.module.css";
@@ -23,6 +24,10 @@ interface MenuDelDia {
 
 export const MenuDelDiaEstudianteScreen = () => {
   const getAccessToken = useAccessTokenGetter();
+
+  const handleOrderItem = (product: Product) => {
+    console.log('Pedido realizado:', product);
+  };
 
   const { data: menuData, isLoading, error } = useQuery({
     queryKey: ["menu", "hoy"],
@@ -87,12 +92,7 @@ export const MenuDelDiaEstudianteScreen = () => {
     });
   };
 
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('es-AR', {
-      style: 'currency',
-      currency: 'ARS'
-    }).format(price);
-  };
+
 
   return (
     <CommonLayout>
@@ -110,53 +110,10 @@ export const MenuDelDiaEstudianteScreen = () => {
           )}
         </div>
 
-        {menuData && menuData.alimentos && menuData.alimentos.length > 0 ? (
-          <div className={styles.menuGrid}>
-            {menuData.alimentos.map((product) => (
-              <div key={product.id} className={styles.productCard}>
-                <div className={styles.productHeader}>
-                  <h3>{product.name}</h3>
-                  <span className={styles.price}>{formatPrice(product.price)}</span>
-                </div>
-                
-                {product.description && (
-                  <p className={styles.productDescription}>{product.description}</p>
-                )}
-                
-                <div className={styles.stockInfo}>
-                  <span className={`${styles.stockBadge} ${
-                    product.currentStock > 10 
-                      ? styles.stockHigh 
-                      : product.currentStock > 0 
-                        ? styles.stockMedium 
-                        : styles.stockLow
-                  }`}>
-                    {product.currentStock > 0 
-                      ? `Disponible (${product.currentStock})` 
-                      : "Agotado"}
-                  </span>
-                </div>
-
-                <div className={styles.actions}>
-                  <button 
-                    className={`${styles.orderButton} ${
-                      product.currentStock === 0 ? styles.orderButtonDisabled : ''
-                    }`}
-                    disabled={product.currentStock === 0}
-                  >
-                    {product.currentStock > 0 ? "Pedir" : "No disponible"}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className={styles.emptyState}>
-            <div className={styles.emptyIcon}><BiSolidDish /></div>
-            <h3>No hay productos disponibles</h3>
-            <p>El menú de hoy aún no está disponible o no tiene productos asignados.</p>
-          </div>
-        )}
+        <MenuItemList 
+          products={menuData?.alimentos || []} 
+          onOrderItem={handleOrderItem} 
+        />
 
         <div className={styles.backActions}>
           <button 

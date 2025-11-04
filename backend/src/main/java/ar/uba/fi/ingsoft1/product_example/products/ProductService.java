@@ -14,7 +14,7 @@ import java.util.Optional;
 @Service
 @Transactional
 @RequiredArgsConstructor
-class ProductService {
+public class ProductService {
 
     private final ProductRepository productRepository;
     private final IngredientService ingredientService;
@@ -50,5 +50,20 @@ class ProductService {
         return productRepository.findAll().stream()
             .map(ProductDTO::new)
             .toList();
+    }
+
+    public Product findById(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("El ID del producto es obligatorio");
+        }
+        return productRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("Producto no encontrado con ID: " + id));
+    }
+
+    public Product save(Product product) {
+        if (product == null) {
+            throw new IllegalArgumentException("El producto es obligatorio");
+        }
+        return productRepository.save(product);
     }
 }
