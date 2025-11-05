@@ -378,16 +378,16 @@ export type Combo = {
   id: number;
   name: string;
   description: string;
-  price: number;
   discount: number;
+  price: number;
   productos: Product[];
 };
 
 export type ComboCreateRequest = {
   name: string;
   description: string;
-  price: number;
-  productosIds: number[];
+  discount: number;
+  alimentoIds: number[];
 };
 
 // 🔹 Obtener todos los combos

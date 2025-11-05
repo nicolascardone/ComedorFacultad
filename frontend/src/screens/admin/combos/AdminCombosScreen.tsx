@@ -106,90 +106,94 @@ export const AdminCombosScreen = () => {
 };
 
 const ComboRow = ({
-  combo,
-  onDelete,
-}: {
-  combo: Combo;
-  onDelete: (id: number) => void;
+                      combo,
+                      onDelete,
+                  }: {
+    combo: Combo;
+    onDelete: (id: number) => void;
 }) => {
-  const [discount, setDiscount] = useState<number | null>(null);
-  const [isUpdating, setIsUpdating] = useState(false);
+    const [discount, setDiscount] = useState<number | null>(null);
+    const [isUpdating, setIsUpdating] = useState(false);
 
-  const handleUpdateDiscount = async () => {
-    if (discount === null || isNaN(discount)) return alert("Ingrese un valor válido");
-    if (discount < 0 || discount > 1)
-      return alert("El descuento debe estar entre 0 y 1 (por ejemplo, 0.15 = 15%)");
+    const handleUpdateDiscount = async () => {
+        if (discount === null || isNaN(discount)) return alert("Ingrese un valor válido");
+        if (discount < 0 || discount > 100)  // ✅ Validar 0-100 ahora
+            return alert("El descuento debe estar entre 0 y 100 (por ejemplo, 25 = 25%)");
 
-    setIsUpdating(true);
-    try {
-      const token = localStorage.getItem("accessToken") || "";
-      const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/admin/combos/${combo.id}/descuento?discount=${discount}`,
-        {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/json",
-          },
+        setIsUpdating(true);
+        try {
+            const token = localStorage.getItem("accessToken") || "";
+            const decimalDiscount = discount / 100;  // ✅ Convertir a decimal 0-1
+            const res = await fetch(
+                `${import.meta.env.VITE_API_URL}/admin/combos/${combo.id}/descuento?discount=${decimalDiscount}`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        Accept: "application/json",
+                    },
+                }
+            );
+            if (!res.ok) throw new Error("Error al actualizar descuento");
+            alert("Descuento actualizado correctamente");
+            setDiscount(null);
+            window.location.reload();
+        } catch (e: any) {
+            alert(e.message);
+        } finally {
+            setIsUpdating(false);
         }
-      );
-      if (!res.ok) throw new Error("Error al actualizar descuento");
-      alert("Descuento actualizado correctamente");
-      // Limpiar el input después de actualizar
-      setDiscount(null);
-      window.location.reload(); // Recargar para ver los cambios
-    } catch (e: any) {
-      alert(e.message);
-    } finally {
-      setIsUpdating(false);
-    }
-  };
+    };
 
-  return (
-    <tr style={{ backgroundColor: "#ffffff" }}>
-      <td style={td}>{combo.name}</td>
-      <td style={td}>{combo.description}</td>
-      <td style={td}>${combo.price}</td>
-      <td style={td}>
-        <div style={{ marginBottom: "5px", fontSize: "0.9em", color: "#666" }}>
-          Actual: {(combo.discount || 0) * 100}%
-        </div>
-        <div style={{ display: "flex", justifyContent: "center", gap: "5px" }}>
-          <input
-            type="number"
-            step="0.01"
-            min="0"
-            max="1"
-            placeholder="0.10"
-            value={discount || ""}
-            style={{ 
-              width: "70px", 
-              textAlign: "center",
-              border: "1px solid #ccc",
-              borderRadius: "4px",
-              padding: "4px"
-            }}
-            onChange={(e) => setDiscount(e.target.value ? parseFloat(e.target.value) : null)}
-          />
-          <button
-            onClick={handleUpdateDiscount}
-            disabled={isUpdating}
-            style={btnGreen}
-          >
-            {isUpdating ? "..." : "Actualizar"}
-          </button>
-        </div>
-      </td>
-      <td style={td}>
-        {combo.productos?.map((p) => p.name).join(", ") || "—"}
-      </td>
-      <td style={td}>
-        <button onClick={() => onDelete(combo.id)} style={btnRed}>
-          Eliminar
-        </button>
-      </td>
-    </tr>
-  );
+    return (
+        <tr style={{ backgroundColor: "#ffffff" }}>
+            <td style={td}>{combo.name}</td>
+            <td style={td}>{combo.description}</td>
+            <td style={td}>${combo.discount}</td>
+            <td style={td}>
+                <div style={{ marginBottom: "5px", fontSize: "0.9em", color: "#333" }}>
+                    <strong>Actual: {(combo.discount * 100).toFixed(0)}%</strong>
+                </div>
+                <div style={{ display: "flex", justifyContent: "center", gap: "5px" }}>
+                    <input
+                        type="number"
+                        step="1"
+                        min="0"
+                        max="100"
+                        placeholder="25"
+                        value={discount ?? ""}
+                        style={{
+                            width: "70px",
+                            textAlign: "center",
+                            border: "1px solid #ccc",
+                            borderRadius: "4px",
+                            padding: "4px",
+                            color: "#333"
+                        }}
+                        onChange={(e) => setDiscount(e.target.value ? parseFloat(e.target.value) : null)}
+                    />
+                    <button
+                        onClick={handleUpdateDiscount}
+                        disabled={isUpdating}
+                        style={btnGreen}
+                    >
+                        {isUpdating ? "..." : "Actualizar"}
+                    </button>
+                </div>
+                <small style={{ color: "#666", fontSize: "0.8em" }}>
+                    (Ingrese porcentaje: 25 = 25%)
+                </small>
+            </td>
+            <td style={td}>
+                {combo.productos?.map((p) => p.name).join(", ") || "—"}
+            </td>
+            <td style={td}>
+                <button onClick={() => onDelete(combo.id)} style={btnRed}>
+                    Eliminar
+                </button>
+            </td>
+        </tr>
+    );
 };
 
 // ===== estilos =====
@@ -202,6 +206,7 @@ const td: React.CSSProperties = {
   border: "1px solid #ddd",
   padding: "10px",
   textAlign: "center",
+    color: "#000",
 };
 const btnBlue: React.CSSProperties = {
   marginBottom: "20px",
@@ -245,16 +250,16 @@ const ComboForm = ({
   const [formData, setFormData] = useState<ComboCreateRequest>({
     name: "",
     description: "",
-    price: 0,
-    productosIds: [],
+    discount: 0,
+    alimentoIds: [],
   });
 
   const handleCheckboxChange = (id: number) => {
     setFormData((prev) => {
-      const selected = prev.productosIds.includes(id)
-        ? prev.productosIds.filter((x) => x !== id)
-        : [...prev.productosIds, id];
-      return { ...prev, productosIds: selected };
+      const selected = prev.alimentoIds.includes(id)
+        ? prev.alimentoIds.filter((x) => x !== id)
+        : [...prev.alimentoIds, id];
+      return { ...prev, alimentoIds: selected };
     });
   };
 
@@ -263,7 +268,8 @@ const ComboForm = ({
     onSubmit(formData);
   };
 
-  return (
+  // @ts-ignore
+    return (
     <form
       onSubmit={handleSubmit}
       style={{
@@ -298,17 +304,20 @@ const ComboForm = ({
         required
         style={input}
       />
-      <input
-        type="number"
-        placeholder="Precio base"
-        value={formData.price}
-        onChange={(e) =>
-          setFormData({ ...formData, price: parseFloat(e.target.value) })
-        }
-        required
-        min="0"
-        style={input}
-      />
+        <input
+            type="number"
+            placeholder="Descuento (ej: 25 para 25%)"
+            value={formData.discount * 100}  // ✅ Mostrar como porcentaje
+            onChange={(e) => {
+                const percentage = parseFloat(e.target.value) || 0;
+                setFormData({ ...formData, discount: percentage / 100 });
+            }}
+            required
+            min="0"
+            max="100"
+            step="1"
+            style={input}
+        />
 
       <label><strong>Seleccionar productos:</strong></label>
       <div
@@ -329,7 +338,7 @@ const ComboForm = ({
           <label key={p.id}>
             <input
               type="checkbox"
-              checked={formData.productosIds.includes(p.id)}
+              checked={formData.alimentoIds.includes(p.id)}
               onChange={() => handleCheckboxChange(p.id)}
             />
             {" "}{p.name}

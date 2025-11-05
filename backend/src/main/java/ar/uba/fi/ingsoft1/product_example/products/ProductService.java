@@ -25,6 +25,28 @@ public class ProductService {
 
     public ProductDTO createProduct(ProductCreateDTO data) {
         var product = data.asProduct();
+
+        // Agregar ingredientes y calcular stock
+        if (data.ingredientesIds() != null && !data.ingredientesIds().isEmpty()) {
+            Integer minStock = Integer.MAX_VALUE;
+
+            for (Long ingredientId : data.ingredientesIds()) {
+                Ingredient ingredient = ingredientService.getIngredient(ingredientId);
+                product.addElemento(ingredient);
+
+                // Encontrar el stock mínimo entre todos los ingredientes
+                Integer ingredientStock = ingredient.getCurrentStock();
+                if (ingredientStock != null && ingredientStock < minStock) {
+                    minStock = ingredientStock;
+                }
+            }
+
+            // Establecer el stock del producto basándose en el ingrediente limitante
+            product.setStock(minStock == Integer.MAX_VALUE ? 0 : minStock);
+        } else {
+            // Si no tiene ingredientes, stock = 0
+            product.setStock(0);        }
+
         return new ProductDTO(productRepository.save(product));
     }
 
