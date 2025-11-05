@@ -36,7 +36,7 @@ export default function PasswordReset() {
 
     setLoading(true);
     try {
-      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8081";
+      const apiBase = (import.meta as any).env?.VITE_BASE_API_URL ?? "http://localhost:8081";
       const res = await fetch(`${apiBase.replace(/\/$/, "")}/users/password/reset`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

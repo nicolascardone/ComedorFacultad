@@ -32,7 +32,7 @@ export const MenuDelDiaEstudianteScreen = () => {
   const { data: menuData, isLoading, error } = useQuery({
     queryKey: ["menu", "hoy"],
     queryFn: async (): Promise<MenuDelDia> => {
-      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8081";
+      const apiBase = (import.meta as any).env?.VITE_BASE_API_URL ?? "http://localhost:8081";
       const token = await getAccessToken();
       
       const response = await fetch(`${apiBase}/menu/hoy`, {
