@@ -11,7 +11,6 @@ import ar.uba.fi.ingsoft1.product_example.user.refresh_token.EmailVerificationTo
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -73,11 +72,16 @@ class UserService implements UserDetailsService {
         );
         emailVerificationTokenRepository.save(verificationToken);
 
-        String link = UriComponentsBuilder
-                .fromUriString(externalUrl)
-                .path("/users/verify")
+
+        String base = (externalUrl != null && !externalUrl.isBlank())
+                ? externalUrl
+                : "http://localhost:8080";
+        UriComponentsBuilder baseBuilder = UriComponentsBuilder.fromHttpUrl(base);
+        String link = baseBuilder
+                .pathSegment("users", "verify")
                 .queryParam("token", token)
                 .toUriString();
+
         String body = "Hola " + newUser.getUsername() + "!\n\n" +
                 "Por favor verifica tu cuenta haciendo clic en el siguiente enlace:\n" +
                 link + "\n\nEste enlace expirará en 24 horas.";
