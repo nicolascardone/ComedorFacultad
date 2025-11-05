@@ -55,7 +55,7 @@ export const ControlStockScreen = () => {
   const { data: ingredients, isLoading: isLoadingIngredients, error: errorIngredients } = useQuery({
     queryKey: ["ingredients", "all"],
     queryFn: async (): Promise<Ingredient[]> => {
-      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8081";
+      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8080";
       const token = await getAccessToken();
       
       const response = await fetch(`${apiBase}/ingredients`, {
@@ -76,7 +76,7 @@ export const ControlStockScreen = () => {
   const { data: products, isLoading: isLoadingProducts, error: errorProducts } = useQuery({
     queryKey: ["products", "all"],
     queryFn: async (): Promise<Product[]> => {
-      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8081";
+      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8080";
       const token = await getAccessToken();
       
       const response = await fetch(`${apiBase}/products`, {
@@ -97,7 +97,7 @@ export const ControlStockScreen = () => {
   const { data: combos, isLoading: isLoadingCombos, error: errorCombos } = useQuery({
     queryKey: ["combos", "all"],
     queryFn: async (): Promise<Combo[]> => {
-      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8081";
+      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8080";
       const token = await getAccessToken();
       
       const response = await fetch(`${apiBase}/admin/combos`, {

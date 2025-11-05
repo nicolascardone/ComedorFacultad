@@ -16,6 +16,7 @@ import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
 import PasswordReset from "@/components/PasswordReset/PasswordReset";
 import ForgotPassword from "@/components/ForgotPassword/ForgotPassword";
 import { useToken, useUserRole } from "@/services/TokenContext";
+import { MyOrdersScreen } from "@/screens/student/MyOrdersScreen";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -67,11 +68,14 @@ export const Navigation = () => {
       if (userRole === "USER") {
         return (
           <Switch>
-            <Route path="/estudiante">
-              <EstudianteScreen />
-            </Route>
             <Route path="/estudiante/menu-del-dia">
               <MenuDelDiaEstudianteScreen />
+            </Route>
+            <Route path="/estudiante/mis-pedidos">
+              <MyOrdersScreen />
+            </Route>
+            <Route path="/estudiante">
+              <EstudianteScreen />
             </Route>
             <Route path="/">
               <Redirect href="/estudiante" />
