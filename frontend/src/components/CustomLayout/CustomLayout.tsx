@@ -11,7 +11,7 @@ interface CustomLayoutProps {
 }
 
 export const CustomLayout = ({ children, fullWidth = false, noPadding = false }: CustomLayoutProps) => {
-  const [tokenState, setTokenState] = useToken();
+  const [, setTokenState] = useToken();
   const jwtPayload = useJwtPayload();
 
   const logOut = () => {

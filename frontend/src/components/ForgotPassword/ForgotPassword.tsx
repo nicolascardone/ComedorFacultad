@@ -1,7 +1,6 @@
 import { useState, FormEvent } from "react";
 import { useLocation } from "wouter";
 import styles from "./ForgotPassword.module.css";
-import { BASE_API_URL } from "@/config/app-query-client";
 
 export default function ForgotPassword() {
   const [, setLocation] = useLocation();
