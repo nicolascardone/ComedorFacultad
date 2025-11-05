@@ -29,7 +29,7 @@ public class PedidoRestController {
             @Valid @RequestBody CrearPedidoRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {
         
-        PedidoResponse pedido = pedidoService.crearPedidoPorUsername(userDetails.getUsername(), request);
+        PedidoResponse pedido = pedidoService.crearPedido(userDetails.getUsername(), request);
         return ResponseEntity.status(HttpStatus.CREATED).body(pedido);
     }
 
@@ -37,7 +37,7 @@ public class PedidoRestController {
     public ResponseEntity<List<PedidoResponse>> obtenerMisPedidos(
             @AuthenticationPrincipal UserDetails userDetails) {
         
-        List<PedidoResponse> pedidos = pedidoService.obtenerPedidosPorUsername(userDetails.getUsername());
+        List<PedidoResponse> pedidos = pedidoService.obtenerPedidosPorUsuario(userDetails.getUsername());
         return ResponseEntity.ok(pedidos);
     }
 
@@ -52,7 +52,7 @@ public class PedidoRestController {
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails userDetails) {
         
-        pedidoService.cancelarPedidoPorUsername(id, userDetails.getUsername());
+        pedidoService.cancelarPedido(id, userDetails.getUsername());
         return ResponseEntity.ok().build();
     }
 
