@@ -70,7 +70,7 @@ public class UserService implements UserDetailsService {
         );
         emailVerificationTokenRepository.save(verificationToken);
 
-        String link = "http://localhost:8081/users/verify?token=" + token;
+        String link = "http://localhost:8080/users/verify?token=" + token;
         String body = "Hola " + newUser.getUsername() + "!\n\n" +
                 "Por favor verifica tu cuenta haciendo clic en el siguiente enlace:\n" +
                 link + "\n\nEste enlace expirará en 24 horas.";
@@ -180,5 +180,13 @@ public class UserService implements UserDetailsService {
         }
         return userRepository.findByEmail(email)
             .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado con email: " + email));
+    }
+
+    public User findByUsername(String username) {
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("El username es obligatorio");
+        }
+        return userRepository.findByUsername(username)
+            .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado con username: " + username));
     }
 }
