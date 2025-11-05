@@ -58,7 +58,7 @@ export function OrderCard({ pedido, onUpdate }: OrderCardProps) {
             {pedido.detalles.map(detalle => (
               <li key={detalle.id} className={styles.producto}>
                 <span className={styles.cantidad}>{detalle.cantidad}x</span>
-                <span className={styles.nombre}>{detalle.nombreProducto}</span>
+                <span className={styles.nombre}>{detalle.productName}</span>
                 <span className={styles.precio}>${detalle.subtotal.toFixed(2)}</span>
               </li>
             ))}

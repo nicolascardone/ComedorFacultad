@@ -10,7 +10,7 @@ export enum EstadoPedido {
 export interface DetallePedidoResponse {
   id: number;
   productId: number;
-  nombreProducto: string;
+  productName: string;
   cantidad: number;
   precioUnitario: number;
   subtotal: number;

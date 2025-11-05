@@ -25,7 +25,9 @@ export const CustomLayout = ({ children, fullWidth = false, noPadding = false }:
       <header className={styles.header}>
         <nav className={styles.nav}>
           <div className={styles.logo}>
-            <Link href="/estudiante">🍽️ Comedor Universitario</Link>
+            <Link href={jwtPayload?.role === "PERSONAL_COCINA" ? "/cocina" : "/estudiante"}>
+              🍽️ Comedor Universitario
+            </Link>
           </div>
           
           <div className={styles.navLinks}>
@@ -36,6 +38,16 @@ export const CustomLayout = ({ children, fullWidth = false, noPadding = false }:
                 </Link>
                 <Link href="/estudiante/mis-pedidos" className={styles.navLink}>
                   Mis Pedidos
+                </Link>
+              </>
+            )}
+            {jwtPayload?.role === "PERSONAL_COCINA" && (
+              <>
+                <Link href="/cocina" className={styles.navLink}>
+                  Dashboard
+                </Link>
+                <Link href="/cocina/pedidos" className={styles.navLink}>
+                  Gestión de Pedidos
                 </Link>
               </>
             )}
