@@ -5,7 +5,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SpringBootTest(classes = {ProductExampleApplication.class, TestMailConfiguration.class})
+@SpringBootTest(classes = {ProductExampleApplication.class, TestMailConfiguration.class}
+								, properties = { "app.external-url=http://localhost:5173"})
 class ProductExampleApplicationTests {
 
 	@Test

@@ -37,7 +37,7 @@ class UserService implements UserDetailsService {
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
 
-    @Value("${app.external.url}")
+    @Value("${app.external-url}")
     private String externalUrl;
 
     @Override
@@ -73,15 +73,11 @@ class UserService implements UserDetailsService {
         emailVerificationTokenRepository.save(verificationToken);
 
 
-        String base = (externalUrl != null && !externalUrl.isBlank())
-                ? externalUrl
-                : "http://localhost:8080";
-        UriComponentsBuilder baseBuilder = UriComponentsBuilder.fromHttpUrl(base);
-        String link = baseBuilder
-                .pathSegment("users", "verify")
+        String link = UriComponentsBuilder
+                .fromUriString(externalUrl)
+                .path("/users/password/reset")
                 .queryParam("token", token)
                 .toUriString();
-
         String body = "Hola " + newUser.getUsername() + "!\n\n" +
                 "Por favor verifica tu cuenta haciendo clic en el siguiente enlace:\n" +
                 link + "\n\nEste enlace expirará en 24 horas.";
