@@ -37,7 +37,7 @@ const LoggedInLinks = () => {
   const jwtPayload = useJwtPayload();
 
   const isAdmin = jwtPayload?.role === "ADMIN";
-
+  const isStudent = jwtPayload?.role === "USER";
   const logOut = () => {
     setTokenState({ state: "LOGGED_OUT" });
   };
@@ -47,6 +47,11 @@ const LoggedInLinks = () => {
       {isAdmin && (
         <li>
           <Link href="/admin">Administración</Link>
+        </li>
+      )}
+      {isStudent && (
+        <li>
+          <Link href="/estudiante/mis-pedidos">Mis Pedidos</Link>
         </li>
       )}
       <li>

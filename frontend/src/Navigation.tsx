@@ -8,7 +8,8 @@ import { AdminProductosScreen } from "@/screens/admin/productos/AdminProductosSc
 import { AdminCombosScreen } from "@/screens/admin/combos/AdminCombosScreen";
 import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
-import { CocinaScreen } from "@/screens/cocina/CocinaScreen";
+import { CocinaScreenDashboard } from "@/screens/CocinaScreen/CocinaScreen";
+import GestionPedidosScreen from "@/screens/cocina/GestionPedidosScreen/GestionPedidosScreen";
 import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
 import { MenuDelDiaEstudianteScreen } from "@/screens/student/MenuDelDiaEstudianteScreen";
@@ -16,6 +17,7 @@ import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
 import PasswordReset from "@/components/PasswordReset/PasswordReset";
 import ForgotPassword from "@/components/ForgotPassword/ForgotPassword";
 import { useToken, useUserRole } from "@/services/TokenContext";
+import { MyOrdersScreen } from "@/screens/student/MyOrdersScreen";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -45,14 +47,17 @@ export const Navigation = () => {
       if (userRole === "PERSONAL_COCINA") {
         return (
           <Switch>
-            <Route path="/cocina">
-              <CocinaScreen />
+            <Route path="/cocina/pedidos">
+              <GestionPedidosScreen />
             </Route>
             <Route path="/cocina/menu-del-dia">
               <MenuDelDiaScreen />
             </Route>
             <Route path="/cocina/control-stock">
               <ControlStockScreen />
+            </Route>
+            <Route path="/cocina">
+              <CocinaScreenDashboard />
             </Route>
             <Route path="/">
               <Redirect href="/cocina" />
@@ -67,11 +72,14 @@ export const Navigation = () => {
       if (userRole === "USER") {
         return (
           <Switch>
-            <Route path="/estudiante">
-              <EstudianteScreen />
-            </Route>
             <Route path="/estudiante/menu-del-dia">
               <MenuDelDiaEstudianteScreen />
+            </Route>
+            <Route path="/estudiante/mis-pedidos">
+              <MyOrdersScreen />
+            </Route>
+            <Route path="/estudiante">
+              <EstudianteScreen />
             </Route>
             <Route path="/">
               <Redirect href="/estudiante" />

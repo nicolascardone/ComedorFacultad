@@ -1,7 +1,6 @@
 import { useState, FormEvent } from "react";
 import { useLocation } from "wouter";
 import styles from "./ForgotPassword.module.css";
-import { BASE_API_URL } from "@/config/app-query-client";
 
 export default function ForgotPassword() {
   const [, setLocation] = useLocation();
@@ -27,7 +26,7 @@ export default function ForgotPassword() {
 
     setLoading(true);
     try {
-      const apiBase = BASE_API_URL;
+      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8080";
       
       const res = await fetch(`${apiBase.replace(/\/$/, "")}/users/password/forgot`, {
         method: "POST",
