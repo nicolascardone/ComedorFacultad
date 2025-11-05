@@ -12,7 +12,6 @@ const GestionPedidosScreen: React.FC = () => {
     loading: loadingActivos,
     error: errorActivos,
     cambiarEstadoPedido,
-    cargarPedidosActivos,
     clearError: clearErrorActivos
   } = usePedidosActivos();
 
