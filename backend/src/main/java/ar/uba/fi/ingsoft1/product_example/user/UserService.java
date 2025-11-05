@@ -10,15 +10,16 @@ import ar.uba.fi.ingsoft1.product_example.user.refresh_token.EmailVerificationTo
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.EmailVerificationTokenRepository;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshToken;
 import ar.uba.fi.ingsoft1.product_example.user.refresh_token.RefreshTokenService;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -37,6 +38,8 @@ class UserService implements UserDetailsService {
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
 
+    @Value("${app.external.url}")
+    private String externalUrl;
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
@@ -70,7 +73,11 @@ class UserService implements UserDetailsService {
         );
         emailVerificationTokenRepository.save(verificationToken);
 
-        String link = "http://localhost:8081/users/verify?token=" + token;
+        String link = UriComponentsBuilder
+                .fromUriString(externalUrl)
+                .path("/users/verify")
+                .queryParam("token", token)
+                .toUriString();
         String body = "Hola " + newUser.getUsername() + "!\n\n" +
                 "Por favor verifica tu cuenta haciendo clic en el siguiente enlace:\n" +
                 link + "\n\nEste enlace expirará en 24 horas.";
@@ -145,8 +152,11 @@ class UserService implements UserDetailsService {
                                 passwordResetTokenRepository.save(prt);
                             });
 
-            // Usamos el mismo puerto/base que ya usás para verify
-            String link = "http://localhost:5173/users/password/reset?token=" + newToken;
+            String link = UriComponentsBuilder
+                    .fromUriString(externalUrl)
+                    .path("/users/password/reset")
+                    .queryParam("token", newToken)
+                    .toUriString();
             String body = "Hola " + user.getUsername() + "!\n\n" +
                     "Hacé clic para restablecer tu contraseña:\n" + link +
                     "\n\nEste enlace expira en 1 hora.";
