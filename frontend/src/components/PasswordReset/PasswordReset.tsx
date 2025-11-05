@@ -1,6 +1,7 @@
 import { useEffect, useState, FormEvent } from "react";
 import { useLocation } from "wouter";
 import styles from "./PasswordReset.module.css";
+import { getApiBaseUrl } from "@/config/api-config";
 
 export default function PasswordReset() {
   const [, setLocation] = useLocation();
@@ -36,7 +37,7 @@ export default function PasswordReset() {
 
     setLoading(true);
     try {
-      const apiBase = (import.meta as any).env?.VITE_BASE_API_URL ?? "http://localhost:8081";
+      const apiBase = getApiBaseUrl();
       const res = await fetch(`${apiBase.replace(/\/$/, "")}/users/password/reset`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
