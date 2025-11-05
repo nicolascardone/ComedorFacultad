@@ -17,6 +17,7 @@ export function OrderCard({ pedido, onUpdate }: OrderCardProps) {
       onUpdate(); 
     } catch (error) {
       alert('Error al cancelar el pedido');
+    console.log(error);
     }
   };
 

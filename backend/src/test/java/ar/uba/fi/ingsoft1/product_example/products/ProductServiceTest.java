@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -30,10 +31,19 @@ class ProductServiceTest {
     @DisplayName("Create product successfully")
     void createProductSuccessfully() {
         ProductCreateDTO dto = new ProductCreateDTO(
-                "Hamburguesa", "Con queso", BigDecimal.valueOf(1500), 10
+                "Hamburguesa", "Con queso", BigDecimal.valueOf(1500), List.of(1L, 2L)
         );
 
-        Product saved = new Product("Hamburguesa", "Con queso", BigDecimal.valueOf(1500), 10);
+        
+        Ingredient ingredient1 = new Ingredient("Carne", "Carne de res", BigDecimal.valueOf(200), 15);
+        ingredient1.setId(1L);
+        Ingredient ingredient2 = new Ingredient("Pan", "Pan de hamburguesa", BigDecimal.valueOf(100), 20);
+        ingredient2.setId(2L);
+
+        when(ingredientService.getIngredient(1L)).thenReturn(ingredient1);
+        when(ingredientService.getIngredient(2L)).thenReturn(ingredient2);
+
+        Product saved = new Product("Hamburguesa", "Con queso", BigDecimal.valueOf(1500), 15);
         saved.setId(1L);
 
         when(productRepository.save(any(Product.class))).thenReturn(saved);

@@ -36,15 +36,7 @@ export const AdminIngredientesScreen = () => {
       </CommonLayout>
     );
 
-  // @ts-ignore
-    // @ts-ignore
-    // @ts-ignore
-    // @ts-ignore
-    // @ts-ignore
-    // @ts-ignore
-    // @ts-ignore
-    // @ts-ignore
-    // @ts-ignore
+
     return (
     <CommonLayout>
       <div style={{ padding: "20px" }}>

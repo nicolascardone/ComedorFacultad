@@ -74,7 +74,6 @@ class PedidoServiceTest {
             ),
             "Sin cebolla"
         );
-
         when(userService.findByUsername(username)).thenReturn(usuario);
         when(productService.findById(1L)).thenReturn(producto1);
         when(productService.findById(2L)).thenReturn(producto2);

@@ -268,7 +268,6 @@ const ComboForm = ({
     onSubmit(formData);
   };
 
-  // @ts-ignore
     return (
     <form
       onSubmit={handleSubmit}
