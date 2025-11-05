@@ -152,7 +152,7 @@ export type IngredientCreateRequest = {
   name: string;
   description: string;
   price: number;
-  stock: number;
+  initialStock: number;
 };
 
 export function useIngredientList() {
