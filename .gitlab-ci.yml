@@ -32,6 +32,8 @@ test-backend:
   only:
     changes:
       - backend/**/*
+      - docker-compose.yml  
+      - .gitlab-ci.yml
   tags:
     - test-env
 
@@ -53,6 +55,8 @@ test-frontend:
   only:
     changes:
       - frontend/**/*
+      - docker-compose.yml
+      - .gitlab-ci.yml
   tags:
     - test-env
 
