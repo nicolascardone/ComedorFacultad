@@ -191,4 +191,12 @@ public class UserService implements UserDetailsService {
         return userRepository.findByEmail(email)
             .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado con email: " + email));
     }
+
+    public User findByUsername(String username) {
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("El username es obligatorio");
+        }
+        return userRepository.findByUsername(username)
+            .orElseThrow(() -> new IllegalArgumentException("Usuario no encontrado con username: " + username));
+    }
 }

@@ -2,7 +2,6 @@ import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useLocation } from "wouter";
 import { BiSolidDish } from 'react-icons/bi';
 import { MdFastfood } from 'react-icons/md';
-
 export const EstudianteScreen = () => {
   const [, setLocation] = useLocation();
 
@@ -11,6 +10,7 @@ export const EstudianteScreen = () => {
   };
 
   return (
+    
     <CommonLayout>
       <div style={{ padding: "20px", textAlign: "center" }}>
         <h1>Menú del Comedor Universitario</h1>

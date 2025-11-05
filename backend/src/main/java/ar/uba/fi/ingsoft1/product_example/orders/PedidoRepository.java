@@ -29,6 +29,6 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     @Query("SELECT p FROM Pedido p WHERE p.estado IN ('ENTREGADO', 'CANCELADO', 'RECHAZADO') ORDER BY p.fechaActualizacion DESC")
     List<Pedido> findHistorial();
     
-    @Query("SELECT p FROM Pedido p WHERE p.estado IN ('PENDIENTE', 'EN_PREPARACION') ORDER BY p.fechaCreacion ASC")
+    @Query("SELECT p FROM Pedido p WHERE p.estado IN ('PENDIENTE', 'EN_PREPARACION', 'PREPARADO') ORDER BY p.fechaCreacion ASC")
     List<Pedido> findPedidosActivos();
 }

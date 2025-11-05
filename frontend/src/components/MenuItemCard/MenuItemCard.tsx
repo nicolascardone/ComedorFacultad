@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import styles from "./MenuItemCard.module.css";
 
 interface Product {
@@ -10,10 +11,11 @@ interface Product {
 
 interface MenuItemCardProps {
   product: Product;
-  onOrder?: (product: Product) => void;
+  onOrder?: (product: Product, cantidad: number) => void;
 }
 
 export const MenuItemCard = ({ product, onOrder }: MenuItemCardProps) => {
+  const [cantidad, setCantidad] = useState(1);
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat('es-AR', {
       style: 'currency',
@@ -23,7 +25,19 @@ export const MenuItemCard = ({ product, onOrder }: MenuItemCardProps) => {
 
   const handleOrderClick = () => {
     if (onOrder && product.currentStock > 0) {
-      onOrder(product);
+      onOrder(product, cantidad);
+    }
+  };
+
+  const incrementarCantidad = () => {
+    if (cantidad < product.currentStock) {
+      setCantidad(cantidad + 1);
+    }
+  };
+
+  const decrementarCantidad = () => {
+    if (cantidad > 1) {
+      setCantidad(cantidad - 1);
     }
   };
 
@@ -52,6 +66,29 @@ export const MenuItemCard = ({ product, onOrder }: MenuItemCardProps) => {
         </span>
       </div>
 
+      {product.currentStock > 0 && (
+        <div className={styles.quantitySelector}>
+          <label className={styles.quantityLabel}>Cantidad:</label>
+          <div className={styles.quantityControls}>
+            <button 
+              className={styles.quantityBtn}
+              onClick={decrementarCantidad}
+              disabled={cantidad <= 1}
+            >
+              -
+            </button>
+            <span className={styles.quantityValue}>{cantidad}</span>
+            <button 
+              className={styles.quantityBtn}
+              onClick={incrementarCantidad}
+              disabled={cantidad >= product.currentStock}
+            >
+              +
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className={styles.actions}>
         <button 
           className={`${styles.orderButton} ${
@@ -60,7 +97,9 @@ export const MenuItemCard = ({ product, onOrder }: MenuItemCardProps) => {
           disabled={product.currentStock === 0}
           onClick={handleOrderClick}
         >
-          {product.currentStock > 0 ? "Pedir" : "No disponible"}
+          {product.currentStock > 0 
+            ? `Agregar al Carrito ($${(product.price * cantidad).toFixed(2)})` 
+            : "No disponible"}
         </button>
       </div>
     </div>

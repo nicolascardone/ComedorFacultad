@@ -27,7 +27,7 @@ export default function ForgotPassword() {
 
     setLoading(true);
     try {
-      const apiBase = BASE_API_URL;
+      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8080";
       
       const res = await fetch(`${apiBase.replace(/\/$/, "")}/users/password/forgot`, {
         method: "POST",
