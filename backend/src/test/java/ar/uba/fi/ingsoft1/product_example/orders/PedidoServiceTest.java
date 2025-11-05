@@ -5,6 +5,7 @@ import ar.uba.fi.ingsoft1.product_example.orders.dto.DetallePedidoRequest;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.PedidoResponse;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import ar.uba.fi.ingsoft1.product_example.products.ProductService;
+import ar.uba.fi.ingsoft1.product_example.user.Role;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.user.UserService;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,10 +48,7 @@ class PedidoServiceTest {
 
     @BeforeEach
     void setUp() {
-        usuario = new User();
-        usuario.setNombre("Juan");
-        usuario.setApellido("Pérez");
-        usuario.setEmail("juan@test.com");
+        usuario = new User("juanperez", "password", "Juan", "Pérez", "juan@test.com", 25, "M", "Calle 123", Role.USER);
 
         producto1 = new Product();
         producto1.setId(1L);
@@ -68,7 +66,7 @@ class PedidoServiceTest {
     @Test
     @DisplayName("Debe crear pedido correctamente con stock suficiente")
     void debeCrearPedidoCorrectamenteConStockSuficiente() {
-        String emailUsuario = "juan@test.com";
+        String username = "juanperez";
         CrearPedidoRequest request = new CrearPedidoRequest(
             Arrays.asList(
                 new DetallePedidoRequest(1L, 2),
@@ -77,7 +75,7 @@ class PedidoServiceTest {
             "Sin cebolla"
         );
 
-        when(userService.findByEmail(emailUsuario)).thenReturn(usuario);
+        when(userService.findByUsername(username)).thenReturn(usuario);
         when(productService.findById(1L)).thenReturn(producto1);
         when(productService.findById(2L)).thenReturn(producto2);
 
@@ -85,7 +83,7 @@ class PedidoServiceTest {
         pedidoGuardado.setId(1L);
         when(pedidoRepository.save(any(Pedido.class))).thenReturn(pedidoGuardado);
 
-        PedidoResponse response = pedidoService.crearPedido(emailUsuario, request);
+        PedidoResponse response = pedidoService.crearPedido(username, request);
 
         assertNotNull(response);
         assertEquals(1L, response.getId());
@@ -104,7 +102,7 @@ class PedidoServiceTest {
     @Test
     @DisplayName("Debe rechazar pedido automáticamente si no hay stock suficiente")
     void debeRechazarPedidoAutomaticamenteSiNoHayStockSuficiente() {
-        String emailUsuario = "juan@test.com";
+        String username = "juanperez";
         producto1.setCurrentStock(1);
 
         CrearPedidoRequest request = new CrearPedidoRequest(
@@ -112,7 +110,7 @@ class PedidoServiceTest {
             null
         );
 
-        when(userService.findByEmail(emailUsuario)).thenReturn(usuario);
+        when(userService.findByUsername(username)).thenReturn(usuario);
         when(productService.findById(1L)).thenReturn(producto1);
 
         Pedido pedidoRechazado = new Pedido(usuario, null);
@@ -120,7 +118,7 @@ class PedidoServiceTest {
         pedidoRechazado.rechazar("sistema");
         when(pedidoRepository.save(any(Pedido.class))).thenReturn(pedidoRechazado);
 
-        PedidoResponse response = pedidoService.crearPedido(emailUsuario, request);
+        PedidoResponse response = pedidoService.crearPedido(username, request);
 
         assertNotNull(response);
         assertEquals(EstadoPedido.RECHAZADO, response.getEstado());
@@ -135,18 +133,18 @@ class PedidoServiceTest {
     @Test
     @DisplayName("Debe lanzar excepción si usuario no existe")
     void debeLanzarExcepcionSiUsuarioNoExiste() {
-        String emailUsuario = "inexistente@test.com";
+        String username = "inexistente";
         CrearPedidoRequest request = new CrearPedidoRequest(
             Arrays.asList(new DetallePedidoRequest(1L, 1)),
             null
         );
 
-        when(userService.findByEmail(emailUsuario))
+        when(userService.findByUsername(username))
             .thenThrow(new IllegalArgumentException("Usuario no encontrado"));
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> pedidoService.crearPedido(emailUsuario, request)
+            () -> pedidoService.crearPedido(username, request)
         );
 
         assertEquals("Usuario no encontrado", exception.getMessage());
@@ -156,19 +154,19 @@ class PedidoServiceTest {
     @Test
     @DisplayName("Debe lanzar excepción si producto no existe")
     void debeLanzarExcepcionSiProductoNoExiste() {
-        String emailUsuario = "juan@test.com";
+        String username = "juanperez";
         CrearPedidoRequest request = new CrearPedidoRequest(
             Arrays.asList(new DetallePedidoRequest(999L, 1)),
             null
         );
 
-        when(userService.findByEmail(emailUsuario)).thenReturn(usuario);
+        when(userService.findByUsername(username)).thenReturn(usuario);
         when(productService.findById(999L))
             .thenThrow(new IllegalArgumentException("Producto no encontrado"));
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> pedidoService.crearPedido(emailUsuario, request)
+            () -> pedidoService.crearPedido(username, request)
         );
 
         assertEquals("Producto no encontrado", exception.getMessage());
@@ -179,43 +177,42 @@ class PedidoServiceTest {
     @DisplayName("Debe cancelar pedido correctamente si está en estado PENDIENTE")
     void debeCancelarPedidoCorrectamenteSiEstaPendiente() {
         Long pedidoId = 1L;
-        String emailUsuario = "juan@test.com";
+        String username = "juanperez";
 
         Pedido pedido = new Pedido(usuario, null);
         pedido.setId(pedidoId);
 
         when(pedidoRepository.findByIdWithDetalles(pedidoId)).thenReturn(Optional.of(pedido));
-        when(userService.findByEmail(emailUsuario)).thenReturn(usuario);
+        when(userService.findByUsername(username)).thenReturn(usuario);
         when(pedidoRepository.save(any(Pedido.class))).thenReturn(pedido);
 
-        pedidoService.cancelarPedido(pedidoId, emailUsuario);
+        pedidoService.cancelarPedido(pedidoId, username);
 
         ArgumentCaptor<Pedido> pedidoCaptor = ArgumentCaptor.forClass(Pedido.class);
         verify(pedidoRepository).save(pedidoCaptor.capture());
         
         Pedido pedidoCapturado = pedidoCaptor.getValue();
         assertEquals(EstadoPedido.CANCELADO, pedidoCapturado.getEstado());
-        assertEquals(emailUsuario, pedidoCapturado.getUsuarioModificacion());
+        assertEquals(username, pedidoCapturado.getUsuarioModificacion());
     }
 
     @Test
     @DisplayName("No debe cancelar pedido si no es el propietario")
     void noDebeCancelarPedidoSiNoEsPropietario() {
         Long pedidoId = 1L;
-        String emailUsuario = "otro@test.com";
+        String username = "otro";
 
-        User otroUsuario = new User();
-        otroUsuario.setEmail("otro@test.com");
+        User otroUsuario = new User("otro", "password", "Otro", "Usuario", "otro@test.com", 30, "M", "Calle 456", Role.USER);
 
         Pedido pedido = new Pedido(usuario, null);
         pedido.setId(pedidoId);
 
         when(pedidoRepository.findByIdWithDetalles(pedidoId)).thenReturn(Optional.of(pedido));
-        when(userService.findByEmail(emailUsuario)).thenReturn(otroUsuario);
+        when(userService.findByUsername(username)).thenReturn(otroUsuario);
 
         IllegalArgumentException exception = assertThrows(
             IllegalArgumentException.class,
-            () -> pedidoService.cancelarPedido(pedidoId, emailUsuario)
+            () -> pedidoService.cancelarPedido(pedidoId, username)
         );
 
         assertTrue(exception.getMessage().contains("No tienes permisos"));
