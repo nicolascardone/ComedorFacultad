@@ -3,7 +3,7 @@ import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useAccessTokenGetter } from "@/services/TokenContext";
 import { BiSolidDish } from 'react-icons/bi';
 import styles from "./MenuDelDiaScreen.module.css";
-import { getApiBaseUrl } from "@/config/api-config";
+import { BASE_API_URL } from "@/config/app-query-client";
 
 interface Product {
   id: number;
@@ -28,7 +28,7 @@ export const MenuDelDiaScreen = () => {
   const { data: menuData, isLoading, error } = useQuery({
     queryKey: ["menu", "hoy"],
     queryFn: async (): Promise<MenuDelDia> => {
-      const apiBase = getApiBaseUrl();
+      const apiBase = BASE_API_URL;
       const token = await getAccessToken();
       
       const response = await fetch(`${apiBase}/menu/hoy`, {
