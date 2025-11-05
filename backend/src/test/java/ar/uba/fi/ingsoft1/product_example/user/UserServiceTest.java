@@ -14,6 +14,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import ar.uba.fi.ingsoft1.product_example.user.password_reset.PasswordResetTokenRepository;
+import org.springframework.test.util.ReflectionTestUtils;
 
 
 import java.time.LocalDateTime;
@@ -66,7 +67,8 @@ class UserServiceTest {
                 emailVerificationTokenRepository,
                 passwordResetTokenRepository
         );
-        }
+        ReflectionTestUtils.setField(userService, "externalUrl", "http://localhost:5173");
+    }
 
 
     // LOGIN

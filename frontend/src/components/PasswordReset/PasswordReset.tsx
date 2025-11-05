@@ -1,6 +1,7 @@
 import { useEffect, useState, FormEvent } from "react";
 import { useLocation } from "wouter";
 import styles from "./PasswordReset.module.css";
+import { BASE_API_URL } from "@/config/app-query-client";
 
 export default function PasswordReset() {
   const [, setLocation] = useLocation();

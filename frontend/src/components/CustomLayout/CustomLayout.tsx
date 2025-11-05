@@ -26,7 +26,7 @@ export const CustomLayout = ({ children, fullWidth = false, noPadding = false }:
         <nav className={styles.nav}>
           <div className={styles.logo}>
             <Link href={jwtPayload?.role === "PERSONAL_COCINA" ? "/cocina" : "/estudiante"}>
-              🍽️ Comedor Universitario
+               Comedor Universitario
             </Link>
           </div>
           

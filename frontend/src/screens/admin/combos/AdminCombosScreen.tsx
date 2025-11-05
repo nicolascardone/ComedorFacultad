@@ -124,7 +124,7 @@ const ComboRow = ({
     try {
       const token = localStorage.getItem("accessToken") || "";
       const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/admin/combos/${combo.id}/descuento?discount=${discount}`,
+        `${import.meta.env.VITE_BASE_API_URL}/admin/combos/${combo.id}/descuento?discount=${discount}`,
         {
           method: "PATCH",
           headers: {

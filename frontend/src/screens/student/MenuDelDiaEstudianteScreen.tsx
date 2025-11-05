@@ -8,6 +8,7 @@ import { PedidoServices } from '@/services/PedidoServices';
 import { CrearPedidoRequest, DetallePedidoRequest } from '@/types/Pedido';
 import { buildApiUrl } from '@/config/env-config';
 import styles from "./MenuDelDiaEstudianteScreen.module.css";
+import { BASE_API_URL } from "@/config/app-query-client";
 
 interface Product {
   id: number;
@@ -119,6 +120,7 @@ export const MenuDelDiaEstudianteScreen = () => {
   const { data: menuData, isLoading, error } = useQuery({
     queryKey: ["menu", "hoy"],
     queryFn: async (): Promise<MenuDelDia> => {
+      const apiBase = BASE_API_URL
       const token = await getAccessToken();
       
       const response = await fetch(buildApiUrl("/menu/hoy"), {
