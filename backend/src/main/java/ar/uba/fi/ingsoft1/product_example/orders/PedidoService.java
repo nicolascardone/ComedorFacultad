@@ -29,17 +29,33 @@ public class PedidoService {
         this.userService = userService;
     }
 
-    public PedidoResponse crearPedido(String emailUsuario, CrearPedidoRequest request) {
-        if (emailUsuario == null || emailUsuario.trim().isEmpty()) {
-            throw new IllegalArgumentException("El email del usuario es obligatorio");
+    public PedidoResponse crearPedidoPorUsername(String username, CrearPedidoRequest request) {
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("El username del usuario es obligatorio");
         }
 
         if (request == null || request.getDetalles() == null || request.getDetalles().isEmpty()) {
             throw new IllegalArgumentException("El pedido debe tener al menos un producto");
         }
 
-        User usuario = userService.findByEmail(emailUsuario);
+        User usuario = userService.findByUsername(username);
+        return crearPedidoInterno(usuario, request);
+    }
 
+    public PedidoResponse crearPedido(String username, CrearPedidoRequest request) {
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("El username del usuario es obligatorio");
+        }
+
+        if (request == null || request.getDetalles() == null || request.getDetalles().isEmpty()) {
+            throw new IllegalArgumentException("El pedido debe tener al menos un producto");
+        }
+
+        User usuario = userService.findByUsername(username);
+        return crearPedidoInterno(usuario, request);
+    }
+
+    private PedidoResponse crearPedidoInterno(User usuario, CrearPedidoRequest request) {
         Pedido pedido = new Pedido(usuario, request.getObservaciones());
 
         for (DetallePedidoRequest detalleRequest : request.getDetalles()) {
@@ -57,21 +73,43 @@ public class PedidoService {
         return convertirAResponse(pedidoGuardado);
     }
 
-    public void cancelarPedido(Long pedidoId, String emailUsuario) {
+    public void cancelarPedidoPorUsername(Long pedidoId, String username) {
         if (pedidoId == null) {
             throw new IllegalArgumentException("El ID del pedido es obligatorio");
         }
 
-        if (emailUsuario == null || emailUsuario.trim().isEmpty()) {
-            throw new IllegalArgumentException("El email del usuario es obligatorio");
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("El username del usuario es obligatorio");
         }
 
         Pedido pedido = pedidoRepository.findByIdWithDetalles(pedidoId)
             .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado"));
 
-        User usuario = userService.findByEmail(emailUsuario);
+        User usuario = userService.findByUsername(username);
 
-        if (!pedido.getUsuario().getEmail().equals(emailUsuario)) {
+        if (!pedido.getUsuario().getUsername().equals(username)) {
+            throw new IllegalArgumentException("No tienes permisos para cancelar este pedido");
+        }
+
+        pedido.cancelar(username);
+        pedidoRepository.save(pedido);
+    }
+
+    public void cancelarPedido(Long pedidoId, String username) {
+        if (pedidoId == null) {
+            throw new IllegalArgumentException("El ID del pedido es obligatorio");
+        }
+
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("El username del usuario es obligatorio");
+        }
+
+        Pedido pedido = pedidoRepository.findByIdWithDetalles(pedidoId)
+            .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado"));
+
+        User usuario = userService.findByUsername(username);
+
+        if (!pedido.getUsuario().getUsername().equals(username)) {
             throw new IllegalArgumentException("No tienes permisos para cancelar este pedido");
         }
 
@@ -80,7 +118,7 @@ public class PedidoService {
                 pedido.getEstado().getDescripcion());
         }
 
-        pedido.cancelar(emailUsuario);
+        pedido.cancelar(username);
         pedidoRepository.save(pedido);
     }
 
@@ -101,12 +139,25 @@ public class PedidoService {
     }
 
     @Transactional(readOnly = true)
-    public List<PedidoResponse> obtenerPedidosPorUsuario(String emailUsuario) {
-        if (emailUsuario == null || emailUsuario.trim().isEmpty()) {
-            throw new IllegalArgumentException("El email del usuario es obligatorio");
+    public List<PedidoResponse> obtenerPedidosPorUsername(String username) {
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("El username del usuario es obligatorio");
         }
 
-        User usuario = userService.findByEmail(emailUsuario);
+        User usuario = userService.findByUsername(username);
+        List<Pedido> pedidos = pedidoRepository.findByUsuarioOrderByFechaCreacionDesc(usuario);
+        return pedidos.stream()
+            .map(this::convertirAResponse)
+            .collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<PedidoResponse> obtenerPedidosPorUsuario(String username) {
+        if (username == null || username.trim().isEmpty()) {
+            throw new IllegalArgumentException("El username del usuario es obligatorio");
+        }
+
+        User usuario = userService.findByUsername(username);
         List<Pedido> pedidos = pedidoRepository.findByUsuarioOrderByFechaCreacionDesc(usuario);
         
         return pedidos.stream()
