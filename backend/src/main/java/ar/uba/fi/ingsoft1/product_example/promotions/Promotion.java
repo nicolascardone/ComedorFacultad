@@ -1,0 +1,87 @@
+package ar.uba.fi.ingsoft1.product_example.promotions;
+
+import jakarta.persistence.*;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+@Entity
+@Table(name = "promotions")
+@Data
+@NoArgsConstructor
+public class Promotion {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = true)
+    private String description;
+
+    @Column(nullable = false)
+    private LocalDateTime startDate;
+
+    @Column(nullable = false)
+    private LocalDateTime endDate;
+
+    @Column(nullable = false)
+    private boolean active = true;
+
+    @Column(nullable = false)
+    private boolean deleted = false;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal bundlePrice;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JoinColumn(name = "promotion_id")
+    private Set<PromotionItem> items = new HashSet<>();
+
+    public void addItem(PromotionItem item) {
+        items.add(item);
+    }
+
+    public void removeItem(PromotionItem item) {
+        items.remove(item);
+    }
+
+    @Override
+    public String toString() {
+        return "Promotion{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", startDate=" + startDate +
+                ", endDate=" + endDate +
+                ", active=" + active +
+                ", bundlePrice=" + bundlePrice +
+                ", itemsCount=" + (items == null ? 0 : items.size()) +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Promotion promotion = (Promotion) o;
+        if (this.id != null && promotion.id != null) {
+            return Objects.equals(this.id, promotion.id);
+        }
+        return Objects.equals(this.name, promotion.name) &&
+                Objects.equals(this.startDate, promotion.startDate) &&
+                Objects.equals(this.endDate, promotion.endDate);
+    }
+
+    @Override
+    public int hashCode() {
+        if (id != null) return Objects.hash(id);
+        return Objects.hash(name, startDate, endDate);
+    }
+}
