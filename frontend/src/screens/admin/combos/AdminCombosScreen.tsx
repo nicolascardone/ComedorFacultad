@@ -5,6 +5,7 @@ import {
   useCreateCombo,
   useDeleteCombo,
   useProductList,
+  useUpdateComboDiscount
 } from "@/services/AdminServices";
 import type {
   ComboCreateRequest,
@@ -14,7 +15,7 @@ import type {
 
 export const AdminCombosScreen = () => {
   const [showForm, setShowForm] = useState(false);
-  const { data: combos, isLoading, error } = useComboList();
+  const { data: combos, isLoading, error, refetch } = useComboList();
   const { data: productos } = useProductList();
   const createMutation = useCreateCombo();
   const deleteMutation = useDeleteCombo();
@@ -92,6 +93,7 @@ export const AdminCombosScreen = () => {
                   key={combo.id}
                   combo={combo}
                   onDelete={handleDelete}
+                  onUpdateSuccess={() => refetch()}
                 />
               ))}
             </tbody>
@@ -108,48 +110,40 @@ export const AdminCombosScreen = () => {
 const ComboRow = ({
                       combo,
                       onDelete,
+                      onUpdateSuccess,
                   }: {
     combo: Combo;
     onDelete: (id: number) => void;
+    onUpdateSuccess: () => void;
 }) => {
     const [discount, setDiscount] = useState<number | null>(null);
-    const [isUpdating, setIsUpdating] = useState(false);
+    const updateMutation = useUpdateComboDiscount();
 
-    const handleUpdateDiscount = async () => {
+    const handleUpdateDiscount = () => {
         if (discount === null || isNaN(discount)) return alert("Ingrese un valor válido");
-        if (discount < 0 || discount > 100)  // ✅ Validar 0-100 ahora
-            return alert("El descuento debe estar entre 0 y 100 (por ejemplo, 25 = 25%)");
+        if (discount < 0 || discount > 100)
+            return alert("El descuento debe estar entre 0 y 100");
 
-        setIsUpdating(true);
-        try {
-            const token = localStorage.getItem("accessToken") || "";
-            const decimalDiscount = discount / 100;  // ✅ Convertir a decimal 0-1
-            const res = await fetch(
-                `${import.meta.env.VITE_API_URL}/admin/combos/${combo.id}/descuento?discount=${decimalDiscount}`,
-                {
-                    method: "PATCH",
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        Accept: "application/json",
-                    },
-                }
-            );
-            if (!res.ok) throw new Error("Error al actualizar descuento");
-            alert("Descuento actualizado correctamente");
-            setDiscount(null);
-            window.location.reload();
-        } catch (e: any) {
-            alert(e.message);
-        } finally {
-            setIsUpdating(false);
-        }
+        updateMutation.mutate(
+            { id: combo.id, discount },
+            {
+                onSuccess: () => {
+                    alert("Descuento actualizado correctamente");
+                    setDiscount(null);
+                    onUpdateSuccess();
+                },
+                onError: (error: Error) => {
+                    alert(`Error: ${error.message}`);
+                },
+            }
+        );
     };
 
     return (
         <tr style={{ backgroundColor: "#ffffff" }}>
             <td style={td}>{combo.name}</td>
             <td style={td}>{combo.description}</td>
-            <td style={td}>${combo.discount}</td>
+            <td style={td}>${combo.price}</td>
             <td style={td}>
                 <div style={{ marginBottom: "5px", fontSize: "0.9em", color: "#333" }}>
                     <strong>Actual: {(combo.discount * 100).toFixed(0)}%</strong>
@@ -160,7 +154,7 @@ const ComboRow = ({
                         step="1"
                         min="0"
                         max="100"
-                        placeholder="25"
+                        placeholder=""
                         value={discount ?? ""}
                         style={{
                             width: "70px",
@@ -168,16 +162,18 @@ const ComboRow = ({
                             border: "1px solid #ccc",
                             borderRadius: "4px",
                             padding: "4px",
-                            color: "#333"
+                            color: "#fff",
                         }}
-                        onChange={(e) => setDiscount(e.target.value ? parseFloat(e.target.value) : null)}
+                        onChange={(e) =>
+                            setDiscount(e.target.value ? parseFloat(e.target.value) : null)
+                        }
                     />
                     <button
                         onClick={handleUpdateDiscount}
-                        disabled={isUpdating}
+                        disabled={updateMutation.isPending}
                         style={btnGreen}
                     >
-                        {isUpdating ? "..." : "Actualizar"}
+                        {updateMutation.isPending ? "..." : "Actualizar"}
                     </button>
                 </div>
                 <small style={{ color: "#666", fontSize: "0.8em" }}>
@@ -185,7 +181,7 @@ const ComboRow = ({
                 </small>
             </td>
             <td style={td}>
-                {combo.productos?.map((p) => p.name).join(", ") || "—"}
+                {combo.subAlimentos?.map((p) => p.name).join(", ") || "—"}
             </td>
             <td style={td}>
                 <button onClick={() => onDelete(combo.id)} style={btnRed}>

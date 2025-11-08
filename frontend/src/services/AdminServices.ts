@@ -380,7 +380,12 @@ export type Combo = {
   description: string;
   discount: number;
   price: number;
-  productos: Product[];
+  subAlimentos: Array<{
+  id: number;
+  name: string;
+  tipo: string;
+  price: number;
+  }>;
 };
 
 export type ComboCreateRequest = {
@@ -471,4 +476,36 @@ export function useDeleteCombo() {
       queryClient.invalidateQueries({ queryKey: ["combos"] });
     },
   });
+}
+
+// 🔹 Actualizar descuento de combo
+export function useUpdateComboDiscount() {
+    const [tokenState] = useToken();
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async ({ id, discount }: { id: number; discount: number }) => {
+            const token =
+                tokenState.state === "LOGGED_IN"
+                    ? tokenState.tokens.accessToken
+                    : "";
+            const decimalDiscount = discount / 100;
+            const response = await fetch(
+                BASE_API_URL + `/admin/combos/${id}/descuento?discount=${decimalDiscount}`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        Accept: "application/json",
+                    },
+                }
+            );
+            if (!response.ok)
+                throw new Error(`Error updating discount: ${await response.text()}`);
+            return await response.json();
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["combos"] });
+        },
+    });
 }
