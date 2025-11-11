@@ -8,8 +8,7 @@ import { AdminProductosScreen } from "@/screens/admin/productos/AdminProductosSc
 import { AdminCombosScreen } from "@/screens/admin/combos/AdminCombosScreen";
 import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
-import { CocinaScreenDashboard } from "@/screens/CocinaScreen/CocinaScreen";
-import GestionPedidosScreen from "@/screens/cocina/GestionPedidosScreen/GestionPedidosScreen";
+import { CocinaScreen } from "@/screens/cocina/CocinaScreen";
 import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
 import { MenuDelDiaEstudianteScreen } from "@/screens/student/MenuDelDiaEstudianteScreen";
@@ -17,7 +16,8 @@ import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
 import PasswordReset from "@/components/PasswordReset/PasswordReset";
 import ForgotPassword from "@/components/ForgotPassword/ForgotPassword";
 import { useToken, useUserRole } from "@/services/TokenContext";
-import { MyOrdersScreen } from "@/screens/student/MyOrdersScreen";
+import InicioScreen from "./screens/inicio/InicioScreen";
+
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -47,39 +47,41 @@ export const Navigation = () => {
       if (userRole === "PERSONAL_COCINA") {
         return (
           <Switch>
-            <Route path="/cocina/pedidos">
-              <GestionPedidosScreen />
+            {/* Pantalla principal */}
+            <Route path="/cocina">
+              <PedidosScreen />
             </Route>
+      
             <Route path="/cocina/menu-del-dia">
               <MenuDelDiaScreen />
             </Route>
+      
             <Route path="/cocina/control-stock">
               <ControlStockScreen />
             </Route>
+      
             <Route path="/cocina">
-              <CocinaScreenDashboard />
+              <Redirect href="/cocina/pedidos" />
             </Route>
+      
+            {/* Fallback general */}
             <Route path="/">
-              <Redirect href="/cocina" />
-            </Route>
-            <Route>
-              <Redirect href="/cocina" />
+              <Redirect href="/cocina/pedidos" />
             </Route>
           </Switch>
         );
+      
+      
       }
 
       if (userRole === "USER") {
         return (
           <Switch>
-            <Route path="/estudiante/menu-del-dia">
-              <MenuDelDiaEstudianteScreen />
-            </Route>
-            <Route path="/estudiante/mis-pedidos">
-              <MyOrdersScreen />
-            </Route>
             <Route path="/estudiante">
               <EstudianteScreen />
+            </Route>
+            <Route path="/estudiante/menu-del-dia">
+              <MenuDelDiaEstudianteScreen />
             </Route>
             <Route path="/">
               <Redirect href="/estudiante" />
@@ -94,11 +96,8 @@ export const Navigation = () => {
       // fallback
       return (
         <Switch>
-          <Route path="/">
-            <MainScreen />
-          </Route>
           <Route>
-            <Redirect href="/" />
+            <Redirect href="/inicio" />
           </Route>
         </Switch>
       );
@@ -106,6 +105,9 @@ export const Navigation = () => {
     case "LOGGED_OUT":
       return (
         <Switch>
+          <Route path="/inicio" >
+            <InicioScreen/>
+          </Route>
           <Route path="/users/password/reset">
             <PasswordReset />
           </Route>
@@ -127,7 +129,7 @@ export const Navigation = () => {
             <SignupScreen />
           </Route>
           <Route>
-            <Redirect href="/login" />
+            <Redirect href="/inicio" />
           </Route>
         </Switch>
       );
