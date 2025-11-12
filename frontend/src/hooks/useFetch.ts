@@ -74,14 +74,6 @@ export default function useFetch<TData = any, TBody = unknown>(
         signal: controller.signal,
       });
 
-      // Simular delay de red (p. ej. 1.5 segundos)
-      await new Promise((res) => setTimeout(res, 1500));
-
-      if (!response.ok) {
-        const text = await response.text();
-        throw new Error(text || `HTTP ${response.status}`);
-      } //DELAY
-
       if (!response.ok) {
         const text = await response.text();
         throw new Error(text || `HTTP ${response.status}`);
