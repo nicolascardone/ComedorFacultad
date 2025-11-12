@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useAppForm } from "@/config/use-app-form";
 import { LoginRequestSchema } from "@/models/Login";
 import { useLogin } from "@/services/UserServices";
@@ -9,8 +10,9 @@ type Props = {
 };
 
 export const LoginEstudiante = ({ switchToCook }: Props) => {
-  const { mutate, error } = useLogin();
+  const { mutateAsync, error } = useLogin();
   const [, setLocation] = useLocation();
+  const [pending, setPending] = useState(false);
 
   const formData = useAppForm({
     defaultValues: {
@@ -22,11 +24,17 @@ export const LoginEstudiante = ({ switchToCook }: Props) => {
       onChange: LoginRequestSchema,
     },
     onSubmit: async ({ value }) => {
-      const loginData = {
-        ...value,
-        expectedRole: "USER"
-      };
-      mutate(loginData);
+      setPending(true);
+      try {
+        const loginData = {
+          ...value,
+          expectedRole: "USER", // o "STUDENT", según tu backend
+        };
+        await mutateAsync(loginData);
+        // setLocation("/");
+      } finally {
+        setPending(false);
+      }
     },
   });
 
@@ -35,19 +43,33 @@ export const LoginEstudiante = ({ switchToCook }: Props) => {
       <div className={styles.tituloFranja}>Estudiante</div>
       <formData.AppForm>
         <formData.FormContainer extraError={error}>
-          <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
-          <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
+          <formData.AppField name="username">
+            {(field) => <field.TextField label="Username" />}
+          </formData.AppField>
+          <formData.AppField name="password">
+            {(field) => <field.PasswordField label="Password" />}
+          </formData.AppField>
+
+
+
         </formData.FormContainer>
       </formData.AppForm>
-      
-      {/* Botones de acción */}
+
+
       <div className={styles.buttonContainer}>
-        <button className={styles.botonCocinero} onClick={switchToCook}>
+        <button
+          className={styles.botonCocinero}
+          onClick={switchToCook}
+          type="button"
+          disabled={pending}
+        >
           Soy cocinero
         </button>
-        <button 
-          className={styles.botonPassword} 
+        <button
+          className={styles.botonPassword}
           onClick={() => setLocation("/forgot-password")}
+          type="button"
+          disabled={pending}
         >
           ¿Olvidaste tu contraseña?
         </button>
