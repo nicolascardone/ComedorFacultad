@@ -3,15 +3,16 @@ import { useAppForm } from "@/config/use-app-form";
 import { LoginRequestSchema } from "@/models/Login";
 import { useLogin } from "@/services/UserServices";
 import { useLocation } from "wouter";
-import styles from './LoginCocinero.module.css';
+import styles from "./LoginCocinero.module.css";
 
 type Props = {
   switchToStudent: () => void;
 };
 
 export const LoginCocinero = ({ switchToStudent }: Props) => {
-  const { mutate, error } = useLogin();
+  const { mutateAsync, error } = useLogin();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [pending, setPending] = useState(false);
   const [, setLocation] = useLocation();
 
   const formData = useAppForm({
@@ -24,22 +25,32 @@ export const LoginCocinero = ({ switchToStudent }: Props) => {
       onChange: LoginRequestSchema,
     },
     onSubmit: async ({ value }) => {
-      const loginData = {
-        ...value,
-        expectedRole: isAdmin ? "ADMIN" : "PERSONAL_COCINA"
-      };
-      mutate(loginData);
+      setPending(true);
+      try {
+        const loginData = {
+          ...value,
+          expectedRole: isAdmin ? "ADMIN" : "PERSONAL_COCINA",
+        };
+        await mutateAsync(loginData);
+      } finally {
+        setPending(false);
+      }
     },
   });
 
   return (
     <div className={styles.loginBox}>
       <div className={styles.tituloFranja}>Cocina</div>
+
       <formData.AppForm>
         <formData.FormContainer extraError={error}>
-          <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
-          <formData.AppField name="password" children={(field) => <field.PasswordField label="Password" />} />
-          
+          <formData.AppField name="username">
+            {(field) => <field.TextField label="Username" />}
+          </formData.AppField>
+          <formData.AppField name="password">
+            {(field) => <field.PasswordField label="Password" />}
+          </formData.AppField>
+
           <div className={styles.checkboxContainer}>
             <label className={styles.checkboxLabel}>
               <input
@@ -51,23 +62,29 @@ export const LoginCocinero = ({ switchToStudent }: Props) => {
               <span>Soy Administrador</span>
             </label>
             <div className={styles.roleDescription}>
-              {isAdmin ? "Acceso como Administrador" : "Acceso como Personal de Cocina"}
+              {isAdmin
+                ? "Acceso como Administrador"
+                : "Acceso como Personal de Cocina"}
             </div>
           </div>
         </formData.FormContainer>
       </formData.AppForm>
-      
-      {/* Botones de acción */}
+
+      {/* Botones secundarios */}
       <div className={styles.buttonContainer}>
         <button
           onClick={switchToStudent}
           className={styles.botonEstudiante}
+          type="button"
+          disabled={pending}
         >
           Soy estudiante
         </button>
-        <button 
-          className={styles.botonPassword} 
+        <button
+          type="button"
+          className={styles.botonPassword}
           onClick={() => setLocation("/forgot-password")}
+          disabled={pending}
         >
           ¿Olvidaste tu contraseña?
         </button>
