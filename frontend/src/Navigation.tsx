@@ -1,6 +1,7 @@
 import { Redirect, Route, Switch } from "wouter";
 
-import { LoginScreen } from "@/screens/LoginScreen";
+import { LoginScreen } from "@/screens/login/LoginScreen";
+import { LoginPersonalScreen } from "@/screens/login/LoginPersonalScreen";
 import { MainScreen } from "@/screens/MainScreen";
 import { AdminDashboardScreen } from "@/screens/admin/AdminDashboardScreen";
 import { AdminIngredientesScreen } from "@/screens/admin/ingredientes/AdminIngredientesScreen";
@@ -17,6 +18,8 @@ import PasswordReset from "@/components/PasswordReset/PasswordReset";
 import ForgotPassword from "@/components/ForgotPassword/ForgotPassword";
 import { useToken, useUserRole } from "@/services/TokenContext";
 import InicioScreen from "./screens/inicio/InicioScreen";
+import { LoginAdminScreen } from "./screens/login/LoginAdminScreen";
+import { LoginEstudianteScreen } from "./screens/login/LoginEstudianteScreen";
 
 
 export const Navigation = () => {
@@ -122,11 +125,17 @@ export const Navigation = () => {
             <ForgotPassword />
           </Route>
 
-          <Route path="/login">
-            <LoginScreen />
+          <Route path="/login-estudiante">
+            <LoginEstudianteScreen />
           </Route>
           <Route path="/signup">
             <SignupScreen />
+          </Route>
+          <Route path="/login-personal">
+            <LoginPersonalScreen />
+          </Route>
+          <Route path="/login-admin">
+            <LoginAdminScreen />
           </Route>
           <Route>
             <Redirect href="/inicio" />

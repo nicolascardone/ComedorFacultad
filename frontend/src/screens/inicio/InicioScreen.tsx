@@ -10,7 +10,7 @@ export default function InicioScreen() {
         <div>
             <div className={styles.arriba}>
                 <BotonNav  nombre="Estudiante" 
-                ubicacion="login" 
+                ubicacion="login-estudiante" 
                 className={styles.estudiante}/>
                 
             </div>

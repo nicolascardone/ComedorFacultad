@@ -1,7 +1,7 @@
 
 import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { LoginCocinero } from "@/components/Login/LoginCocinero";
-import { LoginEstudiante } from "@/components/Login/LoginEstudiante";
+import { LoginEstudiante } from "@/components/Login/Login";
 import { useState } from "react";
 
 export const LoginScreen = () => {
