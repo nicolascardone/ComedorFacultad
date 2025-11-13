@@ -126,7 +126,7 @@ public class ComboService {
 
         combo.setDescuento(newDiscount);
 
-
+        combo.setPrice(null);
         BigDecimal precioTotal = combo.calculateTotalPrice();
         combo.setPrice(precioTotal);
 

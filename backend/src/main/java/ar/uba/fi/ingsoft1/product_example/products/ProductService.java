@@ -88,4 +88,11 @@ public class ProductService {
         }
         return productRepository.save(product);
     }
+
+    public void deleteProduct(Long id) {
+        if (!productRepository.existsById(id)) {
+            throw new IllegalArgumentException("Prodcuto no encontrado");
+        }
+        productRepository.deleteById(id);
+    }
 }
