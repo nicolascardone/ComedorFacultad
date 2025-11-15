@@ -3,7 +3,7 @@ import { LoginRequestSchema } from "@/models/Login";
 import { useLogin } from "@/services/UserServices";
 import { useLocation } from "wouter";
 import styles from "./Login.module.css"
-import { CiUser } from "react-icons/ci";
+import { CiUser, CiLock } from "react-icons/ci";
 
 
 
@@ -34,9 +34,10 @@ export const Login = () => {
       <div className={styles.box}>
         <formData.AppForm >
           <formData.FormContainer extraError={error} submitText="Ingresar"   >
-            <formData.AppField name="username" children={(field) => <field.TextField label="Username" />} />
+            <formData.AppField name="username" children={(field) => <field.TextField label="Username" icono={<CiUser/>} />} />
             <formData.AppField name="password" children={(field) =>
-              <field.PasswordField label="Password" />}>
+              <field.PasswordField label="Password" 
+              icono={ <CiLock/>} />}>
               </formData.AppField>
                 
           

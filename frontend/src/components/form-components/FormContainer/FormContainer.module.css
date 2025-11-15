@@ -1,6 +1,7 @@
 .form {
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: stretch;
-  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  justify-items: center;
+ 
 }
