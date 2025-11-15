@@ -34,9 +34,9 @@ export const Login = () => {
       <div className={styles.box}>
         <formData.AppForm >
           <formData.FormContainer extraError={error} submitText="Ingresar"   >
-            <formData.AppField name="username" children={(field) => <field.TextField label="Username" icono={<CiUser/>} />} />
+            <formData.AppField name="username" children={(field) => <field.TextField label="Usuario" icono={<CiUser/>} />} />
             <formData.AppField name="password" children={(field) =>
-              <field.PasswordField label="Password" 
+              <field.PasswordField label="Contraseña" 
               icono={ <CiLock/>} />}>
               </formData.AppField>
                 
