@@ -29,7 +29,7 @@ export default function LoginNavbar(props: NavbarProps) {
             )})}
             
             <button className={styles.signup}> 
-                Ingresar
+                Ingreso
             </button>
                   
         </ul>

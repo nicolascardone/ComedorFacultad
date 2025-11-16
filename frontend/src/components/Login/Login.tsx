@@ -32,6 +32,9 @@ export const Login = () => {
   return (
     <div className={styles.container} >
       <div className={styles.box}>
+        <h2 className={styles.titulo}> 
+        Comedor FIUBA
+        </h2>
         <formData.AppForm >
           <formData.FormContainer extraError={error} submitText="Ingresar"   >
             <formData.AppField name="username" children={(field) => <field.TextField label="Usuario" icono={<CiUser/>} />} />

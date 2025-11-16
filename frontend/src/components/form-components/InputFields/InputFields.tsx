@@ -1,7 +1,9 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { ErrorContainer } from "@/components/form-components/ErrorContainer/ErrorContainer";
 import { useFieldContext } from "@/config/form-context";
+import { IoMdEye } from "react-icons/io";
+import { IoEyeOffSharp } from "react-icons/io5";
 
 import styles from "./InputFields.module.css";
 
@@ -24,6 +26,7 @@ export const SelectField = ({ label, options }: { label: string; options: { labe
 const FieldWithType = ({ label, type, icono,  options }: { label: string; type: string; icono?: React.ReactNode ; options?: { label: string; value: string }[] }) => {
   const id = useId();
   const field = useFieldContext<any>(); 
+  const [mostrar,setMostrar] = useState(false);
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     if (type === "number") {
@@ -81,13 +84,20 @@ const FieldWithType = ({ label, type, icono,  options }: { label: string; type: 
             name={field.name}
             value={field.state.value}
             className={styles.input}
-            type={type}
+            type={type === "password" ? (mostrar ? "text" : "password") : type}
             onBlur={field.handleBlur}
             onChange={handleChange}
             {...(type === "number" ? { min: 1, max: 120 } : {})}
             
             placeholder={label}
           />
+
+          {type === "password" && (
+            <button className={styles.showPassword} onClick={()=> setMostrar(!mostrar)}>
+              {mostrar ? <IoMdEye/> : <IoEyeOffSharp/> }
+            </button>
+        
+          )}
         </div>
         <ErrorContainer errors={field.state.meta.errors} />
       </div>

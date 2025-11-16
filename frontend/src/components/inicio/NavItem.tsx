@@ -22,7 +22,7 @@ export const navItems= {
 
     {
         id: 2,
-        nombre: "Registrarse",
+        nombre: "Registro",
         path: "/signup",
     },
     ],
