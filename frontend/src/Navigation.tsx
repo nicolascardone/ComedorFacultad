@@ -1,15 +1,12 @@
 import { Redirect, Route, Switch } from "wouter";
 
-import { LoginScreen } from "@/screens/login/LoginScreen";
 import { LoginPersonalScreen } from "@/screens/login/LoginPersonalScreen";
-import { MainScreen } from "@/screens/MainScreen";
 import { AdminDashboardScreen } from "@/screens/admin/AdminDashboardScreen";
 import { AdminIngredientesScreen } from "@/screens/admin/ingredientes/AdminIngredientesScreen";
 import { AdminProductosScreen } from "@/screens/admin/productos/AdminProductosScreen";
 import { AdminCombosScreen } from "@/screens/admin/combos/AdminCombosScreen";
 import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
 import { SignupScreen } from "@/screens/SignupScreen";
-import { CocinaScreen } from "@/screens/cocina/CocinaScreen";
 import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
 import { MenuDelDiaEstudianteScreen } from "@/screens/student/MenuDelDiaEstudianteScreen";
@@ -20,6 +17,7 @@ import { useToken, useUserRole } from "@/services/TokenContext";
 import InicioScreen from "./screens/inicio/InicioScreen";
 import { LoginAdminScreen } from "./screens/login/LoginAdminScreen";
 import { LoginEstudianteScreen } from "./screens/login/LoginEstudianteScreen";
+import { CocinaScreen } from "./screens/cocina/CocinaScreen";
 
 
 export const Navigation = () => {
@@ -52,7 +50,7 @@ export const Navigation = () => {
           <Switch>
             {/* Pantalla principal */}
             <Route path="/cocina">
-              <PedidosScreen />
+              <CocinaScreen />
             </Route>
       
             <Route path="/cocina/menu-del-dia">
@@ -63,13 +61,9 @@ export const Navigation = () => {
               <ControlStockScreen />
             </Route>
       
-            <Route path="/cocina">
-              <Redirect href="/cocina/pedidos" />
-            </Route>
-      
             {/* Fallback general */}
-            <Route path="/">
-              <Redirect href="/cocina/pedidos" />
+            <Route>
+              <Redirect href="/cocina" />
             </Route>
           </Switch>
         );

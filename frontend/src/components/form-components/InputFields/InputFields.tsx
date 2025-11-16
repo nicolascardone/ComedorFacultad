@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 
 import { ErrorContainer } from "@/components/form-components/ErrorContainer/ErrorContainer";
-import { useFieldContext } from "@/config/form-context";
+import { useFieldContext , useFormContext} from "@/config/form-context";
 import { IoMdEye } from "react-icons/io";
 import { IoEyeOffSharp } from "react-icons/io5";
 
@@ -26,6 +26,8 @@ export const SelectField = ({ label, options }: { label: string; options: { labe
 const FieldWithType = ({ label, type, icono,  options }: { label: string; type: string; icono?: React.ReactNode ; options?: { label: string; value: string }[] }) => {
   const id = useId();
   const field = useFieldContext<any>(); 
+  const form = useFormContext();
+  const showErrors = form.state.submissionAttempts > 0;
   const [mostrar,setMostrar] = useState(false);
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -43,6 +45,8 @@ const FieldWithType = ({ label, type, icono,  options }: { label: string; type: 
       field.handleChange(e.target.value);
     }
   };
+
+
 
   if (type === "select") {
     return (
@@ -66,7 +70,7 @@ const FieldWithType = ({ label, type, icono,  options }: { label: string; type: 
               </option>
             ))}
           </select>
-          <ErrorContainer errors={field.state.meta.errors} />
+          <ErrorContainer errors={ showErrors ? field.state.meta.errors : []} />
         </div>
       </>
     );
@@ -93,13 +97,13 @@ const FieldWithType = ({ label, type, icono,  options }: { label: string; type: 
           />
 
           {type === "password" && (
-            <button className={styles.showPassword} onClick={()=> setMostrar(!mostrar)}>
+            <button type="button" className={styles.showPassword} onClick={()=> setMostrar(!mostrar)}>
               {mostrar ? <IoMdEye/> : <IoEyeOffSharp/> }
             </button>
         
           )}
         </div>
-        <ErrorContainer errors={field.state.meta.errors} />
+        <ErrorContainer errors={showErrors ? field.state.meta.errors : []} />
       </div>
     </>
   );

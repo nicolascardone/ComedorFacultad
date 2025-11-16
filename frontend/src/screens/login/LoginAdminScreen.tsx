@@ -1,6 +1,7 @@
 import styles from "./LoginScreen.module.css";
 import { navItems } from "@/components/inicio/NavItem";
 import LoginNavbar from "@/components/inicio/LoginNavbar";
+import { Login } from "@/components/Login/Login";
 
 export const LoginAdminScreen = () => {
     const itemsNav = navItems.comun;
@@ -8,7 +9,13 @@ export const LoginAdminScreen = () => {
 
     return(
       <div className={styles.fondoAdmin}>
-        <LoginNavbar titulo={"Administrador"} itemsNav={itemsNav} itemStyle={"styles.adminItem"} color={color} />
+        <LoginNavbar 
+        titulo={"Administrador"} 
+        itemsNav={itemsNav} 
+        itemStyle={"styles.adminItem"} 
+        color={color} />
+
+        <Login rol={"ADMIN"}/>
       </div>
   );
 };

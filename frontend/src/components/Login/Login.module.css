@@ -6,7 +6,7 @@
   }
 
 .box{
-  background-color: rgba(255, 255, 255, 0.75);
+  background-color: rgba(255, 255, 255, 0.80);
     border-radius: 30px;
     padding:40px;
     box-shadow: 0 2px 8px rgba(0.5, 0.5, 0.5, 0.5);
@@ -27,7 +27,7 @@ label {
     margin-top: 10px;
     background: none;
     border: none;
-    color: #7a0000;
+    color: #6AAEE0;
     font-size: 14px;
     text-decoration: underline;
     cursor: pointer;

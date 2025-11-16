@@ -16,7 +16,7 @@ export const LoginEstudianteScreen = () => {
             itemStyle={styles.estudianteItem} 
             color={color} />
 
-            <Login/>
+            <Login rol={"USER"}/>
           </div>
       );
 };

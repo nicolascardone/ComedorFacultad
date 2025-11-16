@@ -5,9 +5,13 @@ import { useLocation } from "wouter";
 import styles from "./Login.module.css"
 import { CiUser, CiLock } from "react-icons/ci";
 
+type LoginProps = {
+  rol: string;
+  className?: string;
+};
 
+export const Login = (props: LoginProps) => {
 
-export const Login = () => {
   const { mutate, error } = useLogin();
   const [, setLocation] = useLocation();
 
@@ -15,7 +19,7 @@ export const Login = () => {
     defaultValues: {
       username: "",
       password: "",
-      expectedRole: "ADMIN",
+      expectedRole: props.rol,
     },
     validators: {
       onChange: LoginRequestSchema,
@@ -23,7 +27,7 @@ export const Login = () => {
     onSubmit: async ({ value }) => {
       const loginData = {
         ...value,
-        expectedRole: "ADMIN"
+        expectedRole: props.rol
       };
       mutate(loginData);
     },

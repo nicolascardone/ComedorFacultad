@@ -22,10 +22,12 @@ export default function LoginNavbar(props: NavbarProps) {
         <ul className={styles.navItems}>
             {props.itemsNav.map((item)=> {
                 return(
-                  <BotonNav 
-                  className={`${styles.navItem} ${styles.adminItem}`} 
-                  nombre={item.nombre} 
-                  ubicacion={item.path}/>
+                   <li key={item.path}>
+                    <BotonNav 
+                    className={`${styles.navItem} ${styles.adminItem}`} 
+                    nombre={item.nombre} 
+                    ubicacion={item.path}/>
+                   </li> 
             )})}
             
             <button className={styles.signup}> 
