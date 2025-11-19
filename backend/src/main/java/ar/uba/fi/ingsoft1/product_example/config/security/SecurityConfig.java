@@ -45,6 +45,7 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers(PUBLIC_ENDPOINTS).permitAll()
+                        .requestMatchers(HttpMethod.GET, "/promotions/**").hasRole("USER")
                         .requestMatchers(HttpMethod.GET, "/ingredients/**").hasAnyRole("ADMIN", "PERSONAL_COCINA")
                         .requestMatchers("/ingredients/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/products/**").hasAnyRole("ADMIN", "PERSONAL_COCINA")

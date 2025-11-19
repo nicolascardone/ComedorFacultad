@@ -75,7 +75,7 @@ public class UserService implements UserDetailsService {
 
         String link = UriComponentsBuilder
                 .fromUriString(externalUrl)
-                .path("/users/password/reset")
+                .path("/users/verify")
                 .queryParam("token", token)
                 .toUriString();
         String body = "Hola " + newUser.getUsername() + "!\n\n" +
