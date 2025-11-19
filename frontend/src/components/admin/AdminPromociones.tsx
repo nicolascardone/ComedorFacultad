@@ -1,0 +1,630 @@
+import { useState } from "react";
+import {
+  usePromotionList,
+  useCreatePromotion,
+  useDeletePromotion,
+  useActivatePromotion,
+  useDeactivatePromotion,
+  useProductList,
+  type PromotionResponse,
+  type PromotionCreateRequest,
+  type Product,
+  type PromotionType,
+  type DayOfWeek,
+} from "@/services/AdminServices";
+
+// Helper para obtener el label del tipo de promoción
+const getPromotionTypeLabel = (type: PromotionType): string => {
+  const labels: Record<PromotionType, string> = {
+    PERCENTAGE_DISCOUNT: "Descuento porcentual temporal",
+    RECURRING_DAY_DISCOUNT: "Descuento recurrente por día",
+    AMOUNT_DISCOUNT: "Descuento por monto mínimo",
+    BUY_X_PAY_Y: "Compra X paga Y (NxM)",
+  };
+  return labels[type];
+};
+
+// Helper para obtener nombre del día en español
+const getDayNameInSpanish = (day: DayOfWeek): string => {
+  const dayNames: Record<DayOfWeek, string> = {
+    MONDAY: "Lunes",
+    TUESDAY: "Martes",
+    WEDNESDAY: "Miércoles",
+    THURSDAY: "Jueves",
+    FRIDAY: "Viernes",
+    SATURDAY: "Sábado",
+    SUNDAY: "Domingo",
+  };
+  return dayNames[day];
+};
+
+// Helper para obtener los detalles de la promoción según su tipo
+const getPromotionDetails = (promo: PromotionResponse): string => {
+  switch (promo.type) {
+    case "PERCENTAGE_DISCOUNT":
+      return `${promo.discountPercentage}% de descuento`;
+    case "RECURRING_DAY_DISCOUNT": {
+      const dayName = promo.recurringDay
+        ? getDayNameInSpanish(promo.recurringDay)
+        : "";
+      return `${promo.discountPercentage}% de descuento todos los ${dayName}`;
+    }
+    case "AMOUNT_DISCOUNT":
+      return `$${promo.discountAmount} OFF en compras mayores a $${promo.minimumPurchaseAmount}`;
+    case "BUY_X_PAY_Y":
+      return `Lleva ${promo.buyQuantity}, paga ${promo.payQuantity}`;
+    default:
+      return "";
+  }
+};
+
+export const AdminPromociones = () => {
+  const [showForm, setShowForm] = useState(false);
+  const { data: promociones, isLoading, error } = usePromotionList();
+  const { data: productos } = useProductList();
+  const createMutation = useCreatePromotion();
+  const deleteMutation = useDeletePromotion();
+  const activateMutation = useActivatePromotion();
+  const deactivateMutation = useDeactivatePromotion();
+
+  const handleCreate = (data: PromotionCreateRequest) => {
+    createMutation.mutate(data, {
+      onSuccess: () => setShowForm(false),
+    });
+  };
+
+  const handleDelete = (id: number) => {
+    if (confirm("¿Seguro que querés eliminar esta promoción?")) {
+      deleteMutation.mutate(id);
+    }
+  };
+
+  const handleToggleActive = (promo: PromotionResponse) => {
+    if (promo.active) {
+      deactivateMutation.mutate(promo.id);
+    } else {
+      activateMutation.mutate(promo.id);
+    }
+  };
+
+  if (isLoading)
+    return (
+      
+        <div style={{ padding: "20px" }}>Cargando promociones...</div>
+      
+    );
+  if (error)
+    return (
+      
+        <div style={{ color: "red", padding: "20px" }}>Error: {error.message}</div>
+      
+    );
+
+  return (
+    
+      <div style={{ padding: "20px" }}>
+        <h1>Gestión de Promociones</h1>
+
+        <button onClick={() => setShowForm(true)} style={btnBlue}>
+          Nueva Promoción
+        </button>
+
+        {showForm && (
+          <PromotionForm
+            onSubmit={handleCreate}
+            onCancel={() => setShowForm(false)}
+            isSubmitting={createMutation.isPending}
+            error={createMutation.error}
+            productos={productos || []}
+          />
+        )}
+
+        <h2>Lista de Promociones</h2>
+        {promociones && promociones.length > 0 ? (
+          <table
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              marginTop: "10px",
+              backgroundColor: "#ffffff",
+              borderRadius: "8px",
+              overflow: "hidden",
+              boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
+            }}
+          >
+            <thead>
+              <tr style={{ backgroundColor: "#2c3e50", color: "white" }}>
+                <th style={th}>Nombre</th>
+                <th style={th}>Tipo</th>
+                <th style={th}>Detalles</th>
+                <th style={th}>Vigencia</th>
+                <th style={th}>Estado</th>
+                <th style={th}>Productos</th>
+                <th style={th}>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              {promociones.map((promo, index) => (
+                <tr
+                  key={promo.id}
+                  style={{
+                    backgroundColor: index % 2 === 0 ? "#f9f9f9" : "#ffffff",
+                  }}
+                >
+                  <td style={td}>
+                    <strong>{promo.name}</strong>
+                    <div style={{ fontSize: "0.85rem", color: "#666", marginTop: "4px" }}>
+                      {promo.description}
+                    </div>
+                  </td>
+                  <td style={td}>
+                    <span style={{ 
+                      fontSize: "0.85rem",
+                      padding: "4px 8px",
+                      backgroundColor: "#3498db",
+                      color: "white",
+                      borderRadius: "4px",
+                      display: "inline-block"
+                    }}>
+                      {getPromotionTypeLabel(promo.type)}
+                    </span>
+                  </td>
+                  <td style={td}>
+                    <div style={{ fontSize: "0.9rem", fontWeight: "500" }}>
+                      {getPromotionDetails(promo)}
+                    </div>
+                  </td>
+                  <td style={td}>
+                    <div style={{ fontSize: "0.85rem" }}>
+                      <div>{new Date(promo.startDate).toLocaleDateString()}</div>
+                      <div>{new Date(promo.endDate).toLocaleDateString()}</div>
+                    </div>
+                  </td>
+                  <td style={td}>
+                    {promo.active ? (
+                      <span
+                        style={{
+                          backgroundColor: "#27ae60",
+                          color: "white",
+                          padding: "4px 12px",
+                          borderRadius: "12px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Activa
+                      </span>
+                    ) : (
+                      <span
+                        style={{
+                          backgroundColor: "#95a5a6",
+                          color: "white",
+                          padding: "4px 12px",
+                          borderRadius: "12px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Inactiva
+                      </span>
+                    )}
+                  </td>
+                  <td style={td}>
+                    <details>
+                      <summary style={{ cursor: "pointer", color: "#3498db" }}>
+                        Ver ({promo.items.length})
+                      </summary>
+                      <ul style={{ margin: "5px 0", paddingLeft: "20px", fontSize: "0.85rem" }}>
+                        {promo.items.map((item) => (
+                          <li key={item.id}>
+                            {item.productName} - ${item.originalPrice.toFixed(2)}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  </td>
+                  <td style={td}>
+                    <div style={{ display: "flex", gap: "5px", flexWrap: "wrap" }}>
+                      <button
+                        onClick={() => handleToggleActive(promo)}
+                        style={{
+                          ...btnBase,
+                          backgroundColor: promo.active ? "#f39c12" : "#27ae60",
+                          color: "white",
+                          padding: "6px 12px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        {promo.active ? "Desactivar" : "Activar"}
+                      </button>
+                      <button
+                        onClick={() => handleDelete(promo.id)}
+                        style={{
+                          ...btnBase,
+                          backgroundColor: "#dc3545",
+                          color: "white",
+                          padding: "6px 12px",
+                          fontSize: "0.85rem",
+                        }}
+                      >
+                        Eliminar
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p style={{ marginTop: "20px" }}>No hay promociones creadas aún.</p>
+        )}
+      </div>
+    
+  );
+};
+
+// ==== Estilos ====
+const btnBase = {
+  border: "none",
+  borderRadius: "4px",
+  cursor: "pointer",
+  fontWeight: "500" as const,
+};
+
+const btnBlue = {
+  ...btnBase,
+  backgroundColor: "#3498db",
+  color: "white",
+  padding: "10px 20px",
+  marginBottom: "20px",
+  fontSize: "14px",
+};
+
+const th = {
+  padding: "12px",
+  border: "1px solid #ddd",
+  textAlign: "left" as const,
+};
+
+const td = {
+  padding: "12px",
+  border: "1px solid #ddd",
+  color: "#333",
+};
+
+const input = {
+  width: "100%",
+  padding: "10px",
+  marginBottom: "10px",
+  borderRadius: "4px",
+  border: "1px solid #ddd",
+  fontSize: "14px",
+  boxSizing: "border-box" as const,
+};
+
+// ==== Formulario de creación ====
+const PromotionForm = ({
+  onSubmit,
+  onCancel,
+  isSubmitting,
+  error,
+  productos,
+}: {
+  onSubmit: (data: PromotionCreateRequest) => void;
+  onCancel: () => void;
+  isSubmitting: boolean;
+  error: Error | null;
+  productos: Product[];
+}) => {
+  const [formData, setFormData] = useState<PromotionCreateRequest>({
+    name: "",
+    description: "",
+    startDate: new Date().toISOString().split("T")[0],
+    endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+      .toISOString()
+      .split("T")[0],
+    type: "PERCENTAGE_DISCOUNT",
+    items: [],
+  });
+
+  const handleCheckboxChange = (productId: number) => {
+    setFormData((prev) => {
+      const exists = prev.items.some((item) => item.productId === productId);
+      const items = exists
+        ? prev.items.filter((item) => item.productId !== productId)
+        : [...prev.items, { productId }];
+      return { ...prev, items };
+    });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (formData.items.length === 0) {
+      alert("Debes seleccionar al menos un producto");
+      return;
+    }
+    onSubmit(formData);
+  };
+
+  const daysOfWeek: DayOfWeek[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
+  const dayLabels: Record<DayOfWeek, string> = {
+    MONDAY: "Lunes",
+    TUESDAY: "Martes",
+    WEDNESDAY: "Miércoles",
+    THURSDAY: "Jueves",
+    FRIDAY: "Viernes",
+    SATURDAY: "Sábado",
+    SUNDAY: "Domingo",
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      style={{
+        border: "1px solid #ddd",
+        padding: "20px",
+        borderRadius: "4px",
+        backgroundColor: "#2E3C50",
+        color: "white",
+        marginBottom: "20px",
+        maxWidth: "900px",
+      }}
+    >
+      <h3 style={{ marginTop: 0 }}>Crear nueva promoción</h3>
+      {error && <p style={{ color: "#ff6b6b" }}>Error: {error.message}</p>}
+
+      <input
+        type="text"
+        placeholder="Nombre de la promoción"
+        value={formData.name}
+        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+        required
+        style={input}
+      />
+      <textarea
+        placeholder="Descripción"
+        value={formData.description}
+        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+        required
+        style={{ ...input, minHeight: "60px", resize: "vertical" as const }}
+      />
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "15px" }}>
+        <div>
+          <label style={{ display: "block", marginBottom: "5px", fontWeight: "500" }}>
+            Fecha inicio {formData.type === "RECURRING_DAY_DISCOUNT" && "(se ignora para promociones recurrentes)"}
+          </label>
+          <input
+            type="date"
+            value={formData.startDate}
+            onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+            required={formData.type !== "RECURRING_DAY_DISCOUNT"}
+            disabled={formData.type === "RECURRING_DAY_DISCOUNT"}
+            style={{ ...input, opacity: formData.type === "RECURRING_DAY_DISCOUNT" ? 0.5 : 1 }}
+          />
+        </div>
+        <div>
+          <label style={{ display: "block", marginBottom: "5px", fontWeight: "500" }}>
+            Fecha fin {formData.type === "RECURRING_DAY_DISCOUNT" && "(se ignora para promociones recurrentes)"}
+          </label>
+          <input
+            type="date"
+            value={formData.endDate}
+            onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+            required={formData.type !== "RECURRING_DAY_DISCOUNT"}
+            disabled={formData.type === "RECURRING_DAY_DISCOUNT"}
+            style={{ ...input, opacity: formData.type === "RECURRING_DAY_DISCOUNT" ? 0.5 : 1 }}
+          />
+        </div>
+      </div>
+
+      {/* Selector de tipo de promoción */}
+      <div style={{ marginBottom: "15px" }}>
+        <label style={{ display: "block", marginBottom: "8px", fontWeight: "500" }}>
+          Tipo de Promoción
+        </label>
+        <select
+          value={formData.type}
+          onChange={(e) => setFormData({ ...formData, type: e.target.value as PromotionType })}
+          style={{ ...input, marginBottom: "5px" }}
+        >
+          <option value="PERCENTAGE_DISCOUNT">Descuento porcentual temporal</option>
+          <option value="RECURRING_DAY_DISCOUNT">Descuento recurrente por día</option>
+          <option value="AMOUNT_DISCOUNT">Descuento por monto mínimo</option>
+          <option value="BUY_X_PAY_Y">Compra X paga Y (NxM)</option>
+        </select>
+      </div>
+
+      {/* Campos específicos según el tipo */}
+      {formData.type === "PERCENTAGE_DISCOUNT" && (
+        <div style={{ backgroundColor: "#34495e", padding: "15px", borderRadius: "8px", marginBottom: "15px" }}>
+          <h4 style={{ margin: "0 0 10px 0" }}>Configuración de Descuento Porcentual Temporal</h4>
+          <label style={{ display: "block", marginBottom: "5px" }}>Porcentaje de descuento (%)</label>
+          <input
+            type="number"
+            placeholder="Ej: 20 para 20%"
+            value={formData.discountPercentage || ""}
+            onChange={(e) => setFormData({ ...formData, discountPercentage: parseFloat(e.target.value) })}
+            required
+            min="0"
+            max="100"
+            step="0.01"
+            style={input}
+          />
+        </div>
+      )}
+
+      {formData.type === "RECURRING_DAY_DISCOUNT" && (
+        <div style={{ backgroundColor: "#34495e", padding: "15px", borderRadius: "8px", marginBottom: "15px" }}>
+          <h4 style={{ margin: "0 0 10px 0" }}>Configuración de Descuento Recurrente</h4>
+          <label style={{ display: "block", marginBottom: "5px" }}>Porcentaje de descuento (%)</label>
+          <input
+            type="number"
+            placeholder="Ej: 20 para 20%"
+            value={formData.discountPercentage || ""}
+            onChange={(e) => setFormData({ ...formData, discountPercentage: parseFloat(e.target.value) })}
+            required
+            min="0"
+            max="100"
+            step="0.01"
+            style={input}
+          />
+          <label style={{ display: "block", marginTop: "10px", marginBottom: "8px", fontWeight: "500" }}>
+            Día de la semana
+          </label>
+          <select
+            value={formData.recurringDay || ""}
+            onChange={(e) => setFormData({ ...formData, recurringDay: e.target.value as DayOfWeek })}
+            required
+            style={input}
+          >
+            <option value="">Selecciona un día</option>
+            {daysOfWeek.map((day) => (
+              <option key={day} value={day}>
+                {dayLabels[day]}
+              </option>
+            ))}
+          </select>
+          <p style={{ margin: "10px 0 0 0", fontSize: "0.85rem", color: "#95a5a6" }}>
+            Esta promoción estará activa todos los {formData.recurringDay ? dayLabels[formData.recurringDay] : "..."} hasta que la desactives manualmente.
+          </p>
+        </div>
+      )}
+
+      {formData.type === "AMOUNT_DISCOUNT" && (
+        <div style={{ backgroundColor: "#34495e", padding: "15px", borderRadius: "8px", marginBottom: "15px" }}>
+          <h4 style={{ margin: "0 0 10px 0" }}>Configuración de Descuento por Monto</h4>
+          <label style={{ display: "block", marginBottom: "5px" }}>Monto mínimo de compra ($)</label>
+          <input
+            type="number"
+            placeholder="Ej: 30000"
+            value={formData.minimumPurchaseAmount || ""}
+            onChange={(e) => setFormData({ ...formData, minimumPurchaseAmount: parseFloat(e.target.value) })}
+            required
+            min="0"
+            step="0.01"
+            style={input}
+          />
+          <label style={{ display: "block", marginBottom: "5px", marginTop: "10px" }}>Descuento a aplicar ($)</label>
+          <input
+            type="number"
+            placeholder="Ej: 5000"
+            value={formData.discountAmount || ""}
+            onChange={(e) => setFormData({ ...formData, discountAmount: parseFloat(e.target.value) })}
+            required
+            min="0"
+            step="0.01"
+            style={input}
+          />
+        </div>
+      )}
+
+      {formData.type === "BUY_X_PAY_Y" && (
+        <div style={{ backgroundColor: "#34495e", padding: "15px", borderRadius: "8px", marginBottom: "15px" }}>
+          <h4 style={{ margin: "0 0 10px 0" }}>Configuración Compra X paga Y</h4>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+            <div>
+              <label style={{ display: "block", marginBottom: "5px" }}>Cantidad a llevar</label>
+              <input
+                type="number"
+                placeholder="Ej: 3"
+                value={formData.buyQuantity || ""}
+                onChange={(e) => setFormData({ ...formData, buyQuantity: parseInt(e.target.value) })}
+                required
+                min="2"
+                style={input}
+              />
+            </div>
+            <div>
+              <label style={{ display: "block", marginBottom: "5px" }}>Cantidad a pagar</label>
+              <input
+                type="number"
+                placeholder="Ej: 2"
+                value={formData.payQuantity || ""}
+                onChange={(e) => setFormData({ ...formData, payQuantity: parseInt(e.target.value) })}
+                required
+                min="1"
+                style={input}
+              />
+            </div>
+          </div>
+          <p style={{ margin: "10px 0 0 0", fontSize: "0.9rem", color: "#bdc3c7" }}>
+            Ejemplo: Lleva {formData.buyQuantity || "X"}, paga {formData.payQuantity || "Y"} (como {formData.buyQuantity || 3}x{formData.payQuantity || 2})
+          </p>
+        </div>
+      )}
+
+      {/* Selector de productos */}
+      <label style={{ display: "block", marginTop: "15px", marginBottom: "10px", fontWeight: "500" }}>
+        <strong>Productos aplicables:</strong>
+      </label>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))",
+          gap: "10px",
+          marginBottom: "15px",
+          maxHeight: "250px",
+          overflowY: "auto",
+          padding: "10px",
+          backgroundColor: "white",
+          borderRadius: "4px",
+          border: "1px solid #ddd",
+        }}
+      >
+        {productos.map((prod) => (
+          <label
+            key={prod.id}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              padding: "8px",
+              backgroundColor: formData.items.some((item) => item.productId === prod.id)
+                ? "#e3f2fd"
+                : "transparent",
+              borderRadius: "4px",
+              cursor: "pointer",
+              color: "#333",
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={formData.items.some((item) => item.productId === prod.id)}
+              onChange={() => handleCheckboxChange(prod.id)}
+            />
+            <span style={{ fontSize: "14px" }}>
+              {prod.name} - ${prod.price.toFixed(2)}
+            </span>
+          </label>
+        ))}
+      </div>
+
+      <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          style={{
+            ...btnBase,
+            backgroundColor: "#27ae60",
+            color: "white",
+            padding: "10px 20px",
+            opacity: isSubmitting ? 0.6 : 1,
+          }}
+        >
+          {isSubmitting ? "Creando..." : "Crear Promoción"}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          style={{
+            ...btnBase,
+            backgroundColor: "#95a5a6",
+            color: "white",
+            padding: "10px 20px",
+          }}
+        >
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+};
