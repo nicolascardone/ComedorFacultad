@@ -6,6 +6,7 @@ import { TokenProvider } from "@/services/TokenContext";
 
 export function App() {
   return (
+    
     <QueryClientProvider client={appQueryClient}>
       <TokenProvider>
         <Navigation />

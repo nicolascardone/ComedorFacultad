@@ -6,7 +6,11 @@ import { useFormContext } from "@/config/form-context";
 
 import styles from "./FormContainer.module.css";
 
-export const FormContainer = ({ extraError, children, submitText }: React.PropsWithChildren<{ extraError: Error | null, submitText?: string }>) => {
+export const FormContainer = (
+  { extraError, children, submitText, formStyle }: 
+  React.PropsWithChildren<{ extraError: Error | null, submitText?: string, formStyle?: string }>
+) => {
+
   const form = useFormContext();
 
   return (
@@ -18,7 +22,10 @@ export const FormContainer = ({ extraError, children, submitText }: React.PropsW
         form.handleSubmit();
       }}
     >
-      {children}
+      <div  className={formStyle? formStyle:styles.form}>
+       {children}
+      </div>
+      
       {extraError && <ErrorContainer errors={[extraError]} />}
       <SubmitButton text={submitText} />
     </form>

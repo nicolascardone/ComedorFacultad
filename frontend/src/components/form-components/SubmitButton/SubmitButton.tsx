@@ -2,7 +2,7 @@ import { useFormContext } from "@/config/form-context";
 
 import styles from "./SubmitButton.module.css";
 
-export const SubmitButton = ({ text = "Submit" }: { text?: string }) => {
+export const SubmitButton = ({ text = "Ingresar" }: { text?: string }) => {
   const form = useFormContext();
 
   return (
