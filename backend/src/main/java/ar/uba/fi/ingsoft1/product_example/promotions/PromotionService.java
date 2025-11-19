@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -20,6 +21,11 @@ public class PromotionService {
 
     private final PromotionRepository promotionRepository;
     private final ProductService productService;
+
+    public List<PromotionDTO> getAllPromotions() {
+        List<Promotion> promotions = promotionRepository.findAll();
+        return promotions.stream().map(PromotionDTO::fromPromotion).collect(Collectors.toList());
+    }
 
     public List<PromotionDTO> getActivePromotionsForStudents() {
         var now = LocalDateTime.now();
@@ -35,8 +41,33 @@ public class PromotionService {
         promotion.setDescription(request.description());
         promotion.setStartDate(request.startDate());
         promotion.setEndDate(request.endDate());
-        promotion.setBundlePrice(request.bundlePrice());
+        promotion.setType(request.type());
         promotion.setActive(true);
+
+        // Configurar según el tipo de promoción
+        switch (request.type()) {
+            case BUNDLE:
+                promotion.setBundlePrice(request.bundlePrice());
+                break;
+            case PERCENTAGE_DISCOUNT:
+                promotion.setDiscountPercentage(request.discountPercentage());
+                if (request.applicableDays() != null && !request.applicableDays().isEmpty()) {
+                    promotion.setApplicableDays(request.applicableDays());
+                }
+                break;
+            case AMOUNT_DISCOUNT:
+                promotion.setDiscountAmount(request.discountAmount());
+                promotion.setMinimumPurchaseAmount(request.minimumPurchaseAmount());
+                break;
+            case BUY_X_GET_Y_FREE:
+                promotion.setBuyQuantity(request.buyQuantity());
+                promotion.setFreeQuantity(request.freeQuantity());
+                break;
+            case BUY_X_PAY_Y:
+                promotion.setBuyQuantity(request.buyQuantity());
+                promotion.setPayQuantity(request.payQuantity());
+                break;
+        }
 
         for (var itemReq : request.items()) {
             Product product = productService.findById(itemReq.productId());
@@ -64,7 +95,42 @@ public class PromotionService {
         promotion.setDescription(request.description());
         promotion.setStartDate(request.startDate());
         promotion.setEndDate(request.endDate());
-        promotion.setBundlePrice(request.bundlePrice());
+        promotion.setType(request.type());
+
+        // Limpiar campos anteriores
+        promotion.setBundlePrice(null);
+        promotion.setDiscountPercentage(null);
+        promotion.setDiscountAmount(null);
+        promotion.setMinimumPurchaseAmount(null);
+        promotion.setBuyQuantity(null);
+        promotion.setFreeQuantity(null);
+        promotion.setPayQuantity(null);
+        promotion.getApplicableDays().clear();
+
+        // Configurar según el tipo de promoción
+        switch (request.type()) {
+            case BUNDLE:
+                promotion.setBundlePrice(request.bundlePrice());
+                break;
+            case PERCENTAGE_DISCOUNT:
+                promotion.setDiscountPercentage(request.discountPercentage());
+                if (request.applicableDays() != null && !request.applicableDays().isEmpty()) {
+                    promotion.setApplicableDays(request.applicableDays());
+                }
+                break;
+            case AMOUNT_DISCOUNT:
+                promotion.setDiscountAmount(request.discountAmount());
+                promotion.setMinimumPurchaseAmount(request.minimumPurchaseAmount());
+                break;
+            case BUY_X_GET_Y_FREE:
+                promotion.setBuyQuantity(request.buyQuantity());
+                promotion.setFreeQuantity(request.freeQuantity());
+                break;
+            case BUY_X_PAY_Y:
+                promotion.setBuyQuantity(request.buyQuantity());
+                promotion.setPayQuantity(request.payQuantity());
+                break;
+        }
 
         promotion.getItems().clear();
         for (var itemReq : request.items()) {
@@ -79,10 +145,11 @@ public class PromotionService {
         return PromotionDTO.fromPromotion(saved);
     }
 
-    public void desactivatePromotion(Long id) {
+    public PromotionDTO desactivatePromotion(Long id) {
         var promotion = findPromotion(id);
         promotion.setActive(false);
         promotionRepository.save(promotion);
+        return PromotionDTO.fromPromotion(promotion);
     }
 
     public void deletePromotion(Long id) {
@@ -130,8 +197,54 @@ public class PromotionService {
         if (request.endDate().isBefore(request.startDate())) {
             throw new IllegalArgumentException("La fecha de fin debe ser posterior a la de inicio");
         }
+        if (request.type() == null) {
+            throw new IllegalArgumentException("El tipo de promoción es obligatorio");
+        }
         if (request.items() == null || request.items().isEmpty()) {
             throw new IllegalArgumentException("Debe incluir al menos un producto en la promoción");
+        }
+
+        // Validaciones específicas por tipo
+        switch (request.type()) {
+            case BUNDLE:
+                if (request.bundlePrice() == null || request.bundlePrice().compareTo(BigDecimal.ZERO) <= 0) {
+                    throw new IllegalArgumentException("El precio del combo es obligatorio y debe ser mayor a 0");
+                }
+                break;
+            case PERCENTAGE_DISCOUNT:
+                if (request.discountPercentage() == null || 
+                    request.discountPercentage().compareTo(BigDecimal.ZERO) <= 0 ||
+                    request.discountPercentage().compareTo(BigDecimal.valueOf(100)) > 0) {
+                    throw new IllegalArgumentException("El porcentaje de descuento debe estar entre 0 y 100");
+                }
+                break;
+            case AMOUNT_DISCOUNT:
+                if (request.discountAmount() == null || request.discountAmount().compareTo(BigDecimal.ZERO) <= 0) {
+                    throw new IllegalArgumentException("El monto de descuento es obligatorio y debe ser mayor a 0");
+                }
+                if (request.minimumPurchaseAmount() == null || request.minimumPurchaseAmount().compareTo(BigDecimal.ZERO) <= 0) {
+                    throw new IllegalArgumentException("El monto mínimo de compra es obligatorio y debe ser mayor a 0");
+                }
+                break;
+            case BUY_X_GET_Y_FREE:
+                if (request.buyQuantity() == null || request.buyQuantity() <= 0) {
+                    throw new IllegalArgumentException("La cantidad a comprar debe ser mayor a 0");
+                }
+                if (request.freeQuantity() == null || request.freeQuantity() <= 0) {
+                    throw new IllegalArgumentException("La cantidad gratis debe ser mayor a 0");
+                }
+                break;
+            case BUY_X_PAY_Y:
+                if (request.buyQuantity() == null || request.buyQuantity() <= 0) {
+                    throw new IllegalArgumentException("La cantidad a llevar debe ser mayor a 0");
+                }
+                if (request.payQuantity() == null || request.payQuantity() <= 0) {
+                    throw new IllegalArgumentException("La cantidad a pagar debe ser mayor a 0");
+                }
+                if (request.payQuantity() >= request.buyQuantity()) {
+                    throw new IllegalArgumentException("La cantidad a pagar debe ser menor a la cantidad a llevar");
+                }
+                break;
         }
     }
 }

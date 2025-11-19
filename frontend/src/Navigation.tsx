@@ -5,9 +5,9 @@ import { AdminDashboardScreen } from "@/screens/admin/AdminDashboardScreen";
 import { AdminIngredientesScreen } from "@/screens/admin/ingredientes/AdminIngredientesScreen";
 import { AdminProductosScreen } from "@/screens/admin/productos/AdminProductosScreen";
 import { AdminCombosScreen } from "@/screens/admin/combos/AdminCombosScreen";
+import { AdminPromocionesScreen } from "@/screens/admin/promociones/AdminPromocionesScreen";
 import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
 import { SignupScreen } from "@/screens/SignUp/SignupScreen";
-import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
 import { MenuDelDiaEstudianteScreen } from "@/screens/student/MenuDelDiaEstudianteScreen";
 import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
@@ -21,6 +21,7 @@ import { PedidosScreen } from "./screens/cocina/PersonalScreen";
 import { HistorialScreen } from "./screens/cocina/HistorialScreen";
 import { MyOrdersScreen } from "./screens/student/MyOrdersScreen";
 import { StudentHomeScreen } from "./screens/student/StudentHomeScreen";
+import { DiscountScreen } from "./screens/student/Discounts/DiscountsScreen";
 
 
 export const Navigation = () => {
@@ -37,6 +38,7 @@ export const Navigation = () => {
             <Route path="/admin/ingredientes" component={AdminIngredientesScreen} />
             <Route path="/admin/productos" component={AdminProductosScreen} />
             <Route path="/admin/combos" component={AdminCombosScreen} />
+            <Route path="/admin/promociones" component={AdminPromocionesScreen} />
             <Route path="/admin/personal-cocina" component={AdminUsersScreen} />
             <Route path="/">
               <Redirect href="/admin" />
@@ -89,6 +91,9 @@ export const Navigation = () => {
             </Route>
             <Route path="/estudiante/mis-pedidos">
               < MyOrdersScreen />
+            </Route>
+            <Route path="/estudiante/combos-especiales">
+              <DiscountScreen />
             </Route>
             <Route>
               <Redirect href="/estudiante" />

@@ -8,6 +8,7 @@ export const AdminDashboardScreen = () => {
     { title: "Ingredientes", description: "Gestionar ingredientes", path: "/admin/ingredientes" },
     { title: "Productos", description: "Administrar productos", path: "/admin/productos" },
     { title: "Combos", description: "Crear y editar combos", path: "/admin/combos" },
+    { title: "Promociones", description: "Gestionar promociones y descuentos", path: "/admin/promociones" },
     { title: "Personal de Cocina", description: "Gestionar personal", path: "/admin/personal-cocina" },
   ];
 

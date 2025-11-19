@@ -17,6 +17,11 @@ public class PromotionAdminRestController {
 
     private final PromotionService promotionService;
 
+    @GetMapping
+    public ResponseEntity<?> listAll() {
+        return ResponseEntity.ok(promotionService.getAllPromotions());
+    }
+
     @PostMapping
     public ResponseEntity<?> create(@RequestBody PromotionCreateDTO request) {
         try {
@@ -71,8 +76,8 @@ public class PromotionAdminRestController {
     @PatchMapping("/{id}/desactivate")
     public ResponseEntity<?> desactivate(@PathVariable Long id) {
         try {
-            promotionService.desactivatePromotion(id);
-            return ResponseEntity.status(HttpStatus.OK).build();
+            PromotionDTO promotionDTO = promotionService.desactivatePromotion(id);
+            return ResponseEntity.ok().body(promotionDTO);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
         }
