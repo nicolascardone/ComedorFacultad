@@ -40,7 +40,7 @@ export const Login = (props: LoginProps) => {
         Comedor FIUBA
         </h2>
         <formData.AppForm >
-          <formData.FormContainer extraError={error} submitText="Ingresar"   >
+          <formData.FormContainer extraError={error ? new Error("Usuario o contraseña incorrectos") : null} submitText="Ingresar"   >
             <formData.AppField name="username" children={(field) => <field.TextField label="Usuario" icono={<CiUser/>} />} />
             <formData.AppField name="password" children={(field) =>
               <field.PasswordField label="Contraseña" 

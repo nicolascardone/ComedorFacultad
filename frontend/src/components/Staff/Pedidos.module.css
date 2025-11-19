@@ -1,7 +1,7 @@
 .gestionPedidos {
-  padding: 20px;
-  background-color: #f8f9fa;
-  min-height: 100vh;
+  background-color: transparent;
+  padding: 1rem;
+  
 }
 
 .header {
@@ -10,6 +10,28 @@
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   margin-bottom: 20px;
+}
+
+.headerTop {
+  margin-bottom: 15px;
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  background: #6c757d;
+  color: white !important;
+  text-decoration: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.backButton:hover {
+  background: #5a6268;
+  transform: translateX(-2px);
 }
 
 .header h1 {
@@ -128,7 +150,7 @@
 }
 
 .columna {
-  background: white;
+  background: #f0f3fab7;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   overflow: hidden;
@@ -197,64 +219,4 @@
 
 .historialContainer .pedidosList {
   max-height: none;
-}
-
-/* Responsive */
-@media (max-width: 1200px) {
-  .columnas {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 16px;
-  }
-}
-
-@media (max-width: 768px) {
-  .gestionPedidos {
-    padding: 16px;
-  }
-
-  .header {
-    padding: 16px;
-  }
-
-  .header h1 {
-    font-size: 20px;
-  }
-
-  .tabs {
-    width: 100%;
-  }
-
-  .tab {
-    flex: 1;
-    text-align: center;
-  }
-
-  .columnas {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .pedidosList {
-    padding: 16px;
-    max-height: 50vh;
-  }
-}
-
-@media (max-width: 480px) {
-  .gestionPedidos {
-    padding: 12px;
-  }
-
-  .header {
-    padding: 12px;
-  }
-
-  .columnaTitle {
-    padding: 12px 16px;
-    font-size: 14px;
-  }
-
-  .pedidosList {
-    padding: 12px;
-  }
 }

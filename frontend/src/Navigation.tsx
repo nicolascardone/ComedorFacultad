@@ -18,6 +18,8 @@ import InicioScreen from "./screens/inicio/InicioScreen";
 import { LoginAdminScreen } from "./screens/login/LoginAdminScreen";
 import { LoginEstudianteScreen } from "./screens/login/LoginEstudianteScreen";
 import { CocinaScreen } from "./screens/cocina/CocinaScreen";
+import { PedidosScreen } from "./screens/cocina/PersonalScreen";
+import { HistorialScreen } from "./screens/cocina/HistorialScreen";
 
 
 export const Navigation = () => {
@@ -50,7 +52,7 @@ export const Navigation = () => {
           <Switch>
             {/* Pantalla principal */}
             <Route path="/cocina">
-              <CocinaScreen />
+              <PedidosScreen/>
             </Route>
       
             <Route path="/cocina/menu-del-dia">
@@ -60,10 +62,14 @@ export const Navigation = () => {
             <Route path="/cocina/control-stock">
               <ControlStockScreen />
             </Route>
+
+            <Route path="/cocina/historial">
+              <HistorialScreen />
+            </Route>
       
             {/* Fallback general */}
             <Route>
-              <Redirect href="/cocina" />
+              <Redirect href="/cocina"></Redirect>
             </Route>
           </Switch>
         );
