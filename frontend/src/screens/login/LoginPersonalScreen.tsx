@@ -11,9 +11,9 @@ export const LoginPersonalScreen = () => {
         return(
           <div className={styles.fondoPersonal}>
             <LoginNavbar titulo={"Personal del comedor"}
-            itemsNav={itemsNav}
-            itemStyle={"styles.personalItem"}
-            color={color} screenName={"Ingreso"} />
+              itemsNav={itemsNav}
+              itemStyle={styles.personalItem}
+              color={color} screenName={"Ingreso"} />
 
             <Login rol={"PERSONAL_COCINA"}/>
           </div>

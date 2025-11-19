@@ -12,7 +12,7 @@ export const LoginAdminScreen = () => {
         <LoginNavbar 
           titulo={"Administrador"}
           itemsNav={itemsNav}
-          itemStyle={"styles.adminItem"}
+          itemStyle={styles.adminItem}
           color={color} screenName={"Ingreso"} />
 
         <Login rol={"ADMIN"}/>

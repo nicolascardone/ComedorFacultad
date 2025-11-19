@@ -37,5 +37,8 @@
     z-index: 2;              
   }
 
+  .signUpItem:hover{
+    color: #395886;
+  }
   
   

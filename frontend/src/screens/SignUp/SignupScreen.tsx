@@ -12,10 +12,11 @@ export const SignupScreen = () => {
     <div className={styles.screen}>
       
         <LoginNavbar 
-        titulo={"Registro"}
-        itemsNav={itemsNav}
-        itemStyle={"styles.adminItem"}
-        color={color} screenName={"Registro"} />
+          titulo={"Registro"}
+          itemsNav={itemsNav}
+          itemStyle={styles.signUpItem}
+          color={color} screenName={"Registro"} 
+        />
       
       <div className={styles.formBox}>
         <SignUp/>
