@@ -161,5 +161,30 @@ export const navItems= {
             nombre: "Combos especiales",
             path: "",
         },
+    ],
+
+    orderStudent:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/estudiante",
+        },
+        {
+            id: 2,
+            nombre: "Menú del día",
+            path: "/estudiante/menu-del-dia",
+        },
+
+        {
+            id: 3,
+            nombre: "Mi carrito",
+            path: "",
+        },
+    
+        {
+            id: 4,
+            nombre: "Combos especiales",
+            path: "",
+        },
     ]
 };
