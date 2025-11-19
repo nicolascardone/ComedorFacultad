@@ -11,7 +11,8 @@ export const EstudianteScreen = () => {
 
   const handleCombosClick = () => {
     setLocation("/estudiante/combos-especiales");
-  }
+  };
+  
   return (
 
     <CommonLayout>
