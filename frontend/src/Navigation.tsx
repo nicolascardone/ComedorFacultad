@@ -25,6 +25,7 @@ import { DiscountScreen } from "./screens/student/Discounts/DiscountsScreen";
 
 import { StudentMenuScreen } from "./screens/student/StudentsMenuScreen";
 import { StudentOrderScreen } from "./screens/student/StudentsOrdersScreen";
+import { AdminHomeScreen } from "./screens/admin/AdminHomeScreen";
 
 
 
@@ -39,7 +40,7 @@ export const Navigation = () => {
       if (userRole === "ADMIN") {
         return (
           <Switch>
-            <Route path="/admin" component={AdminDashboardScreen} />
+            <Route path="/admin" component={AdminHomeScreen} />
             <Route path="/admin/ingredientes" component={AdminIngredientesScreen} />
             <Route path="/admin/productos" component={AdminProductosScreen} />
             <Route path="/admin/combos" component={AdminCombosScreen} />

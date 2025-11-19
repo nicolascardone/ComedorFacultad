@@ -129,12 +129,6 @@ export const navItems= {
             path: "/estudiante/mis-pedidos",
         },
     
-        {
-            id: 2,
-            nombre: "Mi carrito",
-            path: "",
-        },
-    
 
     ],
 
@@ -152,14 +146,8 @@ export const navItems= {
 
         {
             id: 3,
-            nombre: "Mi carrito",
-            path: "",
-        },
-    
-        {
-            id: 4,
             nombre: "Combos especiales",
-            path: "",
+            path: "/estudiante/combos-especiales",
         },
     ],
 
@@ -174,17 +162,163 @@ export const navItems= {
             nombre: "Menú del día",
             path: "/estudiante/menu-del-dia",
         },
-
+    
         {
             id: 3,
-            nombre: "Mi carrito",
-            path: "",
+            nombre: "Combos especiales",
+            path: "/estudiante/combos-especiales",
+        },
+    ],
+
+    homeAdmin:[
+    ],
+
+    ingredientesAdmin:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/admin",
+        },
+        {
+            id: 2,
+            nombre: "Productos",
+            path: "/admin/productos",
         },
     
         {
-            id: 4,
-            nombre: "Combos especiales",
-            path: "",
+            id: 3,
+            nombre: "Combos",
+            path: "/admin/combos",
         },
-    ]
+        {
+            id: 4,
+            nombre: "Promociones",
+            path: "/admin/promociones",
+        },
+        {
+            id: 5,
+            nombre: "Personal de cocina",
+            path: "/admin/personal-cocina",
+        },
+        
+    ],
+
+    productosAdmin:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/admin",
+        },
+        {
+            id: 2,
+            nombre: "Ingredientes",
+            path: "/admin/ingredientes",
+        },
+    
+        {
+            id: 3,
+            nombre: "Combos",
+            path: "/admin/combos",
+        },
+        {
+            id: 4,
+            nombre: "Promociones",
+            path: "/admin/promociones",
+        },
+        {
+            id: 5,
+            nombre: "Personal de cocina",
+            path: "/admin/personal-cocina",
+        },
+        
+    ],
+
+    combossAdmin:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/admin",
+        },
+        {
+            id: 2,
+            nombre: "Productos",
+            path: "/admin/productos",
+        },
+    
+        {
+            id: 3,
+            nombre: "Ingredientes",
+            path: "/admin/ingredientes",
+        },
+        {
+            id: 4,
+            nombre: "Promociones",
+            path: "/admin/promociones",
+        },
+        {
+            id: 5,
+            nombre: "Personal de cocina",
+            path: "/admin/personal-cocina",
+        },
+        
+    ],
+
+    promocionesAdmin:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/admin",
+        },
+        {
+            id: 2,
+            nombre: "Productos",
+            path: "/admin/productos",
+        },
+    
+        {
+            id: 3,
+            nombre: "Combos",
+            path: "/admin/combos",
+        },
+        {
+            id: 4,
+            nombre: "Ingredientes",
+            path: "/admin/ingredientes",
+        },
+        {
+            id: 5,
+            nombre: "Personal de cocina",
+            path: "/admin/personal-cocina",
+        },
+        
+    ],
+    personalAdmin:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/admin",
+        },
+        {
+            id: 2,
+            nombre: "Productos",
+            path: "/admin/productos",
+        },
+    
+        {
+            id: 3,
+            nombre: "Combos",
+            path: "/admin/combos",
+        },
+        {
+            id: 4,
+            nombre: "Promociones",
+            path: "/admin/promociones",
+        },
+        {
+            id: 5,
+            nombre: "Ingredientes",
+            path: "/admin/ingredientes",
+        },
+        
+    ],
 };
