@@ -9,7 +9,6 @@ import { AdminPromocionesScreen } from "@/screens/admin/promociones/AdminPromoci
 import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
 import { SignupScreen } from "@/screens/SignUp/SignupScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
-import { MenuDelDiaEstudianteScreen } from "@/screens/student/MenuDelDiaEstudianteScreen";
 import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
 import PasswordReset from "@/components/PasswordReset/PasswordReset";
 import ForgotPassword from "@/components/ForgotPassword/ForgotPassword";
@@ -19,11 +18,10 @@ import { LoginAdminScreen } from "./screens/login/LoginAdminScreen";
 import { LoginEstudianteScreen } from "./screens/login/LoginEstudianteScreen";
 import { PedidosScreen } from "./screens/cocina/PersonalScreen";
 import { HistorialScreen } from "./screens/cocina/HistorialScreen";
-import { MyOrdersScreen } from "./screens/student/MyOrdersScreen";
-import { StudentHomeScreen } from "./screens/student/StudentHomeScreen";
 import { DiscountScreen } from "./screens/student/Discounts/DiscountsScreen";
 import { StudentMenuScreen } from "./screens/student/StudentsMenuScreen";
-import { StudentOrderScreen } from "./screens/student/StudentsOrdersScreen";
+import { MyOrdersScreen } from "@/screens/student/MyOrdersScreen";
+import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
 
 
 export const Navigation = () => {
@@ -85,17 +83,20 @@ export const Navigation = () => {
       if (userRole === "USER") {
         return (
           <Switch>
-            <Route path="/estudiante">
-              <StudentHomeScreen />
-            </Route>
             <Route path="/estudiante/menu-del-dia">
               <StudentMenuScreen />
             </Route>
             <Route path="/estudiante/mis-pedidos">
-              < StudentOrderScreen />
+              <MyOrdersScreen />
             </Route>
             <Route path="/estudiante/combos-especiales">
               <DiscountScreen />
+            </Route>
+            <Route path="/estudiante">
+              <EstudianteScreen />
+            </Route>
+            <Route path="/">
+              <Redirect href="/estudiante" />
             </Route>
             <Route>
               <Redirect href="/estudiante" />
