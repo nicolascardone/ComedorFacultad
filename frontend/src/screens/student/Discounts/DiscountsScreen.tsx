@@ -1,8 +1,15 @@
-import { CommonLayout } from '@/components/CommonLayout/CommonLayout';
-import { BASE_API_URL } from '@/config/app-query-client';
+import NavBar from "@/components/CommonLayout/NavBar";
+import Sidebar from "@/components/CommonLayout/Sidebar";
+import { navItems } from "@/components/inicio/NavItem";
+import logo from "/public/imagenes/fiuba-logo.png";
+import layoutStyles from "../StudentMenuScreen.module.css";
+import navStyles from "../StudentNavbar.module.css";
+import { useState } from 'react';
 import { CarritoFloating } from '@/components/CarritoFloating/CarritoFloating';
 import { useCarrito } from '@/hooks/useCarrito';
-import useFetch from '@/hooks/useFetch';
+import { useQuery } from "@tanstack/react-query";
+import { useAccessTokenGetter } from "@/services/TokenContext";
+import { buildApiUrl } from '@/config/env-config';
 
 interface Product {
     id: number;
@@ -28,6 +35,7 @@ interface Promotion {
     active: boolean;
     type: string;
     originalPrice: number;
+    finalPrice: number;
     discountPercentage?: number;
     discountAmount?: number;
     minimumPurchaseAmount?: number;
@@ -71,33 +79,94 @@ const getPromotionDescription = (promo: Promotion): string => {
 
 
 export function DiscountScreen(){
-    
+    const [open, setOpen] = useState(false);
+    const itemsNav = navItems.menuStudent;
     const carrito = useCarrito();
-    const { data, loading, error } = useFetch<Promotion[]>(`${BASE_API_URL}/promotions`);
-    const { data: productsData } = useFetch<Product[]>(`${BASE_API_URL}/products`);
+    const getAccessToken = useAccessTokenGetter();
+
+    const { data: promotionsData, isLoading: loadingPromotions, error: errorPromotions } = useQuery({
+        queryKey: ["promotions"],
+        queryFn: async (): Promise<Promotion[]> => {
+            const token = await getAccessToken();
+            const response = await fetch(buildApiUrl("/promotions"), {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+            });
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        },
+    });
+
+    const { data: productsData, isLoading: loadingProducts, error: errorProducts } = useQuery({
+        queryKey: ["products"],
+        queryFn: async (): Promise<Product[]> => {
+            const token = await getAccessToken();
+            const response = await fetch(buildApiUrl("/products"), {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+            });
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}: ${response.statusText}`);
+            }
+            return response.json();
+        },
+    });
+
+    const loading = loadingPromotions || loadingProducts;
+    const error = errorPromotions || errorProducts;
 
     if (loading) {
         return (
-            <CommonLayout>
+            <div className={layoutStyles.background}>
+                <NavBar
+                    titulo={"Comedor"}
+                    action={() => setOpen(true)} 
+                    style={navStyles}
+                    logo={<img src={logo} alt="Logo" />}
+                />
+                <Sidebar 
+                    open={open} 
+                    closeMenu={() => setOpen(false)} 
+                    items={itemsNav} 
+                    place={"Combos Especiales"} 
+                />
                 <div style={{ textAlign: 'center', padding: '40px' }}>
                     <p>Cargando promociones...</p>
                 </div>
-            </CommonLayout>
+            </div>
         );
     }
 
     if (error) {
         return (
-            <CommonLayout>
+            <div className={layoutStyles.background}>
+                <NavBar
+                    titulo={"Comedor"}
+                    action={() => setOpen(true)} 
+                    style={navStyles}
+                    logo={<img src={logo} alt="Logo" />}
+                />
+                <Sidebar 
+                    open={open} 
+                    closeMenu={() => setOpen(false)} 
+                    items={itemsNav} 
+                    place={"Combos Especiales"} 
+                />
                 <div style={{ textAlign: 'center', padding: '40px' }}>
                     <h2>Error al cargar promociones</h2>
-                    <p>{error}</p>
+                    <p>{error instanceof Error ? error.message : String(error)}</p>
                 </div>
-            </CommonLayout>
+            </div>
         );
     }
 
-    const activePromotions = data?.filter(p => p.active) || [];
+    const activePromotions = promotionsData?.filter(p => p.active) || [];
     const products = productsData || [];
 
     const getProductById = (productId: number): Product | undefined => {
@@ -105,7 +174,20 @@ export function DiscountScreen(){
     };
 
     return(
-        <CommonLayout>
+        <div className={layoutStyles.background}>
+            <NavBar
+                titulo={"Comedor"}
+                action={() => setOpen(true)} 
+                style={navStyles}
+                logo={<img src={logo} alt="Logo" />}
+            />
+            <Sidebar 
+                open={open} 
+                closeMenu={() => setOpen(false)} 
+                items={itemsNav} 
+                place={"Combos Especiales"} 
+            />
+            
             <div style={{ padding: '20px' }}>    
                 <h1>Promociones Especiales</h1>
                 <p style={{ marginBottom: '30px', color: '#666' }}>
@@ -149,16 +231,62 @@ export function DiscountScreen(){
                                 </h3>
                                 
                                 <div style={{
-                                    backgroundColor: '#27ae60',
-                                    color: 'white',
+                                    backgroundColor: '#e8f4f8',
+                                    color: '#2c3e50',
                                     padding: '10px',
                                     borderRadius: '8px',
                                     fontSize: '1rem',
                                     fontWeight: 'bold',
                                     marginBottom: '15px',
-                                    textAlign: 'center'
+                                    textAlign: 'center',
+                                    border: '1px solid #3498db'
                                 }}>
                                     {getPromotionDescription(promo)}
+                                </div>
+
+                                <div style={{
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    marginBottom: '15px',
+                                    padding: '12px',
+                                    backgroundColor: '#f8f9fa',
+                                    borderRadius: '8px'
+                                }}>
+                                    <div>
+                                        <span style={{ 
+                                            fontSize: '0.85rem',
+                                            color: '#666',
+                                            display: 'block'
+                                        }}>
+                                            Precio original:
+                                        </span>
+                                        <span style={{ 
+                                            fontSize: '1.1rem',
+                                            color: '#999',
+                                            textDecoration: 'line-through'
+                                        }}>
+                                            ${promo.type === "BUY_X_PAY_Y" && promo.buyQuantity 
+                                                ? (promo.originalPrice * promo.buyQuantity).toFixed(2)
+                                                : promo.originalPrice.toFixed(2)}
+                                        </span>
+                                    </div>
+                                    <div style={{ textAlign: 'right' }}>
+                                        <span style={{ 
+                                            fontSize: '0.85rem',
+                                            color: '#666',
+                                            display: 'block'
+                                        }}>
+                                            Precio final:
+                                        </span>
+                                        <span style={{ 
+                                            fontSize: '1.4rem',
+                                            color: '#27ae60',
+                                            fontWeight: 'bold'
+                                        }}>
+                                            ${promo.finalPrice.toFixed(2)}
+                                        </span>
+                                    </div>
                                 </div>
 
                                 <p style={{ 
@@ -183,14 +311,11 @@ export function DiscountScreen(){
                                     }}>
                                         Productos incluidos:
                                     </h4>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '15px' }}>
                                         {promo.items.map((item) => (
                                             <div 
                                                 key={item.id}
                                                 style={{
-                                                    display: 'flex',
-                                                    justifyContent: 'space-between',
-                                                    alignItems: 'center',
                                                     padding: '10px',
                                                     backgroundColor: '#f8f9fa',
                                                     borderRadius: '6px',
@@ -198,31 +323,46 @@ export function DiscountScreen(){
                                                 }}
                                             >
                                                 <span style={{ fontWeight: '500', color: '#2c3e50' }}>
-                                                    {item.productName}
+                                                    • {item.productName}
                                                 </span>
-                                                <button
-                                                    onClick={() => {
-                                                        const product = getProductById(item.productId);
-                                                        if (product) {
-                                                            carrito.handleOrderItem(product);
-                                                        }
-                                                    }}
-                                                    style={{
-                                                        backgroundColor: '#3498db',
-                                                        color: 'white',
-                                                        border: 'none',
-                                                        padding: '6px 12px',
-                                                        borderRadius: '4px',
-                                                        cursor: 'pointer',
-                                                        fontSize: '0.85rem',
-                                                        fontWeight: 'bold'
-                                                    }}
-                                                >
-                                                    Agregar
-                                                </button>
                                             </div>
                                         ))}
                                     </div>
+                                    
+                                    <button
+                                        onClick={() => {
+                                            console.log('Promoción:', promo.name);
+                                            console.log('Items de la promoción:', promo.items);
+                                            console.log('Productos disponibles:', products);
+                                            
+                                            promo.items.forEach(item => {
+                                                const product = getProductById(item.productId);
+                                                console.log(`Buscando producto ID ${item.productId}:`, product);
+                                                
+                                                if (product) {
+                                                    console.log('Agregando al carrito:', product);
+                                                    carrito.handleOrderItem(product);
+                                                } else {
+                                                    console.error(`Producto no encontrado: ID ${item.productId}`);
+                                                }
+                                            });
+                                            
+                                            console.log('Carrito después de agregar:', carrito.carrito);
+                                        }}
+                                        style={{
+                                            backgroundColor: '#27ae60',
+                                            color: 'white',
+                                            border: 'none',
+                                            padding: '12px',
+                                            borderRadius: '6px',
+                                            cursor: 'pointer',
+                                            fontSize: '1rem',
+                                            fontWeight: 'bold',
+                                            width: '100%'
+                                        }}
+                                    >
+                                        Agregar al carrito
+                                    </button>
                                 </div>
 
                                 {promo.type !== "RECURRING_DAY_DISCOUNT" && (
@@ -239,9 +379,9 @@ export function DiscountScreen(){
                         ))}
                     </div>
                 )}
-                
-                <CarritoFloating carrito={carrito} />
             </div>
-        </CommonLayout>
+            
+            <CarritoFloating carrito={carrito} />
+        </div>
     );
 }

@@ -146,20 +146,18 @@ export const navItems= {
         },
         {
             id: 2,
+            nombre: "Menú del día",
+            path: "/estudiante/menu-del-dia",
+        },
+        {
+            id: 3,
             nombre: "Mis pedidos",
             path: "/estudiante/mis-pedidos",
         },
-
-        {
-            id: 3,
-            nombre: "Mi carrito",
-            path: "",
-        },
-    
         {
             id: 4,
             nombre: "Combos especiales",
-            path: "",
+            path: "/estudiante/combos-especiales",
         },
     ],
 
@@ -174,17 +172,15 @@ export const navItems= {
             nombre: "Menú del día",
             path: "/estudiante/menu-del-dia",
         },
-
         {
             id: 3,
-            nombre: "Mi carrito",
-            path: "",
+            nombre: "Mis pedidos",
+            path: "/estudiante/mis-pedidos",
         },
-    
         {
             id: 4,
             nombre: "Combos especiales",
-            path: "",
+            path: "/estudiante/combos-especiales",
         },
     ]
 };
