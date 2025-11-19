@@ -522,10 +522,9 @@ export type PromotionItem = {
 };
 
 export type PromotionType = 
-  | "BUNDLE" 
   | "PERCENTAGE_DISCOUNT" 
+  | "RECURRING_DAY_DISCOUNT"
   | "AMOUNT_DISCOUNT" 
-  | "BUY_X_GET_Y_FREE" 
   | "BUY_X_PAY_Y";
 
 export type DayOfWeek = 
@@ -546,14 +545,12 @@ export type PromotionResponse = {
   active: boolean;
   type: PromotionType;
   originalPrice: number;
-  bundlePrice?: number;
   discountPercentage?: number;
   discountAmount?: number;
   minimumPurchaseAmount?: number;
   buyQuantity?: number;
-  freeQuantity?: number;
   payQuantity?: number;
-  applicableDays?: DayOfWeek[];
+  recurringDay?: DayOfWeek;
   items: PromotionItem[];
 };
 
@@ -567,14 +564,12 @@ export type PromotionCreateRequest = {
   startDate: string;
   endDate: string;
   type: PromotionType;
-  bundlePrice?: number;
   discountPercentage?: number;
   discountAmount?: number;
   minimumPurchaseAmount?: number;
   buyQuantity?: number;
-  freeQuantity?: number;
   payQuantity?: number;
-  applicableDays?: DayOfWeek[];
+  recurringDay?: DayOfWeek;
   items: PromotionItemCreateRequest[];
 };
 

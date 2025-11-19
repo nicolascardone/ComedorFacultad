@@ -46,22 +46,19 @@ public class PromotionService {
 
         // Configurar según el tipo de promoción
         switch (request.type()) {
-            case BUNDLE:
-                promotion.setBundlePrice(request.bundlePrice());
-                break;
             case PERCENTAGE_DISCOUNT:
                 promotion.setDiscountPercentage(request.discountPercentage());
-                if (request.applicableDays() != null && !request.applicableDays().isEmpty()) {
-                    promotion.setApplicableDays(request.applicableDays());
-                }
+                break;
+            case RECURRING_DAY_DISCOUNT:
+                promotion.setDiscountPercentage(request.discountPercentage());
+                promotion.setRecurringDay(request.recurringDay());
+                // Para promociones recurrentes, ignorar fechas específicas
+                promotion.setStartDate(LocalDateTime.now());
+                promotion.setEndDate(LocalDateTime.now().plusYears(1)); // Fecha muy lejana
                 break;
             case AMOUNT_DISCOUNT:
                 promotion.setDiscountAmount(request.discountAmount());
                 promotion.setMinimumPurchaseAmount(request.minimumPurchaseAmount());
-                break;
-            case BUY_X_GET_Y_FREE:
-                promotion.setBuyQuantity(request.buyQuantity());
-                promotion.setFreeQuantity(request.freeQuantity());
                 break;
             case BUY_X_PAY_Y:
                 promotion.setBuyQuantity(request.buyQuantity());
@@ -98,33 +95,28 @@ public class PromotionService {
         promotion.setType(request.type());
 
         // Limpiar campos anteriores
-        promotion.setBundlePrice(null);
         promotion.setDiscountPercentage(null);
         promotion.setDiscountAmount(null);
         promotion.setMinimumPurchaseAmount(null);
         promotion.setBuyQuantity(null);
-        promotion.setFreeQuantity(null);
         promotion.setPayQuantity(null);
-        promotion.getApplicableDays().clear();
+        promotion.setRecurringDay(null);
 
         // Configurar según el tipo de promoción
         switch (request.type()) {
-            case BUNDLE:
-                promotion.setBundlePrice(request.bundlePrice());
-                break;
             case PERCENTAGE_DISCOUNT:
                 promotion.setDiscountPercentage(request.discountPercentage());
-                if (request.applicableDays() != null && !request.applicableDays().isEmpty()) {
-                    promotion.setApplicableDays(request.applicableDays());
-                }
+                break;
+            case RECURRING_DAY_DISCOUNT:
+                promotion.setDiscountPercentage(request.discountPercentage());
+                promotion.setRecurringDay(request.recurringDay());
+                // Para promociones recurrentes, ignorar fechas específicas
+                promotion.setStartDate(LocalDateTime.now());
+                promotion.setEndDate(LocalDateTime.now().plusYears(100)); // Fecha muy lejana
                 break;
             case AMOUNT_DISCOUNT:
                 promotion.setDiscountAmount(request.discountAmount());
                 promotion.setMinimumPurchaseAmount(request.minimumPurchaseAmount());
-                break;
-            case BUY_X_GET_Y_FREE:
-                promotion.setBuyQuantity(request.buyQuantity());
-                promotion.setFreeQuantity(request.freeQuantity());
                 break;
             case BUY_X_PAY_Y:
                 promotion.setBuyQuantity(request.buyQuantity());
@@ -191,12 +183,17 @@ public class PromotionService {
         if (request.name() == null || request.name().trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre de la promoción es obligatorio");
         }
-        if (request.startDate() == null || request.endDate() == null) {
-            throw new IllegalArgumentException("Fechas de vigencia obligatorias");
+        
+        // Para promociones recurrentes, las fechas se setean automáticamente
+        if (request.type() != PromotionType.RECURRING_DAY_DISCOUNT) {
+            if (request.startDate() == null || request.endDate() == null) {
+                throw new IllegalArgumentException("Fechas de vigencia obligatorias");
+            }
+            if (request.endDate().isBefore(request.startDate())) {
+                throw new IllegalArgumentException("La fecha de fin debe ser posterior a la de inicio");
+            }
         }
-        if (request.endDate().isBefore(request.startDate())) {
-            throw new IllegalArgumentException("La fecha de fin debe ser posterior a la de inicio");
-        }
+        
         if (request.type() == null) {
             throw new IllegalArgumentException("El tipo de promoción es obligatorio");
         }
@@ -206,16 +203,21 @@ public class PromotionService {
 
         // Validaciones específicas por tipo
         switch (request.type()) {
-            case BUNDLE:
-                if (request.bundlePrice() == null || request.bundlePrice().compareTo(BigDecimal.ZERO) <= 0) {
-                    throw new IllegalArgumentException("El precio del combo es obligatorio y debe ser mayor a 0");
-                }
-                break;
             case PERCENTAGE_DISCOUNT:
                 if (request.discountPercentage() == null || 
                     request.discountPercentage().compareTo(BigDecimal.ZERO) <= 0 ||
                     request.discountPercentage().compareTo(BigDecimal.valueOf(100)) > 0) {
                     throw new IllegalArgumentException("El porcentaje de descuento debe estar entre 0 y 100");
+                }
+                break;
+            case RECURRING_DAY_DISCOUNT:
+                if (request.discountPercentage() == null || 
+                    request.discountPercentage().compareTo(BigDecimal.ZERO) <= 0 ||
+                    request.discountPercentage().compareTo(BigDecimal.valueOf(100)) > 0) {
+                    throw new IllegalArgumentException("El porcentaje de descuento debe estar entre 0 y 100");
+                }
+                if (request.recurringDay() == null) {
+                    throw new IllegalArgumentException("El día de la semana es obligatorio para promociones recurrentes");
                 }
                 break;
             case AMOUNT_DISCOUNT:
@@ -224,14 +226,6 @@ public class PromotionService {
                 }
                 if (request.minimumPurchaseAmount() == null || request.minimumPurchaseAmount().compareTo(BigDecimal.ZERO) <= 0) {
                     throw new IllegalArgumentException("El monto mínimo de compra es obligatorio y debe ser mayor a 0");
-                }
-                break;
-            case BUY_X_GET_Y_FREE:
-                if (request.buyQuantity() == null || request.buyQuantity() <= 0) {
-                    throw new IllegalArgumentException("La cantidad a comprar debe ser mayor a 0");
-                }
-                if (request.freeQuantity() == null || request.freeQuantity() <= 0) {
-                    throw new IllegalArgumentException("La cantidad gratis debe ser mayor a 0");
                 }
                 break;
             case BUY_X_PAY_Y:

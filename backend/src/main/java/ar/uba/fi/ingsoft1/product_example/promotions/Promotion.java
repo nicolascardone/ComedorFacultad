@@ -41,11 +41,7 @@ public class Promotion {
     // Tipo de promoción
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private PromotionType type = PromotionType.BUNDLE;
-
-    // Para BUNDLE: precio fijo del combo
-    @Column(precision = 10, scale = 2)
-    private BigDecimal bundlePrice;
+    private PromotionType type = PromotionType.PERCENTAGE_DISCOUNT;
 
     // Para PERCENTAGE_DISCOUNT: porcentaje de descuento (ej: 20 para 20%)
     @Column(precision = 5, scale = 2)
@@ -59,24 +55,18 @@ public class Promotion {
     @Column(precision = 10, scale = 2)
     private BigDecimal minimumPurchaseAmount;
 
-    // Para BUY_X_GET_Y_FREE y BUY_X_PAY_Y: cantidad a comprar
+    // Para BUY_X_PAY_Y: cantidad a comprar
     @Column
     private Integer buyQuantity;
-
-    // Para BUY_X_GET_Y_FREE: cantidad gratis
-    @Column
-    private Integer freeQuantity;
 
     // Para BUY_X_PAY_Y: cantidad a pagar
     @Column
     private Integer payQuantity;
 
-    // Días de la semana en que aplica (null = todos los días)
-    @ElementCollection(fetch = FetchType.EAGER)
-    @CollectionTable(name = "promotion_days", joinColumns = @JoinColumn(name = "promotion_id"))
+    // Para RECURRING_DAY_DISCOUNT: día de la semana en que aplica
     @Enumerated(EnumType.STRING)
-    @Column(name = "day_of_week")
-    private Set<DayOfWeek> applicableDays = new HashSet<>();
+    @Column(name = "recurring_day")
+    private java.time.DayOfWeek recurringDay;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "promotion_id")
@@ -98,7 +88,7 @@ public class Promotion {
                 ", startDate=" + startDate +
                 ", endDate=" + endDate +
                 ", active=" + active +
-                ", bundlePrice=" + bundlePrice +
+                ", type=" + type +
                 ", itemsCount=" + (items == null ? 0 : items.size()) +
                 '}';
     }

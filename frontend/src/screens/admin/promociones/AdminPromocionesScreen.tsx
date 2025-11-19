@@ -17,29 +17,38 @@ import {
 // Helper para obtener el label del tipo de promoción
 const getPromotionTypeLabel = (type: PromotionType): string => {
   const labels: Record<PromotionType, string> = {
-    BUNDLE: "Combo con precio fijo",
-    PERCENTAGE_DISCOUNT: "Descuento porcentual",
+    PERCENTAGE_DISCOUNT: "Descuento porcentual temporal",
+    RECURRING_DAY_DISCOUNT: "Descuento recurrente por día",
     AMOUNT_DISCOUNT: "Descuento por monto mínimo",
-    BUY_X_GET_Y_FREE: "Compra X lleva Y gratis",
     BUY_X_PAY_Y: "Compra X paga Y (NxM)",
   };
   return labels[type];
 };
 
+// Helper para obtener nombre del día en español
+const getDayNameInSpanish = (day: DayOfWeek): string => {
+  const dayNames: Record<DayOfWeek, string> = {
+    MONDAY: "Lunes",
+    TUESDAY: "Martes",
+    WEDNESDAY: "Miércoles",
+    THURSDAY: "Jueves",
+    FRIDAY: "Viernes",
+    SATURDAY: "Sábado",
+    SUNDAY: "Domingo",
+  };
+  return dayNames[day];
+};
+
 // Helper para obtener los detalles de la promoción según su tipo
 const getPromotionDetails = (promo: PromotionResponse): string => {
   switch (promo.type) {
-    case "BUNDLE":
-      return `Precio combo: $${promo.bundlePrice?.toFixed(2)}`;
     case "PERCENTAGE_DISCOUNT":
-      const days = promo.applicableDays && promo.applicableDays.length > 0
-        ? ` (${promo.applicableDays.join(", ")})`
-        : "";
-      return `${promo.discountPercentage}% de descuento${days}`;
+      return `${promo.discountPercentage}% de descuento`;
+    case "RECURRING_DAY_DISCOUNT":
+      const dayName = promo.recurringDay ? getDayNameInSpanish(promo.recurringDay) : "";
+      return `${promo.discountPercentage}% de descuento todos los ${dayName}`;
     case "AMOUNT_DISCOUNT":
       return `$${promo.discountAmount} OFF en compras mayores a $${promo.minimumPurchaseAmount}`;
-    case "BUY_X_GET_Y_FREE":
-      return `Compra ${promo.buyQuantity}, lleva ${promo.freeQuantity} gratis`;
     case "BUY_X_PAY_Y":
       return `Lleva ${promo.buyQuantity}, paga ${promo.payQuantity}`;
     default:
@@ -162,14 +171,6 @@ export const AdminPromocionesScreen = () => {
                     <div style={{ fontSize: "0.9rem", fontWeight: "500" }}>
                       {getPromotionDetails(promo)}
                     </div>
-                    {promo.type === "BUNDLE" && promo.originalPrice > 0 && (
-                      <div style={{ fontSize: "0.8rem", color: "#999", marginTop: "4px" }}>
-                        Precio original: ${promo.originalPrice.toFixed(2)} 
-                        <span style={{ color: "#27ae60", fontWeight: "bold", marginLeft: "8px" }}>
-                          ({Math.round((1 - (promo.bundlePrice || 0) / promo.originalPrice) * 100)}% OFF)
-                        </span>
-                      </div>
-                    )}
                   </td>
                   <td style={td}>
                     <div style={{ fontSize: "0.85rem" }}>
@@ -318,7 +319,7 @@ const PromotionForm = ({
     endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
       .toISOString()
       .split("T")[0],
-    type: "BUNDLE",
+    type: "PERCENTAGE_DISCOUNT",
     items: [],
   });
 
@@ -332,16 +333,6 @@ const PromotionForm = ({
     });
   };
 
-  const handleDayToggle = (day: DayOfWeek) => {
-    setFormData((prev) => {
-      const days = prev.applicableDays || [];
-      const newDays = days.includes(day)
-        ? days.filter((d) => d !== day)
-        : [...days, day];
-      return { ...prev, applicableDays: newDays };
-    });
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.items.length === 0) {
@@ -350,11 +341,6 @@ const PromotionForm = ({
     }
     onSubmit(formData);
   };
-
-  const selectedProducts = productos.filter((p) =>
-    formData.items.some((item) => item.productId === p.id)
-  );
-  const totalOriginalPrice = selectedProducts.reduce((sum, p) => sum + p.price, 0);
 
   const daysOfWeek: DayOfWeek[] = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
   const dayLabels: Record<DayOfWeek, string> = {
@@ -402,26 +388,28 @@ const PromotionForm = ({
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "15px" }}>
         <div>
           <label style={{ display: "block", marginBottom: "5px", fontWeight: "500" }}>
-            Fecha inicio
+            Fecha inicio {formData.type === "RECURRING_DAY_DISCOUNT" && "(se ignora para promociones recurrentes)"}
           </label>
           <input
             type="date"
             value={formData.startDate}
             onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-            required
-            style={input}
+            required={formData.type !== "RECURRING_DAY_DISCOUNT"}
+            disabled={formData.type === "RECURRING_DAY_DISCOUNT"}
+            style={{ ...input, opacity: formData.type === "RECURRING_DAY_DISCOUNT" ? 0.5 : 1 }}
           />
         </div>
         <div>
           <label style={{ display: "block", marginBottom: "5px", fontWeight: "500" }}>
-            Fecha fin
+            Fecha fin {formData.type === "RECURRING_DAY_DISCOUNT" && "(se ignora para promociones recurrentes)"}
           </label>
           <input
             type="date"
             value={formData.endDate}
             onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-            required
-            style={input}
+            required={formData.type !== "RECURRING_DAY_DISCOUNT"}
+            disabled={formData.type === "RECURRING_DAY_DISCOUNT"}
+            style={{ ...input, opacity: formData.type === "RECURRING_DAY_DISCOUNT" ? 0.5 : 1 }}
           />
         </div>
       </div>
@@ -436,45 +424,35 @@ const PromotionForm = ({
           onChange={(e) => setFormData({ ...formData, type: e.target.value as PromotionType })}
           style={{ ...input, marginBottom: "5px" }}
         >
-          <option value="BUNDLE">Combo con precio fijo</option>
-          <option value="PERCENTAGE_DISCOUNT">Descuento porcentual</option>
+          <option value="PERCENTAGE_DISCOUNT">Descuento porcentual temporal</option>
+          <option value="RECURRING_DAY_DISCOUNT">Descuento recurrente por día</option>
           <option value="AMOUNT_DISCOUNT">Descuento por monto mínimo</option>
-          <option value="BUY_X_GET_Y_FREE">Compra X lleva Y gratis</option>
           <option value="BUY_X_PAY_Y">Compra X paga Y (NxM)</option>
         </select>
       </div>
 
       {/* Campos específicos según el tipo */}
-      {formData.type === "BUNDLE" && (
+      {formData.type === "PERCENTAGE_DISCOUNT" && (
         <div style={{ backgroundColor: "#34495e", padding: "15px", borderRadius: "8px", marginBottom: "15px" }}>
-          <h4 style={{ margin: "0 0 10px 0" }}>Configuración de Combo</h4>
-          {selectedProducts.length > 0 && (
-            <p style={{ margin: "0 0 8px 0", fontSize: "0.9rem" }}>
-              Precio original total: <strong>${totalOriginalPrice.toFixed(2)}</strong>
-            </p>
-          )}
-          <label style={{ display: "block", marginBottom: "5px" }}>Precio del combo</label>
+          <h4 style={{ margin: "0 0 10px 0" }}>Configuración de Descuento Porcentual Temporal</h4>
+          <label style={{ display: "block", marginBottom: "5px" }}>Porcentaje de descuento (%)</label>
           <input
             type="number"
-            placeholder="Precio del combo"
-            value={formData.bundlePrice || ""}
-            onChange={(e) => setFormData({ ...formData, bundlePrice: parseFloat(e.target.value) })}
+            placeholder="Ej: 20 para 20%"
+            value={formData.discountPercentage || ""}
+            onChange={(e) => setFormData({ ...formData, discountPercentage: parseFloat(e.target.value) })}
             required
             min="0"
+            max="100"
             step="0.01"
             style={input}
           />
-          {formData.bundlePrice && formData.bundlePrice > 0 && totalOriginalPrice > 0 && (
-            <p style={{ margin: "5px 0 0 0", color: "#27ae60", fontWeight: "500" }}>
-              Descuento: {Math.round((1 - formData.bundlePrice / totalOriginalPrice) * 100)}% OFF
-            </p>
-          )}
         </div>
       )}
 
-      {formData.type === "PERCENTAGE_DISCOUNT" && (
+      {formData.type === "RECURRING_DAY_DISCOUNT" && (
         <div style={{ backgroundColor: "#34495e", padding: "15px", borderRadius: "8px", marginBottom: "15px" }}>
-          <h4 style={{ margin: "0 0 10px 0" }}>Configuración de Descuento Porcentual</h4>
+          <h4 style={{ margin: "0 0 10px 0" }}>Configuración de Descuento Recurrente</h4>
           <label style={{ display: "block", marginBottom: "5px" }}>Porcentaje de descuento (%)</label>
           <input
             type="number"
@@ -488,32 +466,24 @@ const PromotionForm = ({
             style={input}
           />
           <label style={{ display: "block", marginTop: "10px", marginBottom: "8px", fontWeight: "500" }}>
-            Días aplicables (opcional - si no seleccionas ninguno, aplica todos los días)
+            Día de la semana
           </label>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))", gap: "8px" }}>
+          <select
+            value={formData.recurringDay || ""}
+            onChange={(e) => setFormData({ ...formData, recurringDay: e.target.value as DayOfWeek })}
+            required
+            style={input}
+          >
+            <option value="">Selecciona un día</option>
             {daysOfWeek.map((day) => (
-              <label
-                key={day}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  cursor: "pointer",
-                  padding: "6px",
-                  backgroundColor: (formData.applicableDays || []).includes(day) ? "#3498db" : "#2c3e50",
-                  borderRadius: "4px",
-                  fontSize: "0.85rem",
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={(formData.applicableDays || []).includes(day)}
-                  onChange={() => handleDayToggle(day)}
-                />
+              <option key={day} value={day}>
                 {dayLabels[day]}
-              </label>
+              </option>
             ))}
-          </div>
+          </select>
+          <p style={{ margin: "10px 0 0 0", fontSize: "0.85rem", color: "#95a5a6" }}>
+            Esta promoción estará activa todos los {formData.recurringDay ? dayLabels[formData.recurringDay] : "..."} hasta que la desactives manualmente.
+          </p>
         </div>
       )}
 
@@ -542,41 +512,6 @@ const PromotionForm = ({
             step="0.01"
             style={input}
           />
-        </div>
-      )}
-
-      {formData.type === "BUY_X_GET_Y_FREE" && (
-        <div style={{ backgroundColor: "#34495e", padding: "15px", borderRadius: "8px", marginBottom: "15px" }}>
-          <h4 style={{ margin: "0 0 10px 0" }}>Configuración Compra X lleva Y Gratis</h4>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-            <div>
-              <label style={{ display: "block", marginBottom: "5px" }}>Cantidad a comprar</label>
-              <input
-                type="number"
-                placeholder="Ej: 1"
-                value={formData.buyQuantity || ""}
-                onChange={(e) => setFormData({ ...formData, buyQuantity: parseInt(e.target.value) })}
-                required
-                min="1"
-                style={input}
-              />
-            </div>
-            <div>
-              <label style={{ display: "block", marginBottom: "5px" }}>Cantidad gratis</label>
-              <input
-                type="number"
-                placeholder="Ej: 1"
-                value={formData.freeQuantity || ""}
-                onChange={(e) => setFormData({ ...formData, freeQuantity: parseInt(e.target.value) })}
-                required
-                min="1"
-                style={input}
-              />
-            </div>
-          </div>
-          <p style={{ margin: "10px 0 0 0", fontSize: "0.9rem", color: "#bdc3c7" }}>
-            Ejemplo: Compra {formData.buyQuantity || "X"}, lleva {formData.freeQuantity || "Y"} gratis
-          </p>
         </div>
       )}
 
