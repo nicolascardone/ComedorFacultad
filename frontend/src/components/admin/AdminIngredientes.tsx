@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import {
   useIngredientList,
   useCreateIngredient,
@@ -8,7 +7,7 @@ import {
 } from "@/services/AdminServices";
 import type { IngredientCreateRequest } from "@/services/AdminServices";
 
-export const AdminIngredientesScreen = () => {
+export const AdminIngredientes = () => {
   const [showForm, setShowForm] = useState(false);
 
   const { data: ingredientes, isLoading, error } = useIngredientList();
@@ -24,21 +23,21 @@ export const AdminIngredientesScreen = () => {
 
   if (isLoading)
     return (
-      <CommonLayout>
+      
         <div>Cargando ingredientes...</div>
-      </CommonLayout>
+      
     );
 
   if (error)
     return (
-      <CommonLayout>
+      
         <div style={{ color: "red" }}>Error: {error.message}</div>
-      </CommonLayout>
+      
     );
 
 
     return (
-    <CommonLayout>
+    
       <div style={{ padding: "20px" }}>
         <h1>Gestión de Ingredientes</h1>
 
@@ -139,7 +138,7 @@ export const AdminIngredientesScreen = () => {
 </table>
 
       </div>
-    </CommonLayout>
+    
   );
 };
 

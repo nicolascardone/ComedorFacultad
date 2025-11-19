@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useKitchenStaffList, useCreateKitchenStaff, useUpdateKitchenStaff, useDeleteKitchenStaff } from "@/services/AdminServices";
 import type { KitchenStaffUser, KitchenStaffCreateRequest, KitchenStaffUpdateRequest } from "@/services/AdminServices";
 
-export const AdminUsersScreen = () => {
+export const AdminStaff = () => {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingUser, setEditingUser] = useState<KitchenStaffUser | null>(null);
 
@@ -34,11 +33,11 @@ export const AdminUsersScreen = () => {
     }
   };
 
-  if (isLoading) return <CommonLayout><div>Cargando...</div></CommonLayout>;
-  if (error) return <CommonLayout><div>Error: {error.message}</div></CommonLayout>;
+  if (isLoading) return <div>Cargando...</div>;
+  if (error) return <div>Error: {error.message}</div>;
 
   return (
-    <CommonLayout>
+    
       <div style={{ padding: '20px' }}>
         <h1>Administración de Personal de Cocina</h1>
         
@@ -149,7 +148,7 @@ export const AdminUsersScreen = () => {
           )}
         </div>
       </div>
-    </CommonLayout>
+    
   );
 };
 

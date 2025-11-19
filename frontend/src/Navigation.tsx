@@ -1,12 +1,9 @@
 import { Redirect, Route, Switch } from "wouter";
 
 import { LoginPersonalScreen } from "@/screens/login/LoginPersonalScreen";
-import { AdminDashboardScreen } from "@/screens/admin/AdminDashboardScreen";
-import { AdminIngredientesScreen } from "@/screens/admin/ingredientes/AdminIngredientesScreen";
 import { AdminProductosScreen } from "@/screens/admin/productos/AdminProductosScreen";
 import { AdminCombosScreen } from "@/screens/admin/combos/AdminCombosScreen";
 import { AdminPromocionesScreen } from "@/screens/admin/promociones/AdminPromocionesScreen";
-import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
 import { SignupScreen } from "@/screens/SignUp/SignupScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
 import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
@@ -26,6 +23,8 @@ import { DiscountScreen } from "./screens/student/Discounts/DiscountsScreen";
 import { StudentMenuScreen } from "./screens/student/StudentsMenuScreen";
 import { StudentOrderScreen } from "./screens/student/StudentsOrdersScreen";
 import { AdminHomeScreen } from "./screens/admin/AdminHomeScreen";
+import { AdminIngredientsScreen } from "./screens/admin/ingredientes/AdminIngredientsScreen";
+import { AdminStaffScreen } from "./screens/admin/personal/AdminStaffScreen";
 
 
 
@@ -41,11 +40,11 @@ export const Navigation = () => {
         return (
           <Switch>
             <Route path="/admin" component={AdminHomeScreen} />
-            <Route path="/admin/ingredientes" component={AdminIngredientesScreen} />
+            <Route path="/admin/ingredientes" component={AdminIngredientsScreen} />
             <Route path="/admin/productos" component={AdminProductosScreen} />
             <Route path="/admin/combos" component={AdminCombosScreen} />
             <Route path="/admin/promociones" component={AdminPromocionesScreen} />
-            <Route path="/admin/personal-cocina" component={AdminUsersScreen} />
+            <Route path="/admin/personal-cocina" component={AdminStaffScreen} />
             <Route path="/">
               <Redirect href="/admin" />
             </Route>
