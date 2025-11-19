@@ -54,9 +54,12 @@ const getPromotionDescription = (promo: Promotion): string => {
     switch (promo.type) {
         case "PERCENTAGE_DISCOUNT":
             return `${promo.discountPercentage}% de descuento`;
-        case "RECURRING_DAY_DISCOUNT":
-            const dayName = promo.recurringDay ? getDayNameInSpanish(promo.recurringDay) : "";
+        case "RECURRING_DAY_DISCOUNT": {
+            const dayName = promo.recurringDay
+                ? getDayNameInSpanish(promo.recurringDay)
+                : "";
             return `${promo.discountPercentage}% de descuento todos los ${dayName}`;
+        }
         case "AMOUNT_DISCOUNT":
             return `$${promo.discountAmount} OFF en compras mayores a $${promo.minimumPurchaseAmount}`;
         case "BUY_X_PAY_Y":
@@ -65,6 +68,7 @@ const getPromotionDescription = (promo: Promotion): string => {
             return "";
     }
 };
+
 
 export function DiscountScreen(){
     
