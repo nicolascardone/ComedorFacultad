@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useToken } from "@/services/TokenContext";
 
 interface UseFetchState<T> {
   data: T | null;
@@ -10,6 +11,7 @@ export default function useFetch<T = any>(url: string): UseFetchState<T> {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [tokenState] = useToken();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -17,7 +19,25 @@ export default function useFetch<T = any>(url: string): UseFetchState<T> {
         setLoading(true);
         setError(null);
         
-        const response = await fetch(url);
+        if (tokenState.state !== "LOGGED_IN") {
+          setError("Usuario no autenticado");
+          setLoading(false);
+          return;
+        }
+
+        const headers: Record<string, string> = {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        };
+
+        if (tokenState.tokens?.accessToken) {
+          headers.Authorization = `Bearer ${tokenState.tokens.accessToken}`;
+        }
+        
+        const response = await fetch(url, {
+          method: "GET",
+          headers
+        });
         
         if (!response.ok) {
           throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -36,7 +56,7 @@ export default function useFetch<T = any>(url: string): UseFetchState<T> {
     if (url) {
       fetchData();
     }
-  }, [url]);
+  }, [url, tokenState]);
 
   return { data, loading, error };
 }

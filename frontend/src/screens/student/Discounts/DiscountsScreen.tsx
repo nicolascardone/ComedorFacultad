@@ -20,7 +20,7 @@ interface DiscountsData {
 export function DiscountScreen(){
     
     const carrito = useCarrito();
-    const { data, loading, error } = useFetch<DiscountsData>(`${BASE_API_URL}/discounts`);
+    const { data, loading, error } = useFetch<DiscountsData>(`${BASE_API_URL}/promotions`);
 
     if (loading) {
         return (
