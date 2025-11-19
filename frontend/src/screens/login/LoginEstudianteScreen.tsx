@@ -11,10 +11,10 @@ export const LoginEstudianteScreen = () => {
         return(
           <div className={styles.fondoEstudiante}>
             <LoginNavbar 
-            titulo={"Estudiante"} 
-            itemsNav={itemsNav} 
-            itemStyle={styles.estudianteItem} 
-            color={color} />
+              titulo={"Estudiante"}
+              itemsNav={itemsNav}
+              itemStyle={styles.estudianteItem}
+              color={color} screenName={"Ingreso"} />
 
             <Login rol={"USER"}/>
           </div>

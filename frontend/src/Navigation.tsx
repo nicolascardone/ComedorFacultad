@@ -6,7 +6,7 @@ import { AdminIngredientesScreen } from "@/screens/admin/ingredientes/AdminIngre
 import { AdminProductosScreen } from "@/screens/admin/productos/AdminProductosScreen";
 import { AdminCombosScreen } from "@/screens/admin/combos/AdminCombosScreen";
 import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
-import { SignupScreen } from "@/screens/SignupScreen";
+import { SignupScreen } from "@/screens/SignUp/SignupScreen";
 import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
 import { MenuDelDiaEstudianteScreen } from "@/screens/student/MenuDelDiaEstudianteScreen";

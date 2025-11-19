@@ -8,6 +8,7 @@ type NavbarProps = {
     itemsNav: NavItem[];
     itemStyle: string;
     color: string
+    screenName: string;
 };
 
 export default function LoginNavbar(props: NavbarProps) {
@@ -24,14 +25,14 @@ export default function LoginNavbar(props: NavbarProps) {
                 return(
                    <li key={item.path}>
                     <BotonNav 
-                    className={`${styles.navItem} ${styles.adminItem}`} 
+                    className={`${styles.navItem} ${props.itemStyle}`} 
                     nombre={item.nombre} 
                     ubicacion={item.path}/>
                    </li> 
             )})}
             
             <button className={styles.signup}> 
-                Ingreso
+                {props.screenName}
             </button>
                   
         </ul>

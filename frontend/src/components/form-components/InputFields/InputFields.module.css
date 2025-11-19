@@ -1,9 +1,9 @@
 
 .icono {
   position: absolute;
-  font-size: 22px;
+  font-size: 18px;
   color: rgb(0, 0, 0);
-  top: 28%;
+  top: 29%;
   margin-left: 20px;
   
 }
@@ -23,11 +23,13 @@
   background-color: white;
   border-color: transparent;
   border-radius:50px;
-  padding: 20px;
-  padding-left: 45px;
-  padding-top: 23px;
+  padding: 15px;
+  padding-left: 40px;
+  padding-top: 16px;
   outline: none;
   transition: none;
+  
+   
   
 }
 
@@ -76,8 +78,8 @@ input:-webkit-autofill:invalid {
   position: absolute;
   background-color: transparent;
   color: black;
-  right: 9px;
-  top: 20%;
+  right: 8px;
+  top: 15%;
 
 }
 

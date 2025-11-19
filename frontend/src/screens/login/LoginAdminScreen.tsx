@@ -10,10 +10,10 @@ export const LoginAdminScreen = () => {
     return(
       <div className={styles.fondoAdmin}>
         <LoginNavbar 
-        titulo={"Administrador"} 
-        itemsNav={itemsNav} 
-        itemStyle={"styles.adminItem"} 
-        color={color} />
+          titulo={"Administrador"}
+          itemsNav={itemsNav}
+          itemStyle={"styles.adminItem"}
+          color={color} screenName={"Ingreso"} />
 
         <Login rol={"ADMIN"}/>
       </div>

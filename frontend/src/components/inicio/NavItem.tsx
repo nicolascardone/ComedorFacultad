@@ -26,4 +26,18 @@ export const navItems= {
         path: "/signup",
     },
     ],
+
+    registro:[
+        {
+            id: 1,
+            nombre: "Inicio",
+            path: "/inicio",
+        },
+    
+        {
+            id: 2,
+            nombre: "Ingreso",
+            path: "/login-estudiante",
+        },
+    ]
 };
