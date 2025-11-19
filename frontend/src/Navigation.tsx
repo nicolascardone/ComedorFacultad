@@ -18,10 +18,15 @@ import { LoginAdminScreen } from "./screens/login/LoginAdminScreen";
 import { LoginEstudianteScreen } from "./screens/login/LoginEstudianteScreen";
 import { PedidosScreen } from "./screens/cocina/PersonalScreen";
 import { HistorialScreen } from "./screens/cocina/HistorialScreen";
+
+import { StudentHomeScreen } from "./screens/student/StudentHomeScreen";
+
 import { DiscountScreen } from "./screens/student/Discounts/DiscountsScreen";
+
 import { StudentMenuScreen } from "./screens/student/StudentsMenuScreen";
-import { MyOrdersScreen } from "@/screens/student/MyOrdersScreen";
-import { EstudianteScreen } from "@/screens/student/EstudianteScreen";
+import { StudentOrderScreen } from "./screens/student/StudentsOrdersScreen";
+
+
 
 
 export const Navigation = () => {
@@ -87,13 +92,13 @@ export const Navigation = () => {
               <StudentMenuScreen />
             </Route>
             <Route path="/estudiante/mis-pedidos">
-              <MyOrdersScreen />
+              <StudentOrderScreen />
             </Route>
             <Route path="/estudiante/combos-especiales">
               <DiscountScreen />
             </Route>
             <Route path="/estudiante">
-              <EstudianteScreen />
+              <StudentHomeScreen />
             </Route>
             <Route path="/">
               <Redirect href="/estudiante" />
