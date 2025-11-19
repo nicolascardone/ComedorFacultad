@@ -1,8 +1,8 @@
 
-import StaffBar from "@/components/Staff/StaffBar";
+import NavBar from "@/components/CommonLayout/NavBar";
 import styles from "./PersonalScreen.module.css"
 import { useState } from "react";
-import Sidebar from "@/components/Staff/Sidebar";
+import Sidebar from "@/components/CommonLayout/Sidebar";
 import { navItems } from "@/components/inicio/NavItem";
 import Pedidos from "@/components/Staff/Pedidos";
 import { IoReceipt } from "react-icons/io5";
@@ -13,7 +13,7 @@ export const PedidosScreen = () => {
 
     return(
       <div className={styles.background}>
-        <StaffBar
+        <NavBar
           titulo={"Pedidos"}
           icon={<IoReceipt/>}
           action= {() => setOpen(true)} />

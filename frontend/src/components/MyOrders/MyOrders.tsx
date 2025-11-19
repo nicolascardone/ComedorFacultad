@@ -15,7 +15,7 @@ export function MyOrders() {
     <div className={styles.container}>
       <div className={styles.header}>
         <div className={styles.titleSection}>
-          <h1> Mis Pedidos</h1>
+          
           <p>Gestiona y revisa tus pedidos del comedor</p>
         </div>
         

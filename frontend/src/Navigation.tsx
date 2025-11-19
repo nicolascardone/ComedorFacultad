@@ -17,9 +17,10 @@ import { useToken, useUserRole } from "@/services/TokenContext";
 import InicioScreen from "./screens/inicio/InicioScreen";
 import { LoginAdminScreen } from "./screens/login/LoginAdminScreen";
 import { LoginEstudianteScreen } from "./screens/login/LoginEstudianteScreen";
-import { CocinaScreen } from "./screens/cocina/CocinaScreen";
 import { PedidosScreen } from "./screens/cocina/PersonalScreen";
 import { HistorialScreen } from "./screens/cocina/HistorialScreen";
+import { MyOrdersScreen } from "./screens/student/MyOrdersScreen";
+import { StudentHomeScreen } from "./screens/student/StudentHomeScreen";
 
 
 export const Navigation = () => {
@@ -81,13 +82,13 @@ export const Navigation = () => {
         return (
           <Switch>
             <Route path="/estudiante">
-              <EstudianteScreen />
+              <StudentHomeScreen />
             </Route>
             <Route path="/estudiante/menu-del-dia">
               <MenuDelDiaEstudianteScreen />
             </Route>
-            <Route path="/">
-              <Redirect href="/estudiante" />
+            <Route path="/estudiante/mis-pedidos">
+              < MyOrdersScreen />
             </Route>
             <Route>
               <Redirect href="/estudiante" />
