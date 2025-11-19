@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.dto.PromotionCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.strategy.PromotionStrategy;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -41,7 +43,7 @@ public class Promotion {
     // Tipo de promoción
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private PromotionType type = PromotionType.PERCENTAGE_DISCOUNT;
+    private PromotionType type;
 
     // Para PERCENTAGE_DISCOUNT: porcentaje de descuento (ej: 20 para 20%)
     @Column(precision = 5, scale = 2)
@@ -78,6 +80,21 @@ public class Promotion {
 
     public void removeItem(PromotionItem item) {
         items.remove(item);
+    }
+
+    public PromotionStrategy getStrategy() {
+        if (type == null) {
+            throw new IllegalStateException("El tipo de promoción no puede ser nulo");
+        }
+        return type.getStrategy();
+    }
+
+    public void configureWithStrategy(PromotionCreateDTO request) {
+        getStrategy().configure(this, request);
+    }
+
+    public void validateWithStrategy(PromotionCreateDTO request) {
+        getStrategy().validate(request);
     }
 
     @Override

@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,7 +33,7 @@ public class PromotionService {
     }
 
     public PromotionDTO createPromotion(PromotionCreateDTO request) {
-        validateCreateRequest(request);
+        validateBasicRequest(request);
 
         Promotion promotion = new Promotion();
         promotion.setName(request.name());
@@ -44,27 +43,8 @@ public class PromotionService {
         promotion.setType(request.type());
         promotion.setActive(true);
 
-        // Configurar según el tipo de promoción
-        switch (request.type()) {
-            case PERCENTAGE_DISCOUNT:
-                promotion.setDiscountPercentage(request.discountPercentage());
-                break;
-            case RECURRING_DAY_DISCOUNT:
-                promotion.setDiscountPercentage(request.discountPercentage());
-                promotion.setRecurringDay(request.recurringDay());
-                // Para promociones recurrentes, ignorar fechas específicas
-                promotion.setStartDate(LocalDateTime.now());
-                promotion.setEndDate(LocalDateTime.now().plusYears(1)); // Fecha muy lejana
-                break;
-            case AMOUNT_DISCOUNT:
-                promotion.setDiscountAmount(request.discountAmount());
-                promotion.setMinimumPurchaseAmount(request.minimumPurchaseAmount());
-                break;
-            case BUY_X_PAY_Y:
-                promotion.setBuyQuantity(request.buyQuantity());
-                promotion.setPayQuantity(request.payQuantity());
-                break;
-        }
+        promotion.validateWithStrategy(request);
+        promotion.configureWithStrategy(request);
 
         for (var itemReq : request.items()) {
             Product product = productService.findById(itemReq.productId());
@@ -86,7 +66,7 @@ public class PromotionService {
 
     public PromotionDTO updatePromotion(Long id, PromotionCreateDTO request) {
         var promotion = findPromotion(id);
-        validateCreateRequest(request);
+        validateBasicRequest(request);
 
         promotion.setName(request.name());
         promotion.setDescription(request.description());
@@ -102,27 +82,9 @@ public class PromotionService {
         promotion.setPayQuantity(null);
         promotion.setRecurringDay(null);
 
-        // Configurar según el tipo de promoción
-        switch (request.type()) {
-            case PERCENTAGE_DISCOUNT:
-                promotion.setDiscountPercentage(request.discountPercentage());
-                break;
-            case RECURRING_DAY_DISCOUNT:
-                promotion.setDiscountPercentage(request.discountPercentage());
-                promotion.setRecurringDay(request.recurringDay());
-                // Para promociones recurrentes, ignorar fechas específicas
-                promotion.setStartDate(LocalDateTime.now());
-                promotion.setEndDate(LocalDateTime.now().plusYears(100)); // Fecha muy lejana
-                break;
-            case AMOUNT_DISCOUNT:
-                promotion.setDiscountAmount(request.discountAmount());
-                promotion.setMinimumPurchaseAmount(request.minimumPurchaseAmount());
-                break;
-            case BUY_X_PAY_Y:
-                promotion.setBuyQuantity(request.buyQuantity());
-                promotion.setPayQuantity(request.payQuantity());
-                break;
-        }
+        // Validar y configurar usando la estrategia del tipo de promoción
+        promotion.validateWithStrategy(request);
+        promotion.configureWithStrategy(request);
 
         promotion.getItems().clear();
         for (var itemReq : request.items()) {
@@ -178,7 +140,7 @@ public class PromotionService {
         return PromotionDTO.fromPromotion(saved);
     }
 
-    private void validateCreateRequest(PromotionCreateDTO request) {
+    private void validateBasicRequest(PromotionCreateDTO request) {
         if (request == null) throw new IllegalArgumentException("Request es obligatorio");
         if (request.name() == null || request.name().trim().isEmpty()) {
             throw new IllegalArgumentException("El nombre de la promoción es obligatorio");
@@ -199,46 +161,6 @@ public class PromotionService {
         }
         if (request.items() == null || request.items().isEmpty()) {
             throw new IllegalArgumentException("Debe incluir al menos un producto en la promoción");
-        }
-
-        // Validaciones específicas por tipo
-        switch (request.type()) {
-            case PERCENTAGE_DISCOUNT:
-                if (request.discountPercentage() == null || 
-                    request.discountPercentage().compareTo(BigDecimal.ZERO) <= 0 ||
-                    request.discountPercentage().compareTo(BigDecimal.valueOf(100)) > 0) {
-                    throw new IllegalArgumentException("El porcentaje de descuento debe estar entre 0 y 100");
-                }
-                break;
-            case RECURRING_DAY_DISCOUNT:
-                if (request.discountPercentage() == null || 
-                    request.discountPercentage().compareTo(BigDecimal.ZERO) <= 0 ||
-                    request.discountPercentage().compareTo(BigDecimal.valueOf(100)) > 0) {
-                    throw new IllegalArgumentException("El porcentaje de descuento debe estar entre 0 y 100");
-                }
-                if (request.recurringDay() == null) {
-                    throw new IllegalArgumentException("El día de la semana es obligatorio para promociones recurrentes");
-                }
-                break;
-            case AMOUNT_DISCOUNT:
-                if (request.discountAmount() == null || request.discountAmount().compareTo(BigDecimal.ZERO) <= 0) {
-                    throw new IllegalArgumentException("El monto de descuento es obligatorio y debe ser mayor a 0");
-                }
-                if (request.minimumPurchaseAmount() == null || request.minimumPurchaseAmount().compareTo(BigDecimal.ZERO) <= 0) {
-                    throw new IllegalArgumentException("El monto mínimo de compra es obligatorio y debe ser mayor a 0");
-                }
-                break;
-            case BUY_X_PAY_Y:
-                if (request.buyQuantity() == null || request.buyQuantity() <= 0) {
-                    throw new IllegalArgumentException("La cantidad a llevar debe ser mayor a 0");
-                }
-                if (request.payQuantity() == null || request.payQuantity() <= 0) {
-                    throw new IllegalArgumentException("La cantidad a pagar debe ser mayor a 0");
-                }
-                if (request.payQuantity() >= request.buyQuantity()) {
-                    throw new IllegalArgumentException("La cantidad a pagar debe ser menor a la cantidad a llevar");
-                }
-                break;
         }
     }
 }
