@@ -11,6 +11,10 @@ export const StudentHome = () => {
     setLocation("/estudiante/menu-del-dia");
   };
 
+  const handleCombosClick = () => {
+    setLocation("/estudiante/combos-especiales");
+  }
+
   return (
     
       <div className={styles.container}>
@@ -26,12 +30,31 @@ export const StudentHome = () => {
           </div>
 
           
-          <div className={`${styles.card} ${styles.cardCombos}`}>
-            <MdFastfood className={styles.icon} />
-            <h3>Combos Especiales</h3>
-            <p>Descubre nuestros combos con descuentos</p>
+          <div style={{
+            padding: "20px",
+            border: "1px solid #ddd",
+            borderRadius: "8px",
+            backgroundColor: "#e67e22",
+            color: "white",
+            cursor: "pointer",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: "10px"
+          }}
+            onClick={handleCombosClick}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = "translateY(-2px)";
+              e.currentTarget.style.boxShadow = "0 4px 12px rgba(52, 152, 219, 0.3)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "none";
+            }}>
+            <MdFastfood style={{ fontSize: "2rem" }} />
+            <h3 style={{ margin: "0", fontSize: "1.3rem" }}>Combos Especiales</h3>
+            <p style={{ margin: "0", opacity: "0.9" }}>Descubre nuestros combos con descuentos</p>
           </div>
-
         </div>
       </div>
     

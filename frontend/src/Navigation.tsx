@@ -9,7 +9,6 @@ import { AdminPromocionesScreen } from "@/screens/admin/promociones/AdminPromoci
 import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
 import { SignupScreen } from "@/screens/SignUp/SignupScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
-import { MenuDelDiaEstudianteScreen } from "@/screens/student/MenuDelDiaEstudianteScreen";
 import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
 import PasswordReset from "@/components/PasswordReset/PasswordReset";
 import ForgotPassword from "@/components/ForgotPassword/ForgotPassword";
@@ -21,7 +20,12 @@ import { PedidosScreen } from "./screens/cocina/PersonalScreen";
 import { HistorialScreen } from "./screens/cocina/HistorialScreen";
 import { MyOrdersScreen } from "./screens/student/MyOrdersScreen";
 import { StudentHomeScreen } from "./screens/student/StudentHomeScreen";
+
 import { DiscountScreen } from "./screens/student/Discounts/DiscountsScreen";
+
+import { StudentMenuScreen } from "./screens/student/StudentsMenuScreen";
+import { StudentOrderScreen } from "./screens/student/StudentsOrdersScreen";
+
 
 
 export const Navigation = () => {
@@ -87,10 +91,10 @@ export const Navigation = () => {
               <StudentHomeScreen />
             </Route>
             <Route path="/estudiante/menu-del-dia">
-              <MenuDelDiaEstudianteScreen />
+              <StudentMenuScreen />
             </Route>
             <Route path="/estudiante/mis-pedidos">
-              < MyOrdersScreen />
+              < StudentOrderScreen />
             </Route>
             <Route path="/estudiante/combos-especiales">
               <DiscountScreen />
