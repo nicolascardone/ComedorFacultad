@@ -22,8 +22,6 @@ import { HistorialScreen } from "./screens/cocina/HistorialScreen";
 import { MyOrdersScreen } from "./screens/student/MyOrdersScreen";
 import { StudentHomeScreen } from "./screens/student/StudentHomeScreen";
 
-import { MyOrdersScreen } from "@/screens/student/MyOrdersScreen";
-import { DiscountScreen } from "./screens/student/Discounts/DiscountsScreen";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -91,21 +89,10 @@ export const Navigation = () => {
             </Route>
             <Route path="/estudiante/mis-pedidos">
               < MyOrdersScreen />
-              <MyOrdersScreen />
-            </Route>
-            <Route path="/estudiante/combos-especiales">
-              <DiscountScreen />
-            </Route>
-            <Route path="/estudiante">
-              <EstudianteScreen />
-            </Route>
-            <Route path="/">
-              <Redirect href="/estudiante" />
             </Route>
             <Route>
               <Redirect href="/estudiante" />
             </Route>
-
           </Switch>
         );
       }
