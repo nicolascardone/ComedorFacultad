@@ -10,7 +10,7 @@ import logo from "/public/imagenes/fiuba-logo.png"
 
 export const StudentHomeScreen = () => {
     const[open, setOpen] = useState(false);
-    const itemsNav = navItems.pedidos;
+    const itemsNav = navItems.homeStudent;
 
     return(
       <div className={layoutStyles.background}>

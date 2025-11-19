@@ -21,6 +21,7 @@ import { PedidosScreen } from "./screens/cocina/PersonalScreen";
 import { HistorialScreen } from "./screens/cocina/HistorialScreen";
 import { MyOrdersScreen } from "./screens/student/MyOrdersScreen";
 import { StudentHomeScreen } from "./screens/student/StudentHomeScreen";
+import { StudentMenuScreen } from "./screens/student/StudentsMenuScreen";
 
 
 export const Navigation = () => {
@@ -85,7 +86,7 @@ export const Navigation = () => {
               <StudentHomeScreen />
             </Route>
             <Route path="/estudiante/menu-del-dia">
-              <MenuDelDiaEstudianteScreen />
+              <StudentMenuScreen />
             </Route>
             <Route path="/estudiante/mis-pedidos">
               < MyOrdersScreen />

@@ -120,5 +120,46 @@ export const navItems= {
             path: "/cocina/menu-del-dia",
         },
 
+    ],
+
+    homeStudent:[
+        {
+            id: 1,
+            nombre: "Mis pedidos",
+            path: "/estudiante/mis-pedidos",
+        },
+    
+        {
+            id: 2,
+            nombre: "Mi carrito",
+            path: "",
+        },
+    
+
+    ],
+
+    menuStudent:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/estudiante",
+        },
+        {
+            id: 2,
+            nombre: "Mis pedidos",
+            path: "/estudiante/mis-pedidos",
+        },
+
+        {
+            id: 3,
+            nombre: "Mi carrito",
+            path: "",
+        },
+    
+        {
+            id: 4,
+            nombre: "Combos especiales",
+            path: "",
+        },
     ]
 };
