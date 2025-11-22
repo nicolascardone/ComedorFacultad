@@ -63,7 +63,11 @@ class PedidoRestControllerSimpleTest {
                 new BigDecimal("30.00"),
                 "Sin cebolla",
                 null,
-                Arrays.asList(new DetallePedidoResponse(1L, 1L, "Hamburguesa", 2, new BigDecimal("15.00"), new BigDecimal("30.00")))
+                Arrays.asList(new DetallePedidoResponse(1L, 1L, "Hamburguesa", 2, new BigDecimal("15.00"), new BigDecimal("30.00"))),
+                null,
+                null,
+                BigDecimal.ZERO,
+                null
         );
     }
 
@@ -141,7 +145,8 @@ class PedidoRestControllerSimpleTest {
                 pedidoId, 1L, "Juan Pérez", nuevoEstado,
                 LocalDateTime.now(), LocalDateTime.now(), 
                 new BigDecimal("30.00"), null, "chef@test.com", 
-                Collections.emptyList()
+                Collections.emptyList(),
+                null, null, BigDecimal.ZERO, null
         );
         
         when(pedidoService.cambiarEstadoPedido(pedidoId, nuevoEstado, "chef@test.com"))

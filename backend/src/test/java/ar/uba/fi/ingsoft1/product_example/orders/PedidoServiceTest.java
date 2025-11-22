@@ -5,6 +5,7 @@ import ar.uba.fi.ingsoft1.product_example.orders.dto.DetallePedidoRequest;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.PedidoResponse;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import ar.uba.fi.ingsoft1.product_example.products.ProductService;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
 import ar.uba.fi.ingsoft1.product_example.user.Role;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.user.UserService;
@@ -38,6 +39,9 @@ class PedidoServiceTest {
 
     @Mock
     private UserService userService;
+
+    @Mock
+    private PromotionService promotionService;
 
     @InjectMocks
     private PedidoService pedidoService;
