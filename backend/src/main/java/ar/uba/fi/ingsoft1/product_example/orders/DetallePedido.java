@@ -45,6 +45,14 @@ public class DetallePedido {
         this.subtotal = this.precioUnitario.multiply(BigDecimal.valueOf(cantidad));
     }
 
+    public DetallePedido(Product product, Integer cantidad, BigDecimal precioUnitario) {
+        this.product = product;
+        this.cantidad = cantidad;
+        this.precioUnitario = precioUnitario;
+        this.subtotal = this.precioUnitario.multiply(BigDecimal.valueOf(cantidad));
+    }
+
+
     public Long getId() {
         return id;
     }

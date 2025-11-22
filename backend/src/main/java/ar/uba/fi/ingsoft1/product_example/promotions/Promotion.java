@@ -70,6 +70,14 @@ public class Promotion {
     @Column(name = "recurring_day")
     private java.time.DayOfWeek recurringDay;
 
+    // Precio original de la promoción (suma de todos los items)
+    @Column(precision = 10, scale = 2)
+    private BigDecimal originalPrice;
+
+    // Precio final de la promoción (con descuento aplicado)
+    @Column(precision = 10, scale = 2)
+    private BigDecimal finalPrice;
+
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "promotion_id")
     private Set<PromotionItem> items = new HashSet<>();
@@ -95,6 +103,20 @@ public class Promotion {
 
     public void validateWithStrategy(PromotionCreateDTO request) {
         getStrategy().validate(request);
+    }
+
+    /**
+     * Calcula y actualiza los precios de la promoción
+     */
+    public void calculatePrices() {
+        // Calcular precio original sumando todos los items
+        this.originalPrice = items.stream()
+                .map(PromotionItem::getOriginalPrice)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Calcular precio final usando la estrategia
+        this.finalPrice = getStrategy().calculateFinalPrice(this, this.originalPrice);
     }
 
     @Override

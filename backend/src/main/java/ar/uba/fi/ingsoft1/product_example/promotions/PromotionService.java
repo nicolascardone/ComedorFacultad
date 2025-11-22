@@ -54,6 +54,9 @@ public class PromotionService {
             promotion.addItem(item);
         }
 
+        // Calcular precios usando la estrategia
+        promotion.calculatePrices();
+
         Promotion saved = promotionRepository.save(promotion);
         return PromotionDTO.fromPromotion(saved);
     }
@@ -95,6 +98,9 @@ public class PromotionService {
             promotion.addItem(item);
         }
 
+        // Calcular precios usando la estrategia
+        promotion.calculatePrices();
+
         Promotion saved = promotionRepository.save(promotion);
         return PromotionDTO.fromPromotion(saved);
     }
@@ -125,6 +131,10 @@ public class PromotionService {
         item.setProduct(product);
         item.setOriginalPrice(product.getPrice());
         promotion.addItem(item);
+
+        // Recalcular precios
+        promotion.calculatePrices();
+
         Promotion saved = promotionRepository.save(promotion);
         return PromotionDTO.fromPromotion(saved);
     }
@@ -136,6 +146,10 @@ public class PromotionService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Item no encontrado en la promoción con id: " + itemId));
         promotion.removeItem(itemToRemove);
+
+        // Recalcular precios
+        promotion.calculatePrices();
+
         Promotion saved = promotionRepository.save(promotion);
         return PromotionDTO.fromPromotion(saved);
     }
@@ -159,8 +173,14 @@ public class PromotionService {
         if (request.type() == null) {
             throw new IllegalArgumentException("El tipo de promoción es obligatorio");
         }
-        if (request.items() == null || request.items().isEmpty()) {
+        if (request.type() != PromotionType.AMOUNT_DISCOUNT &&
+                (request.items() == null || request.items().isEmpty())) {
             throw new IllegalArgumentException("Debe incluir al menos un producto en la promoción");
         }
     }
+
+    public List<Promotion> findActiveNowEntities(LocalDateTime now) {
+        return promotionRepository.findActiveNow(now);
+    }
+
 }

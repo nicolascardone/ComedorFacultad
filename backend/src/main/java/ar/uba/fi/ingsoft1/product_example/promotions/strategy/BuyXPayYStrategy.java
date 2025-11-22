@@ -3,6 +3,8 @@ package ar.uba.fi.ingsoft1.product_example.promotions.strategy;
 import ar.uba.fi.ingsoft1.product_example.promotions.Promotion;
 import ar.uba.fi.ingsoft1.product_example.promotions.dto.PromotionCreateDTO;
 
+import java.math.BigDecimal;
+
 public class BuyXPayYStrategy implements PromotionStrategy {
     @Override
     public void configure(Promotion promotion, PromotionCreateDTO request) {
@@ -21,5 +23,20 @@ public class BuyXPayYStrategy implements PromotionStrategy {
         if (request.payQuantity() >= request.buyQuantity()) {
             throw new IllegalArgumentException("La cantidad a pagar debe ser menor a la cantidad a llevar");
         }
+    }
+
+    @Override
+    public BigDecimal calculateFinalPrice(Promotion promotion, BigDecimal originalPrice) {
+        if (originalPrice == null || originalPrice.compareTo(BigDecimal.ZERO) == 0) {
+            return BigDecimal.ZERO;
+        }
+
+        Integer pay = promotion.getPayQuantity();
+        if (pay == null || pay <= 0) {
+            return originalPrice;
+        }
+
+        // Calcula el precio proporcional (ej: 3x2 = paga 2/3 del precio original)
+        return originalPrice.multiply(BigDecimal.valueOf(pay));
     }
 }

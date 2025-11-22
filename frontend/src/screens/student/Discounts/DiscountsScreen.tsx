@@ -101,7 +101,7 @@ export function DiscountScreen(){
         },
     });
 
-    const { data: productsData, isLoading: loadingProducts, error: errorProducts } = useQuery({
+    const { isLoading: loadingProducts, error: errorProducts } = useQuery({
         queryKey: ["products"],
         queryFn: async (): Promise<Product[]> => {
             const token = await getAccessToken();
@@ -166,12 +166,7 @@ export function DiscountScreen(){
         );
     }
 
-    const activePromotions = promotionsData?.filter(p => p.active) || [];
-    const products = productsData || [];
-
-    const getProductById = (productId: number): Product | undefined => {
-        return products.find(p => p.id === productId);
-    };
+    const activePromotions = (promotionsData ?? []).filter(p => p.active && p.type !== "AMOUNT_DISCOUNT");
 
     return(
         <div className={layoutStyles.background}>
@@ -284,7 +279,7 @@ export function DiscountScreen(){
                                             color: '#27ae60',
                                             fontWeight: 'bold'
                                         }}>
-                                            ${promo.finalPrice.toFixed(2)}
+                                            ${(promo.finalPrice || 0).toFixed(2)}
                                         </span>
                                     </div>
                                 </div>
@@ -331,23 +326,19 @@ export function DiscountScreen(){
                                     
                                     <button
                                         onClick={() => {
-                                            console.log('Promoción:', promo.name);
-                                            console.log('Items de la promoción:', promo.items);
-                                            console.log('Productos disponibles:', products);
+                                            // Verificar si ya hay una promoción en el carrito
+                                            const tienePromocion = carrito.carrito.some(item => item.type === 'PROMOTION');
                                             
-                                            promo.items.forEach(item => {
-                                                const product = getProductById(item.productId);
-                                                console.log(`Buscando producto ID ${item.productId}:`, product);
-                                                
-                                                if (product) {
-                                                    console.log('Agregando al carrito:', product);
-                                                    carrito.handleOrderItem(product);
-                                                } else {
-                                                    console.error(`Producto no encontrado: ID ${item.productId}`);
-                                                }
-                                            });
+                                            if (tienePromocion) {
+                                                return;
+                                            }
                                             
-                                            console.log('Carrito después de agregar:', carrito.carrito);
+                                            // Agregar la promoción completa
+                                            carrito.agregarPromocion({
+                                                id: promo.id,
+                                                name: promo.name,
+                                                finalPrice: promo.finalPrice
+                                            }, 1);
                                         }}
                                         style={{
                                             backgroundColor: '#27ae60',

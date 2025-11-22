@@ -41,7 +41,6 @@ public class PromotionsInitializer {
         try {
             createDesayunoPromotion();
             createAlmuerzoPromotion();
-            createMeriendaPromotion();
             createCenaPromotion();
             log.info("Promociones inicializadas exitosamente.");
         } catch (Exception e) {
@@ -59,6 +58,7 @@ public class PromotionsInitializer {
         desayuno.setEndDate(LocalDateTime.now().plusMonths(6));
         desayuno.setActive(true);
 
+
         // Buscar productos de desayuno o crear ejemplos
         List<String> desayunoProducts = List.of("Café", "Tostadas", "Medialunas");
         for (String productName : desayunoProducts) {
@@ -70,6 +70,7 @@ public class PromotionsInitializer {
                         desayuno.addItem(item);
                     });
         }
+        desayuno.calculatePrices();
 
         if (!desayuno.getItems().isEmpty()) {
             promotionRepository.save(desayuno);
@@ -99,37 +100,10 @@ public class PromotionsInitializer {
                     });
         }
 
+        almuerzo.calculatePrices();
         if (!almuerzo.getItems().isEmpty()) {
             promotionRepository.save(almuerzo);
             log.info("Promoción de almuerzo creada con {} productos", almuerzo.getItems().size());
-        }
-    }
-
-    private void createMeriendaPromotion() {
-        Promotion merienda = new Promotion();
-        merienda.setName("Merienda Dulce");
-        merienda.setDescription("Merienda perfecta para la tarde. Dulce y reconfortante para recargar energías.");
-        merienda.setType(PromotionType.AMOUNT_DISCOUNT);
-        merienda.setDiscountAmount(BigDecimal.valueOf(500.0));
-        merienda.setMinimumPurchaseAmount(BigDecimal.valueOf(2000.0));
-        merienda.setStartDate(LocalDateTime.now());
-        merienda.setEndDate(LocalDateTime.now().plusMonths(3));
-        merienda.setActive(true);
-
-        List<String> meriendaProducts = List.of("Café con leche", "Facturas", "Torta");
-        for (String productName : meriendaProducts) {
-            findOrCreateProduct(productName, "Producto para merienda", BigDecimal.valueOf(1200))
-                    .ifPresent(product -> {
-                        PromotionItem item = new PromotionItem();
-                        item.setProduct(product);
-                        item.setOriginalPrice(product.getPrice());
-                        merienda.addItem(item);
-                    });
-        }
-
-        if (!merienda.getItems().isEmpty()) {
-            promotionRepository.save(merienda);
-            log.info("Promoción de merienda creada con {} productos", merienda.getItems().size());
         }
     }
 
@@ -155,6 +129,7 @@ public class PromotionsInitializer {
                     });
         }
 
+        cena.calculatePrices();
         if (!cena.getItems().isEmpty()) {
             promotionRepository.save(cena);
             log.info("Promoción de cena creada con {} productos", cena.getItems().size());

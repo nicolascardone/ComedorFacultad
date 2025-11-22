@@ -21,4 +21,20 @@ public class AmountDiscountStrategy implements PromotionStrategy {
             throw new IllegalArgumentException("El monto mínimo de compra es obligatorio y debe ser mayor a 0");
         }
     }
+
+    @Override
+    public BigDecimal calculateFinalPrice(Promotion promotion, BigDecimal originalPrice) {
+        if (originalPrice == null) return BigDecimal.ZERO;
+
+        BigDecimal min = promotion.getMinimumPurchaseAmount();
+        if (min != null && originalPrice.compareTo(min) < 0) {
+            return originalPrice; // no aplica descuento
+        }
+
+        BigDecimal amountOff = promotion.getDiscountAmount();
+        if (amountOff == null) return originalPrice;
+
+        BigDecimal result = originalPrice.subtract(amountOff);
+        return result.compareTo(BigDecimal.ZERO) > 0 ? result : BigDecimal.ZERO;
+    }
 }

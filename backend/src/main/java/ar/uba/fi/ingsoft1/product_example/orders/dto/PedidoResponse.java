@@ -18,13 +18,19 @@ public class PedidoResponse {
     private String observaciones;
     private String usuarioModificacion;
     private List<DetallePedidoResponse> detalles;
+    private Long appliedPromotionId;
+    private String appliedPromotionName;
+    private BigDecimal discountAmount;
+    private BigDecimal subtotalBeforeDiscount;
 
     public PedidoResponse() {}
 
     public PedidoResponse(Long id, Long usuarioId, String nombreUsuario, EstadoPedido estado,
                          LocalDateTime fechaCreacion, LocalDateTime fechaActualizacion, 
                          BigDecimal total, String observaciones, String usuarioModificacion,
-                         List<DetallePedidoResponse> detalles) {
+                         List<DetallePedidoResponse> detalles, Long appliedPromotionId,
+                         String appliedPromotionName, BigDecimal discountAmount,
+                         BigDecimal subtotalBeforeDiscount) {
         this.id = id;
         this.usuarioId = usuarioId;
         this.nombreUsuario = nombreUsuario;
@@ -35,6 +41,10 @@ public class PedidoResponse {
         this.observaciones = observaciones;
         this.usuarioModificacion = usuarioModificacion;
         this.detalles = detalles;
+        this.appliedPromotionId = appliedPromotionId;
+        this.appliedPromotionName = appliedPromotionName;
+        this.discountAmount = discountAmount;
+        this.subtotalBeforeDiscount = subtotalBeforeDiscount;
     }
 
     public Long getId() {
@@ -115,5 +125,37 @@ public class PedidoResponse {
 
     public void setDetalles(List<DetallePedidoResponse> detalles) {
         this.detalles = detalles;
+    }
+
+    public Long getAppliedPromotionId() {
+        return appliedPromotionId;
+    }
+
+    public void setAppliedPromotionId(Long appliedPromotionId) {
+        this.appliedPromotionId = appliedPromotionId;
+    }
+
+    public String getAppliedPromotionName() {
+        return appliedPromotionName;
+    }
+
+    public void setAppliedPromotionName(String appliedPromotionName) {
+        this.appliedPromotionName = appliedPromotionName;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public BigDecimal getSubtotalBeforeDiscount() {
+        return subtotalBeforeDiscount;
+    }
+
+    public void setSubtotalBeforeDiscount(BigDecimal subtotalBeforeDiscount) {
+        this.subtotalBeforeDiscount = subtotalBeforeDiscount;
     }
 }
