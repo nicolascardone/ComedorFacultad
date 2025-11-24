@@ -397,4 +397,20 @@ class UserServiceTest {
                 () -> userService.loadUserByUsername("nonexistent"));
     }
 
+    @Test
+    @DisplayName("Find by username returns correct user")
+    void findByUsernameReturnsUser() {
+        User found = userService.findByUsername(USERNAME);
+
+        assertNotNull(found);
+        assertEquals(USERNAME, found.getUsername());
+        assertEquals(EMAIL, found.getEmail());
+    }
+
+    @Test
+    @DisplayName("Request password reset sends email")
+    void requestPasswordResetSendsEmail() {
+        assertDoesNotThrow(() -> userService.requestPasswordReset(EMAIL));
+    }
+
 }

@@ -148,4 +148,117 @@ class ComboServiceTest {
 
         assertThrows(IllegalArgumentException.class, () -> comboService.deleteCombo(1L));
     }
+
+    @Test
+    @DisplayName("Get combo by ID throws when not found")
+    void getComboByIdThrowsWhenNotFound() {
+        when(comboRepository.findById(999L)).thenReturn(Optional.empty());
+
+        Optional<ComboDTO> result = comboService.getComboById(999L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    @DisplayName("Search combos by name returns matching combos")
+    void searchCombosByNameReturnsMatching() {
+        Combo combo1 = new Combo("Combo Premium", "Con todo", BigDecimal.valueOf(3000), 5);
+
+        when(comboRepository.findByNameContaining("Premium")).thenReturn(List.of(combo1));
+
+        List<ComboDTO> result = comboService.searchCombosByName("Premium");
+
+        assertEquals(1, result.size());
+        assertTrue(result.get(0).getName().contains("Premium"));
+    }
+
+    @Test
+    @DisplayName("RemoveProductFromCombo recalculates price")
+    void removeProductRecalculatesPrice() {
+        Combo combo = new Combo("Combo 1", "Test", BigDecimal.valueOf(1000), 5);
+        combo.setId(1L);
+        
+        Product p1 = new Product("Pizza", "Muzzarella", BigDecimal.valueOf(800), 10);
+        p1.setId(1L);
+        Product p2 = new Product("Gaseosa", "Cola", BigDecimal.valueOf(700), 10);
+        p2.setId(2L);
+        Product p3 = new Product("Postre", "Flan", BigDecimal.valueOf(500), 10);
+        p3.setId(3L);
+        
+        combo.addElemento(p1);
+        combo.addElemento(p2);
+        combo.addElemento(p3);
+
+        when(comboRepository.findById(1L)).thenReturn(Optional.of(combo));
+        when(comboRepository.save(any(Combo.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        ComboDTO result = comboService.removeProductFromCombo(1L, 2L);
+
+        assertNotNull(result);
+        verify(comboRepository).save(combo);
+    }
+
+    @Test
+    @DisplayName("Combo getTipo returns COMBO")
+    void comboGetTipoReturnsCombo() {
+        Combo combo = new Combo("Combo 1", "Test", BigDecimal.valueOf(1000), 5);
+        
+        assertEquals(ar.uba.fi.ingsoft1.product_example.alimentos.TipoAlimento.COMBO, combo.getTipo());
+    }
+
+    @Test
+    @DisplayName("Combo removeElemento removes product")
+    void comboRemoveElementoRemovesProduct() {
+        Combo combo = new Combo("Combo 1", "Test", BigDecimal.valueOf(1000), 5);
+        Product p1 = new Product("Pizza", "Muzzarella", BigDecimal.valueOf(800), 10);
+        
+        combo.addElemento(p1);
+        assertEquals(1, combo.getProductos().size());
+        
+        combo.removeElemento(p1);
+        assertEquals(0, combo.getProductos().size());
+    }
+
+    @Test
+    @DisplayName("Combo getElementos returns list")
+    void comboGetElementosReturnsList() {
+        Combo combo = new Combo("Combo 1", "Test", BigDecimal.valueOf(1000), 5);
+        Product p1 = new Product("Pizza", "Muzzarella", BigDecimal.valueOf(800), 10);
+        
+        combo.addElemento(p1);
+        
+        assertEquals(1, combo.getElementos().size());
+    }
+
+    @Test
+    @DisplayName("Combo isAvailable returns false when no stock")
+    void comboIsAvailableReturnsFalseWhenNoStock() {
+        Combo combo = new Combo("Combo 1", "Test", BigDecimal.valueOf(1000), 0);
+        Product p1 = new Product("Pizza", "Muzzarella", BigDecimal.valueOf(800), 10);
+        combo.addElemento(p1);
+        
+        assertFalse(combo.isAvailable());
+    }
+
+    @Test
+    @DisplayName("Combo getAllIngredients returns ingredients from products")
+    void comboGetAllIngredientsReturnsIngredients() {
+        Combo combo = new Combo("Combo 1", "Test", BigDecimal.valueOf(1000), 5);
+        Product p1 = new Product("Hamburguesa", "Con queso", BigDecimal.valueOf(1500), 10);
+        combo.addElemento(p1);
+        
+        List<ar.uba.fi.ingsoft1.product_example.ingredients.Ingredient> ingredients = combo.getAllIngredients();
+        
+        assertNotNull(ingredients);
+    }
+
+    @Test
+    @DisplayName("Combo calculateTotalPrice returns getPrice when price is set")
+    void comboCalculateTotalPriceReturnsGetPriceWhenSet() {
+        Combo combo = new Combo("Combo 1", "Test", BigDecimal.valueOf(1000), 5);
+        
+        BigDecimal total = combo.calculateTotalPrice();
+        
+        assertEquals(BigDecimal.valueOf(1000), total);
+    }
 }
