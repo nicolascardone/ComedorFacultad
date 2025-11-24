@@ -6,7 +6,7 @@ export const SignupRequestSchema = z.object({
   name: z.string().min(1, "Name must not be empty"),
   surname: z.string().min(1, "Surname must not be empty"),
   email: z.string().email("Must be a valid email"),
-  age: z.number().min(1, "Age must be greater than 0"),
+  age: z.coerce.number().min(1, "Age must be greater than 0"),
   gender: z.string().min(1, "Gender must not be empty"),
   address: z.string().min(1, "Address must not be empty"),
   role: z.string(),

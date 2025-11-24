@@ -17,7 +17,7 @@ export const SignUp = () => {
         name: "",
         surname: "",
         email: "",
-        age: 0,
+        age: "" as any,
         gender: "",
         address: "",
         role: "USER",

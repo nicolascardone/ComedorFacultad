@@ -111,18 +111,6 @@ public class Combo extends Alimento implements Contenedor {
         
         return totalPrice.max(BigDecimal.ZERO); 
     }
-
-    public boolean consumeCombo() {
-        if (!isAvailable()) {
-            return false;
-        }
-        decrementStock(1);
-        for (Alimento producto : productos) {
-            producto.decrementStock(1);
-        }
-        
-        return true;
-    }
     
     @Override
     public TipoAlimento getTipo() {
