@@ -1,7 +1,6 @@
 import { Redirect, Route, Switch } from "wouter";
 
 import { LoginPersonalScreen } from "@/screens/login/LoginPersonalScreen";
-import { AdminDashboardScreen } from "@/screens/admin/AdminDashboardScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
 import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
 import PasswordReset from "@/components/PasswordReset/PasswordReset";
@@ -25,6 +24,7 @@ import { AdminProductsScreen } from "./screens/admin/productos/AdminProductsScre
 import { AdminUsersScreen } from "./screens/admin/personal/AdminUsersScreen";
 import { SignupScreen } from "./screens/SignUp/SignupScreen";
 import { AdminPromotionsScreen } from "./screens/admin/promociones/AdminPromotionsScreen";
+import { AdminHomeScreen } from "./screens/admin/AdminHomeScreen";
 
 
 
@@ -39,7 +39,7 @@ export const Navigation = () => {
       if (userRole === "ADMIN") {
         return (
           <Switch>
-            <Route path="/admin" component={AdminDashboardScreen} />
+            <Route path="/admin" component={AdminHomeScreen} />
             <Route path="/admin/ingredientes" component={AdminIngredientsScreen} />
             <Route path="/admin/productos" component={AdminProductsScreen} />
             <Route path="/admin/combos" component={AdminCombosScreen} />
