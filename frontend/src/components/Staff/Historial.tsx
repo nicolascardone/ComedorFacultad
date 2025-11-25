@@ -11,7 +11,6 @@ export const Historial: React.FC = () => {
     pedidos: historial,
     loading: loadingHistorial,
     error: errorHistorial,
-    cargarHistorial,
     clearError: clearErrorHistorial
   } = useHistorialPedidos();
 
