@@ -1,16 +1,18 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 
 import { ErrorContainer } from "@/components/form-components/ErrorContainer/ErrorContainer";
-import { useFieldContext } from "@/config/form-context";
+import { useFieldContext , useFormContext} from "@/config/form-context";
+import { IoMdEye } from "react-icons/io";
+import { IoEyeOffSharp } from "react-icons/io5";
 
 import styles from "./InputFields.module.css";
 
-export const TextField = ({ label }: { label: string }) => {
-  return <FieldWithType type="text" label={label} />;
+export const TextField = ({ label , icono }: { label: string; icono?:React.ReactNode; }) => {
+  return <FieldWithType type="text" label={label} icono= {icono}/>;
 };
 
-export const PasswordField = ({ label }: { label: string }) => {
-  return <FieldWithType type="password" label={label} />;
+export const PasswordField = ({ label, icono }: { label: string; icono?: React.ReactNode; }) => {
+  return <FieldWithType type="password" label={label} icono={icono}/>;
 };
 
 export const NumberField = ({ label }: { label: string }) => {
@@ -21,9 +23,12 @@ export const SelectField = ({ label, options }: { label: string; options: { labe
   return <FieldWithType type="select" label={label} options={options} />;
 }
 
-const FieldWithType = ({ label, type, options }: { label: string; type: string; options?: { label: string; value: string }[] }) => {
+const FieldWithType = ({ label, type, icono,  options }: { label: string; type: string; icono?: React.ReactNode ; options?: { label: string; value: string }[] }) => {
   const id = useId();
   const field = useFieldContext<any>(); 
+  const form = useFormContext();
+  const showErrors = form.state.submissionAttempts > 0;
+  const [mostrar,setMostrar] = useState(false);
   
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     if (type === "number") {
@@ -40,6 +45,8 @@ const FieldWithType = ({ label, type, options }: { label: string; type: string; 
       field.handleChange(e.target.value);
     }
   };
+
+
 
   if (type === "select") {
     return (
@@ -63,7 +70,7 @@ const FieldWithType = ({ label, type, options }: { label: string; type: string; 
               </option>
             ))}
           </select>
-          <ErrorContainer errors={field.state.meta.errors} />
+          <ErrorContainer errors={ showErrors ? field.state.meta.errors : []} />
         </div>
       </>
     );
@@ -71,21 +78,32 @@ const FieldWithType = ({ label, type, options }: { label: string; type: string; 
 
   return (
     <>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
       <div className={styles.dataContainer}>
-        <input
-          id={id}
-          name={field.name}
-          value={field.state.value}
-          className={styles.input}
-          type={type}
-          onBlur={field.handleBlur}
-          onChange={handleChange}
-          {...(type === "number" ? { min: 1, max: 120 } : {})}
-        />
-        <ErrorContainer errors={field.state.meta.errors} />
+        <div className={styles.inputWrapper}>
+          <span className={styles.icono}>
+            {icono}
+          </span>
+          <input
+            id={id}
+            name={field.name}
+            value={field.state.value}
+            className={styles.input}
+            type={type === "password" ? (mostrar ? "text" : "password") : type}
+            onBlur={field.handleBlur}
+            onChange={handleChange}
+            {...(type === "number" ? { min: 1, max: 120 } : {})}
+            
+            placeholder={label}
+          />
+
+          {type === "password" && (
+            <button type="button" className={styles.showPassword} onClick={()=> setMostrar(!mostrar)}>
+              {mostrar ? <IoMdEye/> : <IoEyeOffSharp/> }
+            </button>
+        
+          )}
+        </div>
+        <ErrorContainer errors={showErrors ? field.state.meta.errors : []} />
       </div>
     </>
   );

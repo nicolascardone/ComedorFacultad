@@ -45,6 +45,14 @@ public class DetallePedido {
         this.subtotal = this.precioUnitario.multiply(BigDecimal.valueOf(cantidad));
     }
 
+    public DetallePedido(Product product, Integer cantidad, BigDecimal precioUnitario) {
+        this.product = product;
+        this.cantidad = cantidad;
+        this.precioUnitario = precioUnitario;
+        this.subtotal = this.precioUnitario.multiply(BigDecimal.valueOf(cantidad));
+    }
+
+
     public Long getId() {
         return id;
     }
@@ -73,31 +81,14 @@ public class DetallePedido {
         return cantidad;
     }
 
-    public void setCantidad(Integer cantidad) {
-        this.cantidad = cantidad;
-        if (this.precioUnitario != null) {
-            this.subtotal = this.precioUnitario.multiply(BigDecimal.valueOf(cantidad));
-        }
-    }
-
     public BigDecimal getPrecioUnitario() {
         return precioUnitario;
-    }
-
-    public void setPrecioUnitario(BigDecimal precioUnitario) {
-        this.precioUnitario = precioUnitario;
-        if (this.cantidad != null) {
-            this.subtotal = precioUnitario.multiply(BigDecimal.valueOf(this.cantidad));
-        }
     }
 
     public BigDecimal getSubtotal() {
         return subtotal;
     }
 
-    public void setSubtotal(BigDecimal subtotal) {
-        this.subtotal = subtotal;
-    }
 
     public boolean tieneStockSuficiente() {
         return product.getCurrentStock() >= cantidad;

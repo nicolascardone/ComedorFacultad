@@ -5,8 +5,9 @@ import jakarta.validation.constraints.NotNull;
 
 public class DetallePedidoRequest {
     
-    @NotNull(message = "El ID del producto es obligatorio")
     private Long productId;
+
+    private Long promotionId;
 
     @NotNull(message = "La cantidad es obligatoria")
     @Min(value = 1, message = "La cantidad debe ser mayor a 0")
@@ -33,5 +34,13 @@ public class DetallePedidoRequest {
 
     public void setCantidad(Integer cantidad) {
         this.cantidad = cantidad;
+    }
+
+    public Long getPromotionId() {
+        return promotionId;
+    }
+
+    public void setPromotionId(Long promotionId) {
+        this.promotionId = promotionId;
     }
 }

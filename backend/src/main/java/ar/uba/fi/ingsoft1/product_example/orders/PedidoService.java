@@ -3,12 +3,19 @@ package ar.uba.fi.ingsoft1.product_example.orders;
 import ar.uba.fi.ingsoft1.product_example.orders.dto.*;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import ar.uba.fi.ingsoft1.product_example.products.ProductService;
+import ar.uba.fi.ingsoft1.product_example.promotions.Promotion;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionService;
+import ar.uba.fi.ingsoft1.product_example.promotions.PromotionType;
 import ar.uba.fi.ingsoft1.product_example.user.User;
 import ar.uba.fi.ingsoft1.product_example.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,27 +26,17 @@ public class PedidoService {
     private final PedidoRepository pedidoRepository;
     private final ProductService productService;
     private final UserService userService;
+    private final PromotionService promotionService;
 
     @Autowired
     public PedidoService(PedidoRepository pedidoRepository, 
                         ProductService productService, 
-                        UserService userService) {
+                        UserService userService,
+                         PromotionService promotionService) {
         this.pedidoRepository = pedidoRepository;
         this.productService = productService;
         this.userService = userService;
-    }
-
-    public PedidoResponse crearPedidoPorUsername(String username, CrearPedidoRequest request) {
-        if (username == null || username.trim().isEmpty()) {
-            throw new IllegalArgumentException("El username del usuario es obligatorio");
-        }
-
-        if (request == null || request.getDetalles() == null || request.getDetalles().isEmpty()) {
-            throw new IllegalArgumentException("El pedido debe tener al menos un producto");
-        }
-
-        User usuario = userService.findByUsername(username);
-        return crearPedidoInterno(usuario, request);
+        this.promotionService = promotionService;
     }
 
     public PedidoResponse crearPedido(String username, CrearPedidoRequest request) {
@@ -58,42 +55,68 @@ public class PedidoService {
     private PedidoResponse crearPedidoInterno(User usuario, CrearPedidoRequest request) {
         Pedido pedido = new Pedido(usuario, request.getObservaciones());
 
-        for (DetallePedidoRequest detalleRequest : request.getDetalles()) {
-            Product producto = productService.findById(detalleRequest.getProductId());
-            DetallePedido detalle = new DetallePedido(producto, detalleRequest.getCantidad());
-            pedido.agregarDetalle(detalle);
+        for (DetallePedidoRequest detReq : request.getDetalles()) {
+
+            boolean tieneProducto = detReq.getProductId() != null;
+            boolean tienePromo = detReq.getPromotionId() != null;
+
+            if (tieneProducto) {
+                Product producto = productService.findById(detReq.getProductId());
+                pedido.agregarDetalle(new DetallePedido(producto, detReq.getCantidad()));
+                continue;
+            }
+
+            // ====== PROMOCIÓN ======
+            var promo = promotionService.findPromotion(detReq.getPromotionId());
+            promo.calculatePrices(); // asegura original/final actualizados
+
+            BigDecimal original = promo.getOriginalPrice();
+            BigDecimal finalP = promo.getFinalPrice();
+
+            if (original == null || original.compareTo(BigDecimal.ZERO) == 0) {
+                // promo rara sin precio, lo tratamos como gratis
+                for (var item : promo.getItems()) {
+                    Product prod = item.getProduct();
+                    pedido.agregarDetalle(
+                            new DetallePedido(prod, detReq.getCantidad(), BigDecimal.ZERO)
+                    );
+                }
+                continue;
+            }
+
+            BigDecimal ratio = finalP.divide(original, 4, RoundingMode.HALF_UP);
+
+            var items = promo.getItems().stream().toList();
+            BigDecimal sumDi = BigDecimal.ZERO;
+
+            for (int i = 0; i < items.size(); i++) {
+                Product prod = items.get(i).getProduct();
+                BigDecimal oi = prod.getPrice();
+
+                BigDecimal di;
+                if (i < items.size() - 1) {
+                    di = oi.multiply(ratio).setScale(2, RoundingMode.HALF_UP);
+                    sumDi = sumDi.add(di);
+                } else {
+                    di = finalP.subtract(sumDi).setScale(2, RoundingMode.HALF_UP);
+                }
+
+                pedido.agregarDetalle(
+                        new DetallePedido(prod, detReq.getCantidad(), di)
+                );
+            }
         }
+
+        aplicarDescuentoPorMontoMinimo(pedido);
 
         if (!pedido.tieneStockSuficiente()) {
             pedido.rechazar("sistema");
         }
 
-        Pedido pedidoGuardado = pedidoRepository.save(pedido);
-
-        return convertirAResponse(pedidoGuardado);
+        Pedido guardado = pedidoRepository.save(pedido);
+        return convertirAResponse(guardado);
     }
 
-    public void cancelarPedidoPorUsername(Long pedidoId, String username) {
-        if (pedidoId == null) {
-            throw new IllegalArgumentException("El ID del pedido es obligatorio");
-        }
-
-        if (username == null || username.trim().isEmpty()) {
-            throw new IllegalArgumentException("El username del usuario es obligatorio");
-        }
-
-        Pedido pedido = pedidoRepository.findByIdWithDetalles(pedidoId)
-            .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado"));
-
-        User usuario = userService.findByUsername(username);
-
-        if (!pedido.getUsuario().getUsername().equals(username)) {
-            throw new IllegalArgumentException("No tienes permisos para cancelar este pedido");
-        }
-
-        pedido.cancelar(username);
-        pedidoRepository.save(pedido);
-    }
 
     public void cancelarPedido(Long pedidoId, String username) {
         if (pedidoId == null) {
@@ -133,19 +156,6 @@ public class PedidoService {
     @Transactional(readOnly = true)
     public List<PedidoResponse> obtenerHistorialPedidos() {
         List<Pedido> pedidos = pedidoRepository.findHistorial();
-        return pedidos.stream()
-            .map(this::convertirAResponse)
-            .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public List<PedidoResponse> obtenerPedidosPorUsername(String username) {
-        if (username == null || username.trim().isEmpty()) {
-            throw new IllegalArgumentException("El username del usuario es obligatorio");
-        }
-
-        User usuario = userService.findByUsername(username);
-        List<Pedido> pedidos = pedidoRepository.findByUsuarioOrderByFechaCreacionDesc(usuario);
         return pedidos.stream()
             .map(this::convertirAResponse)
             .collect(Collectors.toList());
@@ -206,16 +216,17 @@ public class PedidoService {
     private void descontarStock(Pedido pedido) {
         for (DetallePedido detalle : pedido.getDetalles()) {
             Product producto = detalle.getProduct();
-            int nuevoStock = producto.getCurrentStock() - detalle.getCantidad();
             
-            if (nuevoStock < 0) {
+            // Verificar que hay stock suficiente antes de descontar
+            if (producto.getCurrentStock() < detalle.getCantidad()) {
                 throw new IllegalArgumentException(
                     String.format("Stock insuficiente para el producto %s. Disponible: %d, Solicitado: %d",
                         producto.getName(), producto.getCurrentStock(), detalle.getCantidad())
                 );
             }
             
-            producto.setCurrentStock(nuevoStock);
+            // Descontar stock del producto y de sus ingredientes
+            producto.decreaseStockWithIngredients(detalle.getCantidad());
             productService.save(producto);
         }
     }
@@ -242,7 +253,46 @@ public class PedidoService {
             pedido.getTotal(),
             pedido.getObservaciones(),
             pedido.getUsuarioModificacion(),
-            detallesResponse
+            detallesResponse,
+            pedido.getAppliedPromotionId(),
+            pedido.getAppliedPromotionName(),
+            pedido.getDiscountAmount(),
+            pedido.getSubtotalBeforeDiscount()
         );
+    }
+
+    private void aplicarDescuentoPorMontoMinimo(Pedido pedido) {
+        var now = LocalDateTime.now();
+
+        // trae todas las promos activas y filtramos las de monto mínimo
+        List<Promotion> promos = promotionService
+                .findActiveNowEntities(now)
+                .stream()
+                .filter(p -> p.getType() == PromotionType.AMOUNT_DISCOUNT)
+                .toList();
+
+        if (promos.isEmpty()) return;
+
+        BigDecimal subtotal = pedido.getTotal();
+
+        // Buscar la mejor promoción (mayor descuento) que cumpla con el monto mínimo
+        Promotion best = promos.stream()
+                .filter(p -> p.getMinimumPurchaseAmount() != null
+                        && subtotal.compareTo(p.getMinimumPurchaseAmount()) >= 0)
+                .max(Comparator.comparing(Promotion::getDiscountAmount))
+                .orElse(null);
+
+        if (best == null || best.getDiscountAmount() == null) return;
+
+        // Guardar subtotal antes del descuento
+        pedido.setSubtotalBeforeDiscount(subtotal);
+
+        BigDecimal newTotal = subtotal.subtract(best.getDiscountAmount());
+        if (newTotal.compareTo(BigDecimal.ZERO) < 0) newTotal = BigDecimal.ZERO;
+
+        pedido.setAppliedPromotionId(best.getId());
+        pedido.setAppliedPromotionName(best.getName());
+        pedido.setDiscountAmount(best.getDiscountAmount());
+        pedido.setTotal(newTotal);
     }
 }

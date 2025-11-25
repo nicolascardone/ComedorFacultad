@@ -1,8 +1,14 @@
-package ar.uba.fi.ingsoft1.product_example.ingredients;
+package ingredients;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import ar.uba.fi.ingsoft1.product_example.ingredients.Ingredient;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientDTO;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientRepository;
+import ar.uba.fi.ingsoft1.product_example.ingredients.IngredientService;
 
 import java.math.BigDecimal;
 import java.util.Optional;

@@ -9,8 +9,10 @@ export enum EstadoPedido {
 
 export interface DetallePedidoResponse {
   id: number;
-  productId: number;
-  productName: string;
+  productId?: number;
+  promotionId?: number;
+  productName?: string;
+  promotionName?: string;
   cantidad: number;
   precioUnitario: number;
   subtotal: number;
@@ -27,10 +29,16 @@ export interface PedidoResponse {
   observaciones?: string;
   usuarioModificacion?: string;
   detalles: DetallePedidoResponse[];
+  promotions?: Array<{
+    id: number;
+    name: string;
+    finalPrice: number;
+  }>;
 }
 
 export interface DetallePedidoRequest {
-  productId: number;
+  productId?: number;
+  promotionId?: number;
   cantidad: number;
 }
 

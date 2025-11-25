@@ -95,4 +95,24 @@ public class Product extends Alimento implements Contenedor {
         public TipoAlimento getTipo() {
                 return TipoAlimento.PRODUCT;
         }
+
+        /**
+         * Descuenta stock del producto y de sus ingredientes
+         * @param quantity cantidad a descontar
+         */
+        public void decreaseStockWithIngredients(Integer quantity) {
+                if (quantity == null || quantity <= 0) {
+                        return;
+                }
+                
+                // Descontar stock del producto
+                decrementStock(quantity);
+                
+                // Descontar stock de los ingredientes
+                if (ingredientes != null && !ingredientes.isEmpty()) {
+                        for (Alimento ingrediente : ingredientes) {
+                                ingrediente.decrementStock(quantity);
+                        }
+                }
+        }
 }

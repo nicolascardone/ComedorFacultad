@@ -45,6 +45,18 @@ public class Pedido {
     @Column(name = "usuario_modificacion")
     private String usuarioModificacion;
 
+    @Column(name = "promotion_id")
+    private Long appliedPromotionId;
+
+    @Column(name = "promotion_name")
+    private String appliedPromotionName;
+
+    @Column(name = "discount_amount", precision = 10, scale = 2)
+    private BigDecimal discountAmount;
+
+    @Column(name = "subtotal_before_discount", precision = 10, scale = 2)
+    private BigDecimal subtotalBeforeDiscount;
+
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<DetallePedido> detalles = new ArrayList<>();
 
@@ -180,5 +192,37 @@ public class Pedido {
 
     public void setDetalles(List<DetallePedido> detalles) {
         this.detalles = detalles;
+    }
+
+    public Long getAppliedPromotionId() {
+        return appliedPromotionId;
+    }
+
+    public void setAppliedPromotionId(Long appliedPromotionId) {
+        this.appliedPromotionId = appliedPromotionId;
+    }
+
+    public String getAppliedPromotionName() {
+        return appliedPromotionName;
+    }
+
+    public void setAppliedPromotionName(String appliedPromotionName) {
+        this.appliedPromotionName = appliedPromotionName;
+    }
+
+    public BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public BigDecimal getSubtotalBeforeDiscount() {
+        return subtotalBeforeDiscount;
+    }
+
+    public void setSubtotalBeforeDiscount(BigDecimal subtotalBeforeDiscount) {
+        this.subtotalBeforeDiscount = subtotalBeforeDiscount;
     }
 }

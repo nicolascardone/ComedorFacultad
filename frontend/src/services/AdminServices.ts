@@ -509,3 +509,217 @@ export function useUpdateComboDiscount() {
         },
     });
 }
+
+// ==========================================
+// 🎉 PROMOCIONES
+// ==========================================
+
+export type PromotionItem = {
+  id: number;
+  productId: number;
+  productName: string;
+  originalPrice: number;
+};
+
+export type PromotionType = 
+  | "PERCENTAGE_DISCOUNT" 
+  | "RECURRING_DAY_DISCOUNT"
+  | "AMOUNT_DISCOUNT" 
+  | "BUY_X_PAY_Y";
+
+export type DayOfWeek = 
+  | "MONDAY" 
+  | "TUESDAY" 
+  | "WEDNESDAY" 
+  | "THURSDAY" 
+  | "FRIDAY" 
+  | "SATURDAY" 
+  | "SUNDAY";
+
+export type PromotionResponse = {
+  id: number;
+  name: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  active: boolean;
+  type: PromotionType;
+  originalPrice: number;
+  discountPercentage?: number;
+  discountAmount?: number;
+  minimumPurchaseAmount?: number;
+  buyQuantity?: number;
+  payQuantity?: number;
+  recurringDay?: DayOfWeek;
+  items: PromotionItem[];
+};
+
+export type PromotionItemCreateRequest = {
+  productId: number;
+};
+
+export type PromotionCreateRequest = {
+  name: string;
+  description: string;
+  startDate: string;
+  endDate: string;
+  type: PromotionType;
+  discountPercentage?: number;
+  discountAmount?: number;
+  minimumPurchaseAmount?: number;
+  buyQuantity?: number;
+  payQuantity?: number;
+  recurringDay?: DayOfWeek;
+  items: PromotionItemCreateRequest[];
+};
+
+// 🔹 Listar promociones
+export function usePromotionList() {
+  const [tokenState] = useToken();
+
+  return useQuery({
+    queryKey: ["promotions"],
+    queryFn: async (): Promise<PromotionResponse[]> => {
+      const token =
+        tokenState.state === "LOGGED_IN" ? tokenState.tokens.accessToken : "";
+      const response = await fetch(BASE_API_URL + "/admin/promotions", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+        },
+      });
+
+      if (response.ok) {
+        return await response.json();
+      } else {
+        throw new Error(`Failed to fetch promotions: ${response.status}`);
+      }
+    },
+    enabled: tokenState.state === "LOGGED_IN",
+  });
+}
+
+// 🔹 Crear promoción
+export function useCreatePromotion() {
+  const [tokenState] = useToken();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (req: PromotionCreateRequest) => {
+      const token =
+        tokenState.state === "LOGGED_IN" ? tokenState.tokens.accessToken : "";
+      
+      // Convertir las fechas a formato ISO completo
+      const startDateTime = new Date(req.startDate).toISOString();
+      const endDateTime = new Date(req.endDate + "T23:59:59").toISOString();
+
+      const response = await fetch(BASE_API_URL + "/admin/promotions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...req,
+          startDate: startDateTime,
+          endDate: endDateTime,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error creating promotion: ${await response.text()}`);
+      }
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["promotions"] });
+    },
+  });
+}
+
+// 🔹 Eliminar promoción
+export function useDeletePromotion() {
+  const [tokenState] = useToken();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const token =
+        tokenState.state === "LOGGED_IN" ? tokenState.tokens.accessToken : "";
+      const response = await fetch(BASE_API_URL + `/admin/promotions/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/json",
+        },
+      });
+      if (!response.ok)
+        throw new Error(`Error deleting promotion: ${await response.text()}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["promotions"] });
+    },
+  });
+}
+
+// 🔹 Activar promoción
+export function useActivatePromotion() {
+  const [tokenState] = useToken();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const token =
+        tokenState.state === "LOGGED_IN" ? tokenState.tokens.accessToken : "";
+      const response = await fetch(
+        BASE_API_URL + `/admin/promotions/${id}/activate`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+        }
+      );
+      if (!response.ok)
+        throw new Error(`Error activating promotion: ${await response.text()}`);
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["promotions"] });
+    },
+  });
+}
+
+// 🔹 Desactivar promoción
+export function useDeactivatePromotion() {
+  const [tokenState] = useToken();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: number) => {
+      const token =
+        tokenState.state === "LOGGED_IN" ? tokenState.tokens.accessToken : "";
+      const response = await fetch(
+        BASE_API_URL + `/admin/promotions/${id}/desactivate`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+        }
+      );
+      if (!response.ok)
+        throw new Error(
+          `Error deactivating promotion: ${await response.text()}`
+        );
+      return await response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["promotions"] });
+    },
+  });
+}
+

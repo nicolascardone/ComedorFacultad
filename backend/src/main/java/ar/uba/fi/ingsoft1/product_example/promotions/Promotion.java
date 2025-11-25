@@ -1,5 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.promotions;
 
+import ar.uba.fi.ingsoft1.product_example.promotions.dto.PromotionCreateDTO;
+import ar.uba.fi.ingsoft1.product_example.promotions.strategy.PromotionStrategy;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -38,8 +40,43 @@ public class Promotion {
     @Column(nullable = false)
     private boolean deleted = false;
 
+    // Tipo de promoción
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private PromotionType type;
+
+    // Para PERCENTAGE_DISCOUNT: porcentaje de descuento (ej: 20 para 20%)
+    @Column(precision = 5, scale = 2)
+    private BigDecimal discountPercentage;
+
+    // Para AMOUNT_DISCOUNT: monto de descuento fijo
     @Column(precision = 10, scale = 2)
-    private BigDecimal bundlePrice;
+    private BigDecimal discountAmount;
+
+    // Para AMOUNT_DISCOUNT: monto mínimo de compra
+    @Column(precision = 10, scale = 2)
+    private BigDecimal minimumPurchaseAmount;
+
+    // Para BUY_X_PAY_Y: cantidad a comprar
+    @Column
+    private Integer buyQuantity;
+
+    // Para BUY_X_PAY_Y: cantidad a pagar
+    @Column
+    private Integer payQuantity;
+
+    // Para RECURRING_DAY_DISCOUNT: día de la semana en que aplica
+    @Enumerated(EnumType.STRING)
+    @Column(name = "recurring_day")
+    private java.time.DayOfWeek recurringDay;
+
+    // Precio original de la promoción (suma de todos los items)
+    @Column(precision = 10, scale = 2)
+    private BigDecimal originalPrice;
+
+    // Precio final de la promoción (con descuento aplicado)
+    @Column(precision = 10, scale = 2)
+    private BigDecimal finalPrice;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "promotion_id")
@@ -53,6 +90,35 @@ public class Promotion {
         items.remove(item);
     }
 
+    public PromotionStrategy getStrategy() {
+        if (type == null) {
+            throw new IllegalStateException("El tipo de promoción no puede ser nulo");
+        }
+        return type.getStrategy();
+    }
+
+    public void configureWithStrategy(PromotionCreateDTO request) {
+        getStrategy().configure(this, request);
+    }
+
+    public void validateWithStrategy(PromotionCreateDTO request) {
+        getStrategy().validate(request);
+    }
+
+    /**
+     * Calcula y actualiza los precios de la promoción
+     */
+    public void calculatePrices() {
+        // Calcular precio original sumando todos los items
+        this.originalPrice = items.stream()
+                .map(PromotionItem::getOriginalPrice)
+                .filter(Objects::nonNull)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Calcular precio final usando la estrategia
+        this.finalPrice = getStrategy().calculateFinalPrice(this, this.originalPrice);
+    }
+
     @Override
     public String toString() {
         return "Promotion{" +
@@ -61,7 +127,7 @@ public class Promotion {
                 ", startDate=" + startDate +
                 ", endDate=" + endDate +
                 ", active=" + active +
-                ", bundlePrice=" + bundlePrice +
+                ", type=" + type +
                 ", itemsCount=" + (items == null ? 0 : items.size()) +
                 '}';
     }
