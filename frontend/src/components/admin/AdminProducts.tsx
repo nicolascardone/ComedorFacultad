@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import {
   useProductList,
   useCreateProduct,
@@ -11,7 +10,7 @@ import type {
   Ingredient,
 } from "@/services/AdminServices";
 
-export const AdminProductosScreen = () => {
+export const AdminProducts = () => {
   const [showForm, setShowForm] = useState(false);
   const { data: productos, isLoading, error } = useProductList();
   const { data: ingredientes } = useIngredientList();
@@ -32,19 +31,19 @@ export const AdminProductosScreen = () => {
 
   if (isLoading)
     return (
-      <CommonLayout>
+      
         <div>Cargando productos...</div>
-      </CommonLayout>
+     
     );
   if (error)
     return (
-      <CommonLayout>
+      
         <div style={{ color: "red" }}>Error: {error.message}</div>
-      </CommonLayout>
+     
     );
 
   return (
-    <CommonLayout>
+    
       <div style={{ padding: "20px" }}>
         <h1>Gestión de Productos</h1>
 
@@ -137,7 +136,7 @@ export const AdminProductosScreen = () => {
           <p>No hay productos registrados.</p>
         )}
       </div>
-    </CommonLayout>
+    
   );
 };
 

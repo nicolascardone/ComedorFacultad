@@ -2,12 +2,6 @@ import { Redirect, Route, Switch } from "wouter";
 
 import { LoginPersonalScreen } from "@/screens/login/LoginPersonalScreen";
 import { AdminDashboardScreen } from "@/screens/admin/AdminDashboardScreen";
-import { AdminIngredientesScreen } from "@/screens/admin/ingredientes/AdminIngredientesScreen";
-import { AdminProductosScreen } from "@/screens/admin/productos/AdminProductosScreen";
-import { AdminCombosScreen } from "@/screens/admin/combos/AdminCombosScreen";
-import { AdminPromocionesScreen } from "@/screens/admin/promociones/AdminPromocionesScreen";
-import { AdminUsersScreen } from "@/screens/admin/personal/AdminUsersScreen";
-import { SignupScreen } from "@/screens/SignUp/SignupScreen";
 import { MenuDelDiaScreen } from "@/screens/cocina/MenuDelDiaScreen";
 import { ControlStockScreen } from "@/screens/cocina/ControlStockScreen";
 import PasswordReset from "@/components/PasswordReset/PasswordReset";
@@ -25,6 +19,12 @@ import { DiscountScreen } from "./screens/student/Discounts/DiscountsScreen";
 
 import { StudentMenuScreen } from "./screens/student/StudentsMenuScreen";
 import { StudentOrderScreen } from "./screens/student/StudentsOrdersScreen";
+import { AdminIngredientsScreen } from "./screens/admin/ingredientes/AdminIngredientesScreen";
+import { AdminCombosScreen } from "./screens/admin/combos/AdminCombosScreen";
+import { AdminProductsScreen } from "./screens/admin/productos/AdminProductsScreen";
+import { AdminUsersScreen } from "./screens/admin/personal/AdminUsersScreen";
+import { SignupScreen } from "./screens/SignUp/SignupScreen";
+import { AdminPromotionsScreen } from "./screens/admin/promociones/AdminPromotionsScreen";
 
 
 
@@ -40,10 +40,10 @@ export const Navigation = () => {
         return (
           <Switch>
             <Route path="/admin" component={AdminDashboardScreen} />
-            <Route path="/admin/ingredientes" component={AdminIngredientesScreen} />
-            <Route path="/admin/productos" component={AdminProductosScreen} />
+            <Route path="/admin/ingredientes" component={AdminIngredientsScreen} />
+            <Route path="/admin/productos" component={AdminProductsScreen} />
             <Route path="/admin/combos" component={AdminCombosScreen} />
-            <Route path="/admin/promociones" component={AdminPromocionesScreen} />
+            <Route path="/admin/promociones" component={AdminPromotionsScreen} />
             <Route path="/admin/personal-cocina" component={AdminUsersScreen} />
             <Route path="/">
               <Redirect href="/admin" />

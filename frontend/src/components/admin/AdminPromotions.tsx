@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import {
   usePromotionList,
   useCreatePromotion,
@@ -96,7 +95,7 @@ const input = {
   fontSize: "14px",
 };
 
-export const AdminPromocionesScreen = () => {
+export const AdminPromotions = () => {
   const [showForm, setShowForm] = useState(false);
   const { data: promociones, isLoading, error } = usePromotionList();
   const { data: productos } = useProductList();
@@ -124,21 +123,21 @@ export const AdminPromocionesScreen = () => {
 
   if (isLoading)
     return (
-      <CommonLayout>
+      
         <div style={{ padding: "20px" }}>Cargando promociones...</div>
-      </CommonLayout>
+      
     );
   if (error)
     return (
-      <CommonLayout>
+      
         <div style={{ padding: "20px", color: "red" }}>
           Error al cargar promociones
         </div>
-      </CommonLayout>
+      
     );
 
   return (
-    <CommonLayout>
+    
       <div style={{ padding: "20px" }}>
         <h1>Gestión de Promociones</h1>
 
@@ -322,7 +321,7 @@ export const AdminPromocionesScreen = () => {
           <p>No hay promociones creadas.</p>
         )}
       </div>
-    </CommonLayout>
+   
   );
 };
 
@@ -766,4 +765,4 @@ const PromotionForm = ({
   );
 };
 
-export default AdminPromocionesScreen;
+export default AdminPromotions;
