@@ -70,6 +70,14 @@ public class Promotion {
     @Column(name = "recurring_day")
     private java.time.DayOfWeek recurringDay;
 
+    // Para TIME_RESTRICTED_BUY_X_PAY_Y: hora de inicio de la promoción
+    @Column(name = "start_time")
+    private java.time.LocalTime startTime;
+
+    // Para TIME_RESTRICTED_BUY_X_PAY_Y: hora de fin de la promoción
+    @Column(name = "end_time")
+    private java.time.LocalTime endTime;
+
     // Precio original de la promoción (suma de todos los items)
     @Column(precision = 10, scale = 2)
     private BigDecimal originalPrice;

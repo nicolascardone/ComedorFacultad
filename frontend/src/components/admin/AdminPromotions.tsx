@@ -20,6 +20,7 @@ const getPromotionTypeLabel = (type: PromotionType): string => {
     RECURRING_DAY_DISCOUNT: "Descuento recurrente por día",
     AMOUNT_DISCOUNT: "Descuento por monto mínimo",
     BUY_X_PAY_Y: "Compra X paga Y (NxM)",
+    TIME_RESTRICTED_BUY_X_PAY_Y: "Compra X paga Y (horario restringido)",
   };
   return labels[type];
 };
@@ -53,6 +54,12 @@ const getPromotionDetails = (promo: PromotionResponse): string => {
       return `$${promo.discountAmount} OFF en compras mayores a $${promo.minimumPurchaseAmount}`;
     case "BUY_X_PAY_Y":
       return `Lleva ${promo.buyQuantity}, paga ${promo.payQuantity}`;
+    case "TIME_RESTRICTED_BUY_X_PAY_Y": {
+      const horario = promo.startTime && promo.endTime 
+        ? ` (${promo.startTime.slice(0, 5)} - ${promo.endTime.slice(0, 5)})`
+        : "";
+      return `Lleva ${promo.buyQuantity}, paga ${promo.payQuantity}${horario}`;
+    }
     default:
       return "";
   }
@@ -353,6 +360,8 @@ const PromotionForm = ({
     buyQuantity: undefined,
     payQuantity: undefined,
     recurringDay: undefined,
+    startTime: undefined,
+    endTime: undefined,
     items: [],
   });
 
@@ -462,6 +471,9 @@ const PromotionForm = ({
           </option>
           <option value="AMOUNT_DISCOUNT">Descuento por monto mínimo</option>
           <option value="BUY_X_PAY_Y">Compra X paga Y (NxM)</option>
+          <option value="TIME_RESTRICTED_BUY_X_PAY_Y">
+            Compra X paga Y (con restricción horaria)
+          </option>
         </select>
       </div>
 
@@ -649,6 +661,91 @@ const PromotionForm = ({
               />
             </div>
           </div>
+        </div>
+      )}
+
+      {formData.type === "TIME_RESTRICTED_BUY_X_PAY_Y" && (
+        <div
+          style={{
+            backgroundColor: "#34495e",
+            padding: "15px",
+            borderRadius: "8px",
+            marginBottom: "15px",
+          }}
+        >
+          <h4 style={{ margin: "0 0 10px 0" }}>
+            Configuración de Compra X Paga Y (con restricción horaria)
+          </h4>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "15px" }}>
+            <div>
+              <label style={{ display: "block", marginBottom: "5px" }}>
+                Compra (X)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={formData.buyQuantity ?? ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, buyQuantity: Number(e.target.value) })
+                }
+                required
+                style={input}
+              />
+            </div>
+            <div>
+              <label style={{ display: "block", marginBottom: "5px" }}>
+                Paga (Y)
+              </label>
+              <input
+                type="number"
+                min={1}
+                value={formData.payQuantity ?? ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, payQuantity: Number(e.target.value) })
+                }
+                required
+                style={input}
+              />
+            </div>
+          </div>
+
+          <h5 style={{ margin: "15px 0 10px 0", color: "#3498db" }}>
+            ⏰ Horario de aplicación
+          </h5>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+            <div>
+              <label style={{ display: "block", marginBottom: "5px" }}>
+                Hora de inicio
+              </label>
+              <input
+                type="time"
+                value={formData.startTime ?? ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, startTime: e.target.value })
+                }
+                required
+                style={input}
+              />
+            </div>
+            <div>
+              <label style={{ display: "block", marginBottom: "5px" }}>
+                Hora de fin
+              </label>
+              <input
+                type="time"
+                value={formData.endTime ?? ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, endTime: e.target.value })
+                }
+                required
+                style={input}
+              />
+            </div>
+          </div>
+          <p style={{ fontSize: "0.85rem", color: "#95a5a6", margin: "8px 0 0 0" }}>
+            Ejemplo: "18:00" a "23:59" para aplicar la promoción solo después de las 18hs
+          </p>
         </div>
       )}
 

@@ -42,6 +42,8 @@ interface Promotion {
     buyQuantity?: number;
     payQuantity?: number;
     recurringDay?: string;
+    startTime?: string;
+    endTime?: string;
     items: PromotionItem[];
 }
 
@@ -72,6 +74,12 @@ const getPromotionDescription = (promo: Promotion): string => {
             return `$${promo.discountAmount} OFF en compras mayores a $${promo.minimumPurchaseAmount}`;
         case "BUY_X_PAY_Y":
             return `Lleva ${promo.buyQuantity}, paga ${promo.payQuantity}`;
+        case "TIME_RESTRICTED_BUY_X_PAY_Y": {
+            const horario = promo.startTime && promo.endTime 
+                ? ` (${promo.startTime.slice(0, 5)} - ${promo.endTime.slice(0, 5)})`
+                : "";
+            return `Lleva ${promo.buyQuantity}, paga ${promo.payQuantity}${horario}`;
+        }
         default:
             return "";
     }

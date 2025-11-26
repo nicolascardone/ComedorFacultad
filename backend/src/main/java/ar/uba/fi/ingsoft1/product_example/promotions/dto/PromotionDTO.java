@@ -4,6 +4,7 @@ import ar.uba.fi.ingsoft1.product_example.promotions.Promotion;
 import ar.uba.fi.ingsoft1.product_example.promotions.PromotionType;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.math.BigDecimal;
@@ -24,6 +25,8 @@ public record PromotionDTO (
         Integer buyQuantity,
         Integer payQuantity,
         DayOfWeek recurringDay,
+        LocalTime startTime,
+        LocalTime endTime,
         List<PromotionItemDTO> items
 ){
     public static PromotionDTO fromPromotion(Promotion promotion) {
@@ -57,6 +60,8 @@ public record PromotionDTO (
                 promotion.getBuyQuantity(),
                 promotion.getPayQuantity(),
                 promotion.getRecurringDay(),
+                promotion.getStartTime(),
+                promotion.getEndTime(),
                 items
         );
     }
