@@ -10,7 +10,7 @@ import { StudentMenu } from "@/components/student/StudentMenu";
 
 export const StudentMenuScreen = () => {
     const[open, setOpen] = useState(false);
-    const itemsNav = navItems.menuStudent;
+    const itemsNav = navItems.studentNav.filter(item => item.nombre !== "Menú del día");
 
     return(
       <div className={layoutStyles.background}>

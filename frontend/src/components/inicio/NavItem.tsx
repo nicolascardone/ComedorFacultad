@@ -122,6 +122,31 @@ export const navItems= {
 
     ],
 
+    
+    studentNav:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/estudiante",
+        },
+        {
+            id: 2,
+            nombre: "Menú del día",
+            path: "/estudiante/menu-del-dia",
+        },
+        {
+            id: 3,
+            nombre: "Mis pedidos",
+            path: "/estudiante/mis-pedidos",
+        },
+        {
+            id: 4,
+            nombre: "Combos especiales",
+            path: "/estudiante/combos-especiales",
+        },
+    ],
+
+    
     homeStudent:[
         {
             id: 1,
@@ -132,6 +157,7 @@ export const navItems= {
 
     ],
 
+    
     menuStudent:[
         {
             id: 1,
@@ -151,6 +177,7 @@ export const navItems= {
         },
     ],
 
+    
     orderStudent:[
         {
             id: 1,

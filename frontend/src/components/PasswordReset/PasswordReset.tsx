@@ -1,6 +1,8 @@
 import { useEffect, useState, FormEvent } from "react";
 import { useLocation } from "wouter";
 import styles from "./PasswordReset.module.css";
+import { buildApiUrl } from "@/config/env-config";
+
 
 export default function PasswordReset() {
   const [, setLocation] = useLocation();
@@ -36,22 +38,28 @@ export default function PasswordReset() {
 
     setLoading(true);
     try {
-      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8080";
-      const res = await fetch(`${apiBase.replace(/\/$/, "")}/users/password/reset`, {
+      const url = buildApiUrl("/users/password/reset");
+
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, newPassword: password }),
       });
 
       if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body?.message ?? `Error ${res.status}`);
+        const body = await res.text().catch(() => "");
+        throw new Error(body || `Error ${res.status}`);
       }
 
-      setSuccess("Contraseña restablecida correctamente. Redirigiendo...");
-      setTimeout(() => setLocation("/login"), 1400);
+      const responseText = await res.text().catch(
+        () => "Contraseña actualizada correctamente"
+      );
+      setSuccess(responseText);
+
+      setPassword("");
+      setConfirm("");
     } catch (err: any) {
-      setError(err?.message ?? "Error inesperado");
+      setError(err?.message ?? "Error inesperado al cambiar la contraseña");
     } finally {
       setLoading(false);
     }
@@ -75,6 +83,7 @@ export default function PasswordReset() {
               minLength={8}
               required
               autoComplete="new-password"
+              disabled={!!success}
             />
           </label>
 
@@ -88,12 +97,25 @@ export default function PasswordReset() {
               placeholder="Repite la contraseña"
               required
               autoComplete="new-password"
+              disabled={!!success}
             />
           </label>
 
-          <button className={styles["pr-button"]} type="submit" disabled={loading}>
-            {loading ? "Enviando..." : "Restablecer contraseña"}
-          </button>
+          {!success && (
+            <button className={styles["pr-button"]} type="submit" disabled={loading}>
+              {loading ? "Enviando..." : "Restablecer contraseña"}
+            </button>
+          )}
+
+          {success && (
+            <button 
+              className={styles["pr-button"]} 
+              type="button"
+              onClick={() => setLocation("/login")}
+            >
+              Ir al inicio de sesión
+            </button>
+          )}
         </form>
 
         {error && <div className={styles["pr-error"]} role="alert">{error}</div>}

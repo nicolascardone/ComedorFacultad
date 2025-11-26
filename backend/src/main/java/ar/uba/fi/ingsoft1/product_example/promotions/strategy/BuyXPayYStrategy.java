@@ -31,12 +31,17 @@ public class BuyXPayYStrategy implements PromotionStrategy {
             return BigDecimal.ZERO;
         }
 
+        Integer buy = promotion.getBuyQuantity();
         Integer pay = promotion.getPayQuantity();
-        if (pay == null || pay <= 0) {
+        
+        if (buy == null || buy <= 0 || pay == null || pay <= 0) {
             return originalPrice;
         }
 
-        // Calcula el precio proporcional (ej: 3x2 = paga 2/3 del precio original)
-        return originalPrice.multiply(BigDecimal.valueOf(pay));
+        
+        
+        
+        BigDecimal ratio = BigDecimal.valueOf(pay).divide(BigDecimal.valueOf(buy), 4, java.math.RoundingMode.HALF_UP);
+        return originalPrice.multiply(ratio).setScale(2, java.math.RoundingMode.HALF_UP);
     }
 }

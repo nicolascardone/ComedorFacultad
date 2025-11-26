@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,8 +29,22 @@ public class PromotionService {
 
     public List<PromotionDTO> getActivePromotionsForStudents() {
         var now = LocalDateTime.now();
+        var today = now.getDayOfWeek();
+        
         List<Promotion> promotions = promotionRepository.findActiveNow(now);
-        return promotions.stream().map(PromotionDTO::fromPromotion).collect(Collectors.toList());
+        
+        // Filtrar por día de la semana si tienen recurringDay
+        return promotions.stream()
+                .filter(promo -> {
+                    // Si tiene recurringDay, solo mostrar si es hoy
+                    if (promo.getRecurringDay() != null) {
+                        return promo.getRecurringDay().equals(today);
+                    }
+                    // Si no tiene recurringDay, mostrarla siempre
+                    return true;
+                })
+                .map(PromotionDTO::fromPromotion)
+                .collect(Collectors.toList());
     }
 
     public PromotionDTO createPromotion(PromotionCreateDTO request) {

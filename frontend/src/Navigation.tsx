@@ -28,6 +28,7 @@ import { AdminHomeScreen } from "./screens/admin/AdminHomeScreen";
 
 
 
+import VerifyToken from "@/components/VerifyToken/VerifyToken";
 
 export const Navigation = () => {
   const [tokenState] = useToken();
@@ -62,11 +63,11 @@ export const Navigation = () => {
             <Route path="/cocina">
               <PedidosScreen/>
             </Route>
-      
+
             <Route path="/cocina/menu-del-dia">
               <MenuDelDiaScreen />
             </Route>
-      
+
             <Route path="/cocina/control-stock">
               <ControlStockScreen />
             </Route>
@@ -74,15 +75,15 @@ export const Navigation = () => {
             <Route path="/cocina/historial">
               <HistorialScreen />
             </Route>
-      
+
             {/* Fallback general */}
             <Route>
               <Redirect href="/cocina"></Redirect>
             </Route>
           </Switch>
         );
-      
-      
+
+
       }
 
       if (userRole === "USER") {
@@ -125,6 +126,11 @@ export const Navigation = () => {
           <Route path="/inicio" >
             <InicioScreen/>
           </Route>
+          <Route path="/users/verify">
+            <VerifyToken />
+          </Route>
+          <Route path="/verify"><VerifyToken /></Route>
+
           <Route path="/users/password/reset">
             <PasswordReset />
           </Route>

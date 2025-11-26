@@ -1,6 +1,8 @@
 import { useState, FormEvent } from "react";
 import { useLocation } from "wouter";
 import styles from "./ForgotPassword.module.css";
+import { buildApiUrl } from "@/config/env-config";
+
 
 export default function ForgotPassword() {
   const [, setLocation] = useLocation();
@@ -9,50 +11,49 @@ export default function ForgotPassword() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setSuccess(null);
+async function handleSubmit(e: FormEvent) {
+  e.preventDefault();
+  setError(null);
+  setSuccess(null);
 
-    if (!email.trim()) {
-      setError("Por favor ingresa tu email.");
-      return;
-    }
-
-    if (!isValidEmail(email)) {
-      setError("Por favor ingresa un email válido.");
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8080";
-      
-      const res = await fetch(`${apiBase.replace(/\/$/, "")}/users/password/forgot`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim() }),
-      });
-
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body?.message ?? `Error ${res.status}`);
-      }
-
-      setSuccess(
-        "Si el email existe en nuestro sistema, recibirás un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada."
-      );
-      
-      setTimeout(() => {
-        setLocation("/login");
-      }, 5000);
-      
-    } catch (err: any) {
-      setError(err?.message ?? "Error inesperado. Inténtalo de nuevo.");
-    } finally {
-      setLoading(false);
-    }
+  if (!email.trim()) {
+    setError("Por favor ingresa tu email.");
+    return;
   }
+
+  if (!isValidEmail(email)) {
+    setError("Por favor ingresa un email válido.");
+    return;
+  }
+
+  setLoading(true);
+  try {
+    const url = buildApiUrl("/users/password/forgot");
+
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim() }),
+    });
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body?.message ?? `Error ${res.status}`);
+    }
+
+    setSuccess(
+      "Si el email existe en nuestro sistema, recibirás un enlace para restablecer tu contraseña. Revisa tu bandeja de entrada."
+    );
+
+    setTimeout(() => {
+      setLocation("/login");
+    }, 5000);
+  } catch (err: any) {
+    setError(err?.message ?? "Error inesperado. Inténtalo de nuevo.");
+  } finally {
+    setLoading(false);
+  }
+}
 
   function isValidEmail(email: string): boolean {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

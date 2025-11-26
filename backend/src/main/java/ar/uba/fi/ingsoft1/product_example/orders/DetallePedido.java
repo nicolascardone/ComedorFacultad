@@ -91,6 +91,7 @@ public class DetallePedido {
 
 
     public boolean tieneStockSuficiente() {
+        
         return product.getCurrentStock() >= cantidad;
     }
 }
