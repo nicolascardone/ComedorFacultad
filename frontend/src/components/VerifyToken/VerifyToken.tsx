@@ -5,7 +5,7 @@ import { BASE_API_URL } from "@/config/app-query-client";
 
 export default function VerifyToken() {
   const [, setLocation] = useLocation();
-  const [token, setToken] = useState("");
+  const [, setToken] = useState("");
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
