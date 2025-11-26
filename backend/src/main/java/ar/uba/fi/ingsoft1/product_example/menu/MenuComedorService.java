@@ -1,6 +1,7 @@
 package ar.uba.fi.ingsoft1.product_example.menu;
 
 import ar.uba.fi.ingsoft1.product_example.alimentos.Alimento;
+import ar.uba.fi.ingsoft1.product_example.combos.ComboRepository;
 import ar.uba.fi.ingsoft1.product_example.products.Product;
 import ar.uba.fi.ingsoft1.product_example.products.ProductRepository;
 import lombok.RequiredArgsConstructor;
@@ -17,17 +18,18 @@ public class MenuComedorService {
 
     private final MenuComedorRepository menuComedorRepository;
     private final ProductRepository productRepository;
+    private final ComboRepository comboRepository;
 
     public MenuComedorDTO create(MenuComedorCreateDTO dto){
         MenuComedor menu = new MenuComedor(dto.nombre(), dto.descripcion(), dto.fecha());
         menuComedorRepository.save(menu);
-        return MenuComedorDTO.fromMenuComedor(menu);
+        return MenuComedorDTO.fromMenuComedor(menu, comboRepository);
     }
 
     @Transactional(readOnly = true)
     public MenuComedorDTO getAdminById(Long id) {
         MenuComedor menu = menuComedorRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Menu no encontrado"));
-        return MenuComedorDTO.fromMenuComedor(menu);
+        return MenuComedorDTO.fromMenuComedor(menu, comboRepository);
     }
 
     @Transactional(readOnly = true)
@@ -36,7 +38,7 @@ public class MenuComedorService {
 
         MenuComedor menu = menuComedorRepository.findFirstByActivoTrueAndFechaOrderByIdAsc(hoy).orElseThrow(() -> new IllegalArgumentException("No hay menú para hoy"));
 
-        return MenuComedorDTO.fromMenuComedor(menu);
+        return MenuComedorDTO.fromMenuComedor(menu, comboRepository);
     }
 
     public void deactivate(Long id) {
@@ -56,7 +58,7 @@ public class MenuComedorService {
             throw new IllegalArgumentException("Ya existe este producto");
         }
         menu.addAlimento(p);
-        return MenuComedorDTO.fromMenuComedor(menu);
+        return MenuComedorDTO.fromMenuComedor(menu, comboRepository);
     }
 
     public MenuComedorDTO removeProduct(Long menuId, Long productId) {
@@ -69,6 +71,6 @@ public class MenuComedorService {
                 .findFirst()
                 .ifPresent(m::removeAlimento);
 
-        return MenuComedorDTO.fromMenuComedor(m);
+        return MenuComedorDTO.fromMenuComedor(m, comboRepository);
     }
 }

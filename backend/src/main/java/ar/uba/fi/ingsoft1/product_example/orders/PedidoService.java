@@ -30,7 +30,7 @@ public class PedidoService {
 
     @Autowired
     public PedidoService(PedidoRepository pedidoRepository, 
-                        ProductService productService, 
+                        ProductService productService,
                         UserService userService,
                          PromotionService promotionService) {
         this.pedidoRepository = pedidoRepository;

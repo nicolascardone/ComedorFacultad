@@ -16,6 +16,15 @@ interface Product {
   currentStock: number;
 }
 
+interface Combo {
+  id: number;
+  name: string;
+  description: string;
+  price: number;
+  currentStock: number;
+  subAlimentos: Product[];
+}
+
 interface MenuDelDia {
   id: number;
   nombre: string;
@@ -23,6 +32,7 @@ interface MenuDelDia {
   fecha: string;
   activo: boolean;
   alimentos: Product[];
+  combos: Combo[];
 }
 
 interface Promotion {
@@ -197,6 +207,18 @@ export const StudentMenu = () => {
             products={menuData?.alimentos || []} 
             onOrderItem={carrito.handleOrderItem} 
             />
+
+            {menuData?.combos && menuData.combos.length > 0 && (
+              <div className={styles.combosSection}>
+                <h2 className={styles.sectionTitle}>
+                  <BiSolidDish className={styles.headerIcon} /> Combos Especiales
+                </h2>
+                <MenuItemList 
+                  products={menuData.combos} 
+                  onOrderItem={carrito.handleOrderItem} 
+                />
+              </div>
+            )}
 
             <CarritoFloating carrito={carrito} />
 

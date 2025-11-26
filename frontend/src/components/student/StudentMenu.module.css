@@ -105,7 +105,20 @@
   background-color: #c0392b;
 }
 
+.combosSection {
+  margin-top: 40px;
+  padding-top: 30px;
+  border-top: 2px dashed #e0e0e0;
+}
 
+.sectionTitle {
+  font-size: 1.5rem;
+  color: #2c3e50;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
 .backActions {
   display: flex;
