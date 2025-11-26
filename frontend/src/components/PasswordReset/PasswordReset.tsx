@@ -1,6 +1,8 @@
 import { useEffect, useState, FormEvent } from "react";
 import { useLocation } from "wouter";
 import styles from "./PasswordReset.module.css";
+import { buildApiUrl } from "@/config/env-config";
+
 
 export default function PasswordReset() {
   const [, setLocation] = useLocation();
@@ -36,8 +38,9 @@ export default function PasswordReset() {
 
     setLoading(true);
     try {
-      const apiBase = (import.meta as any).env?.VITE_API_URL ?? "http://localhost:8080";
-      const res = await fetch(`${apiBase.replace(/\/$/, "")}/users/password/reset`, {
+      const url = buildApiUrl("/users/password/reset");
+
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, newPassword: password }),
@@ -48,10 +51,11 @@ export default function PasswordReset() {
         throw new Error(body || `Error ${res.status}`);
       }
 
-      const responseText = await res.text().catch(() => "Contraseña actualizada correctamente");
+      const responseText = await res.text().catch(
+        () => "Contraseña actualizada correctamente"
+      );
       setSuccess(responseText);
-      
-      // Limpiar los campos
+
       setPassword("");
       setConfirm("");
     } catch (err: any) {
