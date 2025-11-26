@@ -40,8 +40,8 @@ public class BuyXPayYStrategy implements PromotionStrategy {
 
         
         
-        
-        BigDecimal ratio = BigDecimal.valueOf(pay).divide(BigDecimal.valueOf(buy), 4, java.math.RoundingMode.HALF_UP);
-        return originalPrice.multiply(ratio).setScale(2, java.math.RoundingMode.HALF_UP);
+        return originalPrice
+            .multiply(BigDecimal.valueOf(pay))
+            .divide(BigDecimal.valueOf(buy), 2, java.math.RoundingMode.HALF_UP);
     }
 }

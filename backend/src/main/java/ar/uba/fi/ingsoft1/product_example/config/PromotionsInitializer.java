@@ -62,7 +62,7 @@ public class PromotionsInitializer {
         alfajores3x2.setActive(true);
 
         // Crear diferentes tipos de alfajores
-        List<String> alfajoresProducts = List.of("Alfajor Jorgito", "Alfajor Terrabusi", "Alfajor Havanna");
+        List<String> alfajoresProducts = List.of("Alfajor Jorgito", "Alfajor Jorgito", "Alfajor Jorgito");
         for (String productName : alfajoresProducts) {
             findOrCreateProduct(productName, "Alfajor argentino", BigDecimal.valueOf(1200))
                     .ifPresent(product -> {
@@ -128,7 +128,7 @@ public class PromotionsInitializer {
     private void createDescuentoComprasMayoresPromotion() {
         // Promoción: $5000 de descuento en compras mayores a $30000
         Promotion comprasMayores = new Promotion();
-        comprasMayores.setName("Descuento por Compra Mayor");
+        comprasMayores.setName("Descuento de $5000 por Compra Mayor a $30000");
         comprasMayores.setDescription("$5000 de descuento en compras superiores a $30000. ¡Ideal para grupos!");
         comprasMayores.setType(PromotionType.AMOUNT_DISCOUNT);
         comprasMayores.setDiscountAmount(BigDecimal.valueOf(5000));

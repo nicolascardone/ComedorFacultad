@@ -29,20 +29,12 @@ public class PromotionService {
 
     public List<PromotionDTO> getActivePromotionsForStudents() {
         var now = LocalDateTime.now();
-        var today = now.getDayOfWeek();
         
         List<Promotion> promotions = promotionRepository.findActiveNow(now);
         
-        // Filtrar por día de la semana si tienen recurringDay
+        // No filtramos, solo convertimos a DTO
+        // El campo 'available' en el DTO indicará si está disponible o no
         return promotions.stream()
-                .filter(promo -> {
-                    // Si tiene recurringDay, solo mostrar si es hoy
-                    if (promo.getRecurringDay() != null) {
-                        return promo.getRecurringDay().equals(today);
-                    }
-                    // Si no tiene recurringDay, mostrarla siempre
-                    return true;
-                })
                 .map(PromotionDTO::fromPromotion)
                 .collect(Collectors.toList());
     }

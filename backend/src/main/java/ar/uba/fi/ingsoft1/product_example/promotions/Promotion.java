@@ -123,9 +123,11 @@ public class Promotion {
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        // Para promociones BUY_X_PAY_Y, el originalPrice representa comprar buyQuantity unidades
-        // Ejemplo: 2x1 pizza ($3500) → originalPrice = $7000 (2 pizzas)
-        if (type == PromotionType.BUY_X_PAY_Y && buyQuantity != null && buyQuantity > 0) {
+        // Para promociones BUY_X_PAY_Y y TIME_RESTRICTED_BUY_X_PAY_Y, 
+        // el originalPrice representa comprar buyQuantity unidades
+        // Ejemplo: 2x1 café ($800) → originalPrice = $1600 (2 cafés)
+        if ((type == PromotionType.BUY_X_PAY_Y || type == PromotionType.TIME_RESTRICTED_BUY_X_PAY_Y) 
+            && buyQuantity != null && buyQuantity > 0) {
             this.originalPrice = basePrice.multiply(BigDecimal.valueOf(buyQuantity));
         } else {
             this.originalPrice = basePrice;

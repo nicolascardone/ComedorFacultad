@@ -41,32 +41,15 @@ public class TimeRestrictedBuyXPayYStrategy implements PromotionStrategy {
             return BigDecimal.ZERO;
         }
 
-        // Verificar si la hora actual está dentro del rango permitido
-        LocalTime now = getCurrentTime();
-        LocalTime start = promotion.getStartTime();
-        LocalTime end = promotion.getEndTime();
-
-        if (start == null || end == null) {
-            // Si no hay restricción horaria configurada, no aplica descuento
-            return originalPrice;
-        }
-
-        // Verificar si la hora actual está en el rango
-        boolean isInTimeRange = isTimeInRange(now, start, end);
         
-        if (!isInTimeRange) {
-            // Fuera del horario, no aplica el descuento
-            return originalPrice;
-        }
-
-        // Dentro del horario, aplicar lógica de BuyXPayY
         Integer pay = promotion.getPayQuantity();
         if (pay == null || pay <= 0) {
             return originalPrice;
         }
 
-        // Calcula el precio proporcional (ej: 3x2 = paga 2/3 del precio original)
-        return originalPrice.multiply(BigDecimal.valueOf(pay));
+        
+        return originalPrice.multiply(BigDecimal.valueOf(pay))
+        .divide(BigDecimal.valueOf(promotion.getBuyQuantity()), 2, java.math.RoundingMode.HALF_UP);
     }
 
     /**
@@ -83,10 +66,10 @@ public class TimeRestrictedBuyXPayYStrategy implements PromotionStrategy {
      */
     private boolean isTimeInRange(LocalTime time, LocalTime start, LocalTime end) {
         if (start.isBefore(end)) {
-            // Rango normal (ej: 18:00 - 23:00)
+            
             return !time.isBefore(start) && !time.isAfter(end);
         } else {
-            // Rango que cruza medianoche (ej: 22:00 - 02:00)
+            
             return !time.isBefore(start) || !time.isAfter(end);
         }
     }

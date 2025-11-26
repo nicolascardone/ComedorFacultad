@@ -184,7 +184,7 @@ export function OrderCard({ pedido, promotions, onUpdate }: OrderCardProps) {
                         color: "#2c3e50",
                         marginBottom: "4px"
                       }}>
-                        <span>🎁 {detalle.cantidad}x {detalle.promotionName || promo?.name || 'Promoción'}</span>
+                        <span>{detalle.cantidad}x {detalle.promotionName || promo?.name || 'Promoción'}</span>
                         <span>${detalle.subtotal.toFixed(2)}</span>
                       </div>
                       {promo && (
@@ -268,7 +268,7 @@ export function OrderCard({ pedido, promotions, onUpdate }: OrderCardProps) {
               marginBottom: '6px',
               fontWeight: 'bold'
             }}>
-              🎁 {descuentoInfo.promoName}
+              {descuentoInfo.promoName}
             </div>
             <div style={{ 
               display: 'flex', 

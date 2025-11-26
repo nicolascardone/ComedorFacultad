@@ -22,8 +22,8 @@ Docker only. Redirects http requests to other containers depending on its config
 Used to have multiple containers under a single http domain
 
 ## Docker
-
-Docker is an abstraction layer that allows applications to run in a loosely isolated context called a container
+ is a
+Dockern abstraction layer that allows applications to run in a loosely isolated context called a container
 
 Install docker and docker-compose following the instructions in https://docs.docker.com/get-docker/
 
@@ -45,3 +45,17 @@ To run the whole system in docker compose
 This project is designed to deploy to a server we have in the cloud
 
 ![Server layout, showing how all the containers nest](docs/server.png)
+
+## Entregables
+
+Sprint 1:
+https://drive.google.com/drive/folders/1JAMdP34s8OLOotGd5m4oXwyUlAucoQpO?usp=sharing
+
+Sprint 2:
+https://drive.google.com/drive/folders/1dtzMeCxkHgLxN3_OLnjQF8mw5vPutKhN?usp=drive_link
+
+Sprint 3:
+https://drive.google.com/drive/folders/1DEfI4ww14RdhMfvByBbSFFvNKEcsvBzI?usp=sharing 
+
+Sprint 4:
+https://drive.google.com/drive/folders/1KCzumwZ2PRlQMttitAg8Vr1LYzRJZUaX?usp=sharing
