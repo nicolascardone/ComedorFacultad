@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,8 +29,14 @@ public class PromotionService {
 
     public List<PromotionDTO> getActivePromotionsForStudents() {
         var now = LocalDateTime.now();
+        
         List<Promotion> promotions = promotionRepository.findActiveNow(now);
-        return promotions.stream().map(PromotionDTO::fromPromotion).collect(Collectors.toList());
+        
+        // No filtramos, solo convertimos a DTO
+        // El campo 'available' en el DTO indicará si está disponible o no
+        return promotions.stream()
+                .map(PromotionDTO::fromPromotion)
+                .collect(Collectors.toList());
     }
 
     public PromotionDTO createPromotion(PromotionCreateDTO request) {

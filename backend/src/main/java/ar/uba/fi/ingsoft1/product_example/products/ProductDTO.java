@@ -15,7 +15,7 @@ public record ProductDTO(
 ) {
     public ProductDTO(Product product) {
         this(product.getId(), product.getName(), product.getDescription(), 
-             product.getPrice(), product.isAvailable(), product.getCurrentStock(), 
+             product.getPrice(), product.isAvailable(), product.getCurrentStock(),
              product.hasStock());
     }
 }

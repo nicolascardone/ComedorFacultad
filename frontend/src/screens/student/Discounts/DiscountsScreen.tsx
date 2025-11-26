@@ -10,6 +10,7 @@ import { useCarrito } from '@/hooks/useCarrito';
 import { useQuery } from "@tanstack/react-query";
 import { useAccessTokenGetter } from "@/services/TokenContext";
 import { buildApiUrl } from '@/config/env-config';
+import { MdAccessTime, MdCalendarToday } from 'react-icons/md';
 
 interface Product {
     id: number;
@@ -42,6 +43,9 @@ interface Promotion {
     buyQuantity?: number;
     payQuantity?: number;
     recurringDay?: string;
+    startTime?: string;
+    endTime?: string;
+    available: boolean;
     items: PromotionItem[];
 }
 
@@ -72,6 +76,12 @@ const getPromotionDescription = (promo: Promotion): string => {
             return `$${promo.discountAmount} OFF en compras mayores a $${promo.minimumPurchaseAmount}`;
         case "BUY_X_PAY_Y":
             return `Lleva ${promo.buyQuantity}, paga ${promo.payQuantity}`;
+        case "TIME_RESTRICTED_BUY_X_PAY_Y": {
+            const horario = promo.startTime && promo.endTime 
+                ? ` (${promo.startTime.slice(0, 5)} - ${promo.endTime.slice(0, 5)})`
+                : "";
+            return `Lleva ${promo.buyQuantity}, paga ${promo.payQuantity}${horario}`;
+        }
         default:
             return "";
     }
@@ -209,13 +219,43 @@ export function DiscountScreen(){
                             <div 
                                 key={promo.id}
                                 style={{
-                                    border: '2px solid #3498db',
+                                    border: promo.available ? '2px solid #3498db' : '2px solid #95a5a6',
                                     borderRadius: '12px',
                                     padding: '20px',
-                                    backgroundColor: 'white',
+                                    backgroundColor: promo.available ? 'white' : '#f8f9fa',
                                     boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                                    opacity: promo.available ? 1 : 0.7,
                                 }}
                             >
+                                {!promo.available && (
+                                    <div style={{
+                                        backgroundColor: '#e74c3c',
+                                        color: 'white',
+                                        padding: '8px 12px',
+                                        borderRadius: '6px',
+                                        fontSize: '0.85rem',
+                                        fontWeight: 'bold',
+                                        marginBottom: '10px',
+                                        textAlign: 'center',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        gap: '6px'
+                                    }}>
+                                        {promo.type === 'TIME_RESTRICTED_BUY_X_PAY_Y' ? (
+                                            <>
+                                                <MdAccessTime size={16} />
+                                                <span>Fuera de horario</span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <MdCalendarToday size={16} />
+                                                <span>No disponible hoy</span>
+                                            </>
+                                        )}
+                                    </div>
+                                )}
+                                
                                 <h3 style={{ 
                                     color: '#2c3e50', 
                                     marginTop: 0,
@@ -261,9 +301,7 @@ export function DiscountScreen(){
                                             color: '#999',
                                             textDecoration: 'line-through'
                                         }}>
-                                            ${promo.type === "BUY_X_PAY_Y" && promo.buyQuantity 
-                                                ? (promo.originalPrice * promo.buyQuantity).toFixed(2)
-                                                : promo.originalPrice.toFixed(2)}
+                                            ${promo.originalPrice.toFixed(2)}
                                         </span>
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
@@ -326,6 +364,8 @@ export function DiscountScreen(){
                                     
                                     <button
                                         onClick={() => {
+                                            if (!promo.available) return;
+                                            
                                             // Verificar si ya hay una promoción en el carrito
                                             const tienePromocion = carrito.carrito.some(item => item.type === 'PROMOTION');
                                             
@@ -340,19 +380,21 @@ export function DiscountScreen(){
                                                 finalPrice: promo.finalPrice
                                             }, 1);
                                         }}
+                                        disabled={!promo.available}
                                         style={{
-                                            backgroundColor: '#27ae60',
+                                            backgroundColor: promo.available ? '#27ae60' : '#95a5a6',
                                             color: 'white',
                                             border: 'none',
                                             padding: '12px',
                                             borderRadius: '6px',
-                                            cursor: 'pointer',
+                                            cursor: promo.available ? 'pointer' : 'not-allowed',
                                             fontSize: '1rem',
                                             fontWeight: 'bold',
-                                            width: '100%'
+                                            width: '100%',
+                                            opacity: promo.available ? 1 : 0.6
                                         }}
                                     >
-                                        Agregar al carrito
+                                        {promo.available ? 'Agregar al carrito' : 'No disponible'}
                                     </button>
                                 </div>
 

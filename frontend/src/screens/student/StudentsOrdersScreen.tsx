@@ -10,7 +10,7 @@ import { StudentOrder } from "@/components/student/StudentOrder";
 
 export const StudentOrderScreen = () => {
     const[open, setOpen] = useState(false);
-    const itemsNav = navItems.orderStudent;
+    const itemsNav = navItems.studentNav.filter(item => item.nombre !== "Mis pedidos");
 
     return(
       <div className={layoutStyles.background}>

@@ -166,6 +166,164 @@ class MenuInitializerService {
             ).forEach(ing -> linkIngredient.accept(sangucheMila, ing));
             persistProduct.accept(sangucheMila);
 
+            // Pizza Muzzarella
+            Product pizza = ensureProduct.apply(
+                    "Pizza Muzzarella",
+                    "Pizza grande (8 porciones) con masa, salsa de tomate, muzzarella y aceitunas"
+            );
+            pizza.setPrice(BigDecimal.valueOf(6000));
+            pizza.setStock(30);
+            List.of(
+                    ensureIngredient.apply("Masa de pizza", 50),
+                    ensureIngredient.apply("Salsa de tomate", 80),
+                    ensureIngredient.apply("Muzzarella", 60),
+                    ensureIngredient.apply("Aceitunas", 40)
+            ).forEach(ing -> linkIngredient.accept(pizza, ing));
+            persistProduct.accept(pizza);
+
+            // Milanesa Napolitana
+            Product milaNapolitana = ensureProduct.apply(
+                    "Milanesa Napolitana",
+                    "Milanesa de carne con jamón, queso, salsa de tomate y papas fritas"
+            );
+            milaNapolitana.setPrice(BigDecimal.valueOf(5500));
+            milaNapolitana.setStock(35);
+            List.of(
+                    ensureIngredient.apply("Milanesa", 60),
+                    ensureIngredient.apply("Jamón", 50),
+                    ensureIngredient.apply("Queso", 80),
+                    ensureIngredient.apply("Salsa de tomate", 80),
+                    ensureIngredient.apply("Papas fritas", 120)
+            ).forEach(ing -> linkIngredient.accept(milaNapolitana, ing));
+            persistProduct.accept(milaNapolitana);
+
+            // Empanadas
+            Product empanadas = ensureProduct.apply(
+                    "Empanadas x 6",
+                    "Media docena de empanadas caseras de carne, pollo o jamón y queso"
+            );
+            empanadas.setPrice(BigDecimal.valueOf(3600));
+            empanadas.setStock(60);
+            List.of(
+                    ensureIngredient.apply("Masa de empanada", 120),
+                    ensureIngredient.apply("Relleno variado", 80)
+            ).forEach(ing -> linkIngredient.accept(empanadas, ing));
+            persistProduct.accept(empanadas);
+
+            // Ensaladas para la promo de los martes
+            Product ensaladaCesar = ensureProduct.apply(
+                    "Ensalada César",
+                    "Ensalada con lechuga, pollo grillado, crutones, queso parmesano y salsa césar"
+            );
+            ensaladaCesar.setPrice(BigDecimal.valueOf(3800));
+            ensaladaCesar.setStock(40);
+            List.of(
+                    ensureIngredient.apply("Lechuga", 100),
+                    ensureIngredient.apply("Pollo grillado", 50),
+                    ensureIngredient.apply("Crutones", 60),
+                    ensureIngredient.apply("Queso parmesano", 40),
+                    ensureIngredient.apply("Salsa César", 50)
+            ).forEach(ing -> linkIngredient.accept(ensaladaCesar, ing));
+            persistProduct.accept(ensaladaCesar);
+
+            Product ensaladaCaprese = ensureProduct.apply(
+                    "Ensalada Caprese",
+                    "Ensalada con tomate, muzzarella, albahaca fresca y aceite de oliva"
+            );
+            ensaladaCaprese.setPrice(BigDecimal.valueOf(3800));
+            ensaladaCaprese.setStock(40);
+            List.of(
+                    ensureIngredient.apply("Tomate", 100),
+                    ensureIngredient.apply("Muzzarella", 60),
+                    ensureIngredient.apply("Albahaca", 30),
+                    ensureIngredient.apply("Aceite de oliva", 40)
+            ).forEach(ing -> linkIngredient.accept(ensaladaCaprese, ing));
+            persistProduct.accept(ensaladaCaprese);
+
+            Product ensaladaMixta = ensureProduct.apply(
+                    "Ensalada Mixta",
+                    "Ensalada con lechuga, tomate, zanahoria, huevo duro y aceite de oliva"
+            );
+            ensaladaMixta.setPrice(BigDecimal.valueOf(3800));
+            ensaladaMixta.setStock(50);
+            List.of(
+                    ensureIngredient.apply("Lechuga", 100),
+                    ensureIngredient.apply("Tomate", 100),
+                    ensureIngredient.apply("Zanahoria", 80),
+                    ensureIngredient.apply("Huevo", 100),
+                    ensureIngredient.apply("Aceite de oliva", 40)
+            ).forEach(ing -> linkIngredient.accept(ensaladaMixta, ing));
+            persistProduct.accept(ensaladaMixta);
+
+            Product ensaladaRucula = ensureProduct.apply(
+                    "Ensalada de Rúcula y Parmesano",
+                    "Ensalada con rúcula, queso parmesano, tomates cherry, aceite de oliva y aceto balsámico"
+            );
+            ensaladaRucula.setPrice(BigDecimal.valueOf(4500));
+            ensaladaRucula.setStock(35);
+            List.of(
+                    ensureIngredient.apply("Rúcula", 60),
+                    ensureIngredient.apply("Queso parmesano", 40),
+                    ensureIngredient.apply("Tomates cherry", 50),
+                    ensureIngredient.apply("Aceite de oliva", 40),
+                    ensureIngredient.apply("Aceto balsámico", 30)
+            ).forEach(ing -> linkIngredient.accept(ensaladaRucula, ing));
+            persistProduct.accept(ensaladaRucula);
+
+            // Alfajores para la promo 3x2
+            Product alfajorJorgito = ensureProduct.apply(
+                    "Alfajor Jorgito",
+                    "Alfajor argentino"
+            );
+            alfajorJorgito.setPrice(BigDecimal.valueOf(1200));
+            alfajorJorgito.setStock(100);
+            persistProduct.accept(alfajorJorgito);
+
+            Product alfajorTerrabusi = ensureProduct.apply(
+                    "Alfajor Terrabusi",
+                    "Alfajor argentino"
+            );
+            alfajorTerrabusi.setPrice(BigDecimal.valueOf(1200));
+            alfajorTerrabusi.setStock(100);
+            persistProduct.accept(alfajorTerrabusi);
+
+            Product alfajorHavanna = ensureProduct.apply(
+                    "Alfajor Havanna",
+                    "Alfajor argentino"
+            );
+            alfajorHavanna.setPrice(BigDecimal.valueOf(1200));
+            alfajorHavanna.setStock(80);
+            persistProduct.accept(alfajorHavanna);
+
+            // Bebidas
+            Product cocaCola = ensureProduct.apply(
+                    "Coca Cola 1.5L",
+                    "Gaseosa Coca Cola 1.5 litros"
+            );
+            cocaCola.setPrice(BigDecimal.valueOf(1800));
+            cocaCola.setStock(100);
+            persistProduct.accept(cocaCola);
+
+            Product agua = ensureProduct.apply(
+                    "Agua Mineral",
+                    "Agua mineral sin gas 500ml"
+            );
+            agua.setPrice(BigDecimal.valueOf(800));
+            agua.setStock(150);
+            persistProduct.accept(agua);
+
+            Product cafe = ensureProduct.apply(
+                    "Café",
+                    "Café expreso con azúcar"
+            );
+            cafe.setPrice(BigDecimal.valueOf(800));
+            cafe.setStock(200);
+            List.of(
+                    ensureIngredient.apply("Café molido", 150),
+                    ensureIngredient.apply("Azúcar", 200)
+            ).forEach(ing -> linkIngredient.accept(cafe, ing));
+            persistProduct.accept(cafe);
+
             // ===== menú de hoy =====
             MenuComedor menuHoy = menuRepo.findFirstByActivoTrueAndFechaOrderByIdAsc(hoy)
                     .orElseGet(() -> menuRepo.save(new MenuComedor(
@@ -186,6 +344,19 @@ class MenuInitializerService {
             addIfMissing.accept(milaConPapas);
             addIfMissing.accept(pancho);
             addIfMissing.accept(sangucheMila);
+            addIfMissing.accept(pizza);
+            addIfMissing.accept(milaNapolitana);
+            addIfMissing.accept(empanadas);
+            addIfMissing.accept(ensaladaCesar);
+            addIfMissing.accept(ensaladaCaprese);
+            addIfMissing.accept(ensaladaMixta);
+            addIfMissing.accept(ensaladaRucula);
+            addIfMissing.accept(alfajorJorgito);
+            addIfMissing.accept(alfajorTerrabusi);
+            addIfMissing.accept(alfajorHavanna);
+            addIfMissing.accept(cocaCola);
+            addIfMissing.accept(agua);
+            addIfMissing.accept(cafe);
 
             menuRepo.save(menuHoy);
 

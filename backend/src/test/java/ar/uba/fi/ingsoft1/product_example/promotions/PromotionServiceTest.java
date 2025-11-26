@@ -51,6 +51,8 @@ class PromotionServiceTest {
                 null,
                 null,
                 null,
+                null,
+                null,
                 List.of(itemDTO)
         );
 
@@ -86,6 +88,8 @@ class PromotionServiceTest {
                 null,
                 3,
                 2,
+                null,
+                null,
                 null,
                 List.of(itemDTO)
         );
@@ -123,6 +127,8 @@ class PromotionServiceTest {
                 null,
                 null,
                 DayOfWeek.MONDAY,
+                null,
+                null,
                 List.of(itemDTO)
         );
 
@@ -155,6 +161,8 @@ class PromotionServiceTest {
                 null,
                 BigDecimal.valueOf(500),
                 BigDecimal.valueOf(2500),
+                null,
+                null,
                 null,
                 null,
                 null,
@@ -256,6 +264,8 @@ class PromotionServiceTest {
                 LocalDateTime.now().plusDays(7),
                 PromotionType.PERCENTAGE_DISCOUNT,
                 BigDecimal.valueOf(10),
+                null,
+                null,
                 null,
                 null,
                 null,
@@ -380,6 +390,8 @@ class PromotionServiceTest {
                 null,
                 null,
                 null,
+                null,
+                null,
                 List.of(itemDTO)
         );
 
@@ -418,6 +430,8 @@ class PromotionServiceTest {
                 null,
                 3,
                 2,
+                null,
+                null,
                 null,
                 List.of(itemDTO)
         );
@@ -458,6 +472,8 @@ class PromotionServiceTest {
                 LocalDateTime.now().plusDays(7),
                 PromotionType.PERCENTAGE_DISCOUNT,
                 BigDecimal.valueOf(15),
+                null,
+                null,
                 null,
                 null,
                 null,

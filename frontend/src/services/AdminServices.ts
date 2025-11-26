@@ -525,7 +525,8 @@ export type PromotionType =
   | "PERCENTAGE_DISCOUNT" 
   | "RECURRING_DAY_DISCOUNT"
   | "AMOUNT_DISCOUNT" 
-  | "BUY_X_PAY_Y";
+  | "BUY_X_PAY_Y"
+  | "TIME_RESTRICTED_BUY_X_PAY_Y";
 
 export type DayOfWeek = 
   | "MONDAY" 
@@ -551,6 +552,8 @@ export type PromotionResponse = {
   buyQuantity?: number;
   payQuantity?: number;
   recurringDay?: DayOfWeek;
+  startTime?: string;
+  endTime?: string;
   items: PromotionItem[];
 };
 
@@ -570,6 +573,8 @@ export type PromotionCreateRequest = {
   buyQuantity?: number;
   payQuantity?: number;
   recurringDay?: DayOfWeek;
+  startTime?: string;
+  endTime?: string;
   items: PromotionItemCreateRequest[];
 };
 

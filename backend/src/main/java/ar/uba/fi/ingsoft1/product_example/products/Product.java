@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 public class Product extends Alimento implements Contenedor {
 
-        @ManyToMany
+        @ManyToMany(fetch = FetchType.LAZY)
         @JoinTable(name = "product_ingredient",
                 joinColumns = @JoinColumn(name = "product_id"),
                 inverseJoinColumns = @JoinColumn(name = "ingredient_id"))
@@ -63,14 +63,37 @@ public class Product extends Alimento implements Contenedor {
 
         @Override
         public boolean isAvailable() {
-                if (!hasStock()) {
-                        return false;
-                }
-                if (ingredientes != null && !ingredientes.isEmpty()) {
-                        return ingredientes.stream().allMatch(Alimento::isAvailable);
+                return hasStock();
+        }
+
+        @Override
+        public boolean hasStock() {
+                return getCurrentStock() > 0;
+        }
+
+
+        @Override
+        public Integer getCurrentStock() {
+                Integer stockProducto = super.getCurrentStock();
+                
+                if (stockProducto == null || stockProducto <= 0) {
+                        return 0;
                 }
                 
-                return true;
+                
+                if (ingredientes == null || ingredientes.isEmpty()) {
+                        return stockProducto;
+                }
+                
+                
+                Integer minIngrediente = ingredientes.stream()
+                        .map(Alimento::getCurrentStock)
+                        .filter(stock -> stock != null)
+                        .min(Integer::compareTo)
+                        .orElse(stockProducto);
+                
+                
+                return Math.min(stockProducto, minIngrediente);
         }
 
         @JsonIgnore
@@ -96,19 +119,16 @@ public class Product extends Alimento implements Contenedor {
                 return TipoAlimento.PRODUCT;
         }
 
-        /**
-         * Descuenta stock del producto y de sus ingredientes
-         * @param quantity cantidad a descontar
-         */
+        
         public void decreaseStockWithIngredients(Integer quantity) {
                 if (quantity == null || quantity <= 0) {
                         return;
                 }
                 
-                // Descontar stock del producto
+                
                 decrementStock(quantity);
                 
-                // Descontar stock de los ingredientes
+                
                 if (ingredientes != null && !ingredientes.isEmpty()) {
                         for (Alimento ingrediente : ingredientes) {
                                 ingrediente.decrementStock(quantity);
