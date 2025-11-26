@@ -80,7 +80,7 @@ const getPromotionDescription = (promo: Promotion): string => {
 
 export function DiscountScreen(){
     const [open, setOpen] = useState(false);
-    const itemsNav = navItems.menuStudent;
+    const itemsNav = navItems.promotionsStudent;
     const carrito = useCarrito();
     const getAccessToken = useAccessTokenGetter();
 
