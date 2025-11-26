@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import { CommonLayout } from "@/components/CommonLayout/CommonLayout";
 import { useAccessTokenGetter } from "@/services/TokenContext";
 import { GiCarrot } from 'react-icons/gi';
 import { BiSolidDish } from 'react-icons/bi';
@@ -147,20 +146,20 @@ export const ControlStock = () => {
 
   if (isLoading) {
     return (
-      <CommonLayout>
+      
         <div className={styles.container}>
           <div className={styles.loading}>
             <div className={styles.spinner}></div>
             <p>Cargando inventario...</p>
           </div>
         </div>
-      </CommonLayout>
+      
     );
   }
 
   if (error) {
     return (
-      <CommonLayout>
+      
         <div className={styles.container}>
           <div className={styles.error}>
             <h2>Error al cargar el inventario</h2>
@@ -173,7 +172,7 @@ export const ControlStock = () => {
             </button>
           </div>
         </div>
-      </CommonLayout>
+      
     );
   }
 
