@@ -91,6 +91,7 @@ public class DetallePedido {
 
 
     public boolean tieneStockSuficiente() {
+        // Verificar stock disponible real considerando ingredientes
         return product.getCurrentStock() >= cantidad;
     }
 }

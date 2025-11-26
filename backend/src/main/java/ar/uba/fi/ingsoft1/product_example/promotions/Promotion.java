@@ -109,11 +109,19 @@ public class Promotion {
      * Calcula y actualiza los precios de la promoción
      */
     public void calculatePrices() {
-        // Calcular precio original sumando todos los items
-        this.originalPrice = items.stream()
+        // Calcular precio base sumando todos los items (precio de 1 unidad/combo)
+        BigDecimal basePrice = items.stream()
                 .map(PromotionItem::getOriginalPrice)
                 .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        // Para promociones BUY_X_PAY_Y, el originalPrice representa comprar buyQuantity unidades
+        // Ejemplo: 2x1 pizza ($3500) → originalPrice = $7000 (2 pizzas)
+        if (type == PromotionType.BUY_X_PAY_Y && buyQuantity != null && buyQuantity > 0) {
+            this.originalPrice = basePrice.multiply(BigDecimal.valueOf(buyQuantity));
+        } else {
+            this.originalPrice = basePrice;
+        }
 
         // Calcular precio final usando la estrategia
         this.finalPrice = getStrategy().calculateFinalPrice(this, this.originalPrice);

@@ -122,6 +122,31 @@ export const navItems= {
 
     ],
 
+    // Navegación unificada para estudiantes - USAR ESTA EN TODAS LAS SCREENS
+    studentNav:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/estudiante",
+        },
+        {
+            id: 2,
+            nombre: "Menú del día",
+            path: "/estudiante/menu-del-dia",
+        },
+        {
+            id: 3,
+            nombre: "Mis pedidos",
+            path: "/estudiante/mis-pedidos",
+        },
+        {
+            id: 4,
+            nombre: "Combos especiales",
+            path: "/estudiante/combos-especiales",
+        },
+    ],
+
+    // DEPRECATED - Usar studentNav en su lugar
     homeStudent:[
         {
             id: 1,
@@ -132,6 +157,7 @@ export const navItems= {
 
     ],
 
+    // DEPRECATED - Usar studentNav en su lugar
     menuStudent:[
         {
             id: 1,
@@ -151,6 +177,7 @@ export const navItems= {
         },
     ],
 
+    // DEPRECATED - Usar studentNav en su lugar
     orderStudent:[
         {
             id: 1,

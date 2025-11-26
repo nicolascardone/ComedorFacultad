@@ -22,6 +22,9 @@ type CommonScreenProps = {
 export const CommonScreen = (props: CommonScreenProps) => {
     const[open, setOpen] = useState(false);
     
+    // Filtrar el item actual para no mostrarlo en el sidebar
+    const filteredItems = props.navItems.filter(item => item.nombre !== props.screenName);
+    
     return(
       <div className={props.layoutStyles.background}>
         <NavBar
@@ -34,7 +37,7 @@ export const CommonScreen = (props: CommonScreenProps) => {
         <Sidebar 
         open={open} 
         closeMenu={() => setOpen(false)} 
-        items={props.navItems} 
+        items={filteredItems} 
         place={props.screenName} />
 
         {props.children}

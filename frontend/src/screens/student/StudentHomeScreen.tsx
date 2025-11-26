@@ -10,7 +10,7 @@ export const StudentHomeScreen = () => {
     return(
       <CommonScreen
         title={"Comedor"} 
-        navItems={navItems.homeStudent}
+        navItems={navItems.studentNav}
         layoutStyles={layoutStyles}
         screenName={"Home"}
         children={<StudentHome/>}

@@ -80,7 +80,7 @@ const getPromotionDescription = (promo: Promotion): string => {
 
 export function DiscountScreen(){
     const [open, setOpen] = useState(false);
-    const itemsNav = navItems.menuStudent;
+    const itemsNav = navItems.studentNav.filter(item => item.nombre !== "Combos especiales");
     const carrito = useCarrito();
     const getAccessToken = useAccessTokenGetter();
 
@@ -261,9 +261,7 @@ export function DiscountScreen(){
                                             color: '#999',
                                             textDecoration: 'line-through'
                                         }}>
-                                            ${promo.type === "BUY_X_PAY_Y" && promo.buyQuantity 
-                                                ? (promo.originalPrice * promo.buyQuantity).toFixed(2)
-                                                : promo.originalPrice.toFixed(2)}
+                                            ${promo.originalPrice.toFixed(2)}
                                         </span>
                                     </div>
                                     <div style={{ textAlign: 'right' }}>

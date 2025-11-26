@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 @NoArgsConstructor
 public class Product extends Alimento implements Contenedor {
 
-        @ManyToMany
+        @ManyToMany(fetch = FetchType.LAZY)
         @JoinTable(name = "product_ingredient",
                 joinColumns = @JoinColumn(name = "product_id"),
                 inverseJoinColumns = @JoinColumn(name = "ingredient_id"))
@@ -63,14 +63,40 @@ public class Product extends Alimento implements Contenedor {
 
         @Override
         public boolean isAvailable() {
-                if (!hasStock()) {
-                        return false;
-                }
-                if (ingredientes != null && !ingredientes.isEmpty()) {
-                        return ingredientes.stream().allMatch(Alimento::isAvailable);
+                return hasStock();
+        }
+
+        @Override
+        public boolean hasStock() {
+                return getCurrentStock() > 0;
+        }
+
+        /**
+         * Retorna el stock disponible real del producto.
+         * Calcula dinámicamente el mínimo entre el stock del producto y sus ingredientes.
+         */
+        @Override
+        public Integer getCurrentStock() {
+                Integer stockProducto = super.getCurrentStock();
+                
+                if (stockProducto == null || stockProducto <= 0) {
+                        return 0;
                 }
                 
-                return true;
+                // Si no tiene ingredientes, retornar stock del producto
+                if (ingredientes == null || ingredientes.isEmpty()) {
+                        return stockProducto;
+                }
+                
+                // Calcular mínimo entre todos los ingredientes
+                Integer minIngrediente = ingredientes.stream()
+                        .map(Alimento::getCurrentStock)
+                        .filter(stock -> stock != null)
+                        .min(Integer::compareTo)
+                        .orElse(stockProducto);
+                
+                // Retornar el mínimo
+                return Math.min(stockProducto, minIngrediente);
         }
 
         @JsonIgnore

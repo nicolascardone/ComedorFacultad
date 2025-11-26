@@ -217,11 +217,12 @@ public class PedidoService {
         for (DetallePedido detalle : pedido.getDetalles()) {
             Product producto = detalle.getProduct();
             
-            // Verificar que hay stock suficiente antes de descontar
-            if (producto.getCurrentStock() < detalle.getCantidad()) {
+            // Verificar que hay stock disponible real (considerando ingredientes) antes de descontar
+            Integer stockDisponible = producto.getCurrentStock();
+            if (stockDisponible < detalle.getCantidad()) {
                 throw new IllegalArgumentException(
                     String.format("Stock insuficiente para el producto %s. Disponible: %d, Solicitado: %d",
-                        producto.getName(), producto.getCurrentStock(), detalle.getCantidad())
+                        producto.getName(), stockDisponible, detalle.getCantidad())
                 );
             }
             
