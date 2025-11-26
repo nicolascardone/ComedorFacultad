@@ -90,7 +90,7 @@ const getPromotionDescription = (promo: Promotion): string => {
 
 export function DiscountScreen(){
     const [open, setOpen] = useState(false);
-    const itemsNav = navItems.studentNav.filter(item => item.nombre !== "Combos especiales");
+    const itemsNav = navItems.promotionsStudent;
     const carrito = useCarrito();
     const getAccessToken = useAccessTokenGetter();
 

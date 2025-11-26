@@ -197,6 +197,24 @@ export const navItems= {
         },
     ],
 
+    promotionsStudent:[
+        {
+            id: 1,
+            nombre: "Home",
+            path: "/estudiante",
+        },
+        {
+            id: 2,
+            nombre: "Mis pedidos",
+            path: "/estudiante/mis-pedidos",
+        },
+        {
+            id: 3,
+            nombre: "Menú del día",
+            path: "/estudiante/menu-del-dia",
+        },
+    ],
+
     homeAdmin:[
     ],
 
