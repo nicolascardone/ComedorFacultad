@@ -38,9 +38,9 @@ public class BuyXPayYStrategy implements PromotionStrategy {
             return originalPrice;
         }
 
-        // Calcula el precio proporcional: finalPrice = originalPrice × (pay / buy)
-        // Ejemplo: 2x1 → pay=1, buy=2 → ratio=0.5 → pagas 50% del precio
-        // Ejemplo: 3x2 → pay=2, buy=3 → ratio=0.666... → pagas 66.67% del precio
+        
+        
+        
         BigDecimal ratio = BigDecimal.valueOf(pay).divide(BigDecimal.valueOf(buy), 4, java.math.RoundingMode.HALF_UP);
         return originalPrice.multiply(ratio).setScale(2, java.math.RoundingMode.HALF_UP);
     }

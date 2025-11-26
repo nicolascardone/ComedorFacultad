@@ -122,7 +122,7 @@ export const navItems= {
 
     ],
 
-    // Navegación unificada para estudiantes - USAR ESTA EN TODAS LAS SCREENS
+    
     studentNav:[
         {
             id: 1,
@@ -146,7 +146,7 @@ export const navItems= {
         },
     ],
 
-    // DEPRECATED - Usar studentNav en su lugar
+    
     homeStudent:[
         {
             id: 1,
@@ -157,7 +157,7 @@ export const navItems= {
 
     ],
 
-    // DEPRECATED - Usar studentNav en su lugar
+    
     menuStudent:[
         {
             id: 1,
@@ -177,7 +177,7 @@ export const navItems= {
         },
     ],
 
-    // DEPRECATED - Usar studentNav en su lugar
+    
     orderStudent:[
         {
             id: 1,

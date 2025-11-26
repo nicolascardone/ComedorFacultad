@@ -66,15 +66,15 @@ public class PedidoService {
                 continue;
             }
 
-            // ====== PROMOCIÓN ======
+            
             var promo = promotionService.findPromotion(detReq.getPromotionId());
-            promo.calculatePrices(); // asegura original/final actualizados
+            promo.calculatePrices(); 
 
             BigDecimal original = promo.getOriginalPrice();
             BigDecimal finalP = promo.getFinalPrice();
 
             if (original == null || original.compareTo(BigDecimal.ZERO) == 0) {
-                // promo rara sin precio, lo tratamos como gratis
+                
                 for (var item : promo.getItems()) {
                     Product prod = item.getProduct();
                     pedido.agregarDetalle(
@@ -217,7 +217,7 @@ public class PedidoService {
         for (DetallePedido detalle : pedido.getDetalles()) {
             Product producto = detalle.getProduct();
             
-            // Verificar que hay stock disponible real (considerando ingredientes) antes de descontar
+            
             Integer stockDisponible = producto.getCurrentStock();
             if (stockDisponible < detalle.getCantidad()) {
                 throw new IllegalArgumentException(
@@ -226,7 +226,7 @@ public class PedidoService {
                 );
             }
             
-            // Descontar stock del producto y de sus ingredientes
+            
             producto.decreaseStockWithIngredients(detalle.getCantidad());
             productService.save(producto);
         }
@@ -265,7 +265,7 @@ public class PedidoService {
     private void aplicarDescuentoPorMontoMinimo(Pedido pedido) {
         var now = LocalDateTime.now();
 
-        // trae todas las promos activas y filtramos las de monto mínimo
+        
         List<Promotion> promos = promotionService
                 .findActiveNowEntities(now)
                 .stream()
@@ -276,7 +276,7 @@ public class PedidoService {
 
         BigDecimal subtotal = pedido.getTotal();
 
-        // Buscar la mejor promoción (mayor descuento) que cumpla con el monto mínimo
+        
         Promotion best = promos.stream()
                 .filter(p -> p.getMinimumPurchaseAmount() != null
                         && subtotal.compareTo(p.getMinimumPurchaseAmount()) >= 0)
@@ -285,7 +285,7 @@ public class PedidoService {
 
         if (best == null || best.getDiscountAmount() == null) return;
 
-        // Guardar subtotal antes del descuento
+        
         pedido.setSubtotalBeforeDiscount(subtotal);
 
         BigDecimal newTotal = subtotal.subtract(best.getDiscountAmount());

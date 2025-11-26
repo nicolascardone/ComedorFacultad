@@ -71,10 +71,7 @@ public class Product extends Alimento implements Contenedor {
                 return getCurrentStock() > 0;
         }
 
-        /**
-         * Retorna el stock disponible real del producto.
-         * Calcula dinámicamente el mínimo entre el stock del producto y sus ingredientes.
-         */
+
         @Override
         public Integer getCurrentStock() {
                 Integer stockProducto = super.getCurrentStock();
@@ -83,19 +80,19 @@ public class Product extends Alimento implements Contenedor {
                         return 0;
                 }
                 
-                // Si no tiene ingredientes, retornar stock del producto
+                
                 if (ingredientes == null || ingredientes.isEmpty()) {
                         return stockProducto;
                 }
                 
-                // Calcular mínimo entre todos los ingredientes
+                
                 Integer minIngrediente = ingredientes.stream()
                         .map(Alimento::getCurrentStock)
                         .filter(stock -> stock != null)
                         .min(Integer::compareTo)
                         .orElse(stockProducto);
                 
-                // Retornar el mínimo
+                
                 return Math.min(stockProducto, minIngrediente);
         }
 
@@ -122,19 +119,16 @@ public class Product extends Alimento implements Contenedor {
                 return TipoAlimento.PRODUCT;
         }
 
-        /**
-         * Descuenta stock del producto y de sus ingredientes
-         * @param quantity cantidad a descontar
-         */
+        
         public void decreaseStockWithIngredients(Integer quantity) {
                 if (quantity == null || quantity <= 0) {
                         return;
                 }
                 
-                // Descontar stock del producto
+                
                 decrementStock(quantity);
                 
-                // Descontar stock de los ingredientes
+                
                 if (ingredientes != null && !ingredientes.isEmpty()) {
                         for (Alimento ingrediente : ingredientes) {
                                 ingrediente.decrementStock(quantity);

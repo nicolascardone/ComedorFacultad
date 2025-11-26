@@ -22,7 +22,7 @@ type CommonScreenProps = {
 export const CommonScreen = (props: CommonScreenProps) => {
     const[open, setOpen] = useState(false);
     
-    // Filtrar el item actual para no mostrarlo en el sidebar
+    
     const filteredItems = props.navItems.filter(item => item.nombre !== props.screenName);
     
     return(
